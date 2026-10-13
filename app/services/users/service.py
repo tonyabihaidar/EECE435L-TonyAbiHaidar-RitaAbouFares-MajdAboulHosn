@@ -1,0 +1,138 @@
+"""Business rules for Users & Identity Management."""
+import re
+import secrets
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from werkzeug.security import check_password_hash, generate_password_hash
+from app.common.errors import ApiError
+from app.services.users.models import User
+from app.services.users.repository import UserRepository
+
+EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+ROLES = {"Administrator", "Security Analyst", "Regular User", "Auditor"}
+
+
+class UserService:
+    """Validate user operations and coordinate persistence and authentication."""
+
+    def __init__(self, repo=None):
+        """Initialize the service with a repository, creating one when omitted."""
+        self.repo = repo or UserRepository()
+
+    @staticmethod
+    def _public(row):
+        """Convert a database row into a password-free public user mapping."""
+        return User.from_row(row).to_dict()
+
+    @staticmethod
+    def _text(data, key, required=True):
+        """Extract and normalize a string field, raising an API error when invalid."""
+        value = data.get(key)
+        if not isinstance(value, str) or (required and not value.strip()):
+            raise ApiError(400, f"{key} must be a non-empty string")
+        return value.strip()
+
+    def register(self, data, actor=None):
+        """Create a user account after validating role and account-status rules."""
+        if not isinstance(data, dict):
+            raise ApiError(400, "JSON object required")
+        full_name = self._text(data, "full_name")
+        username = self._text(data, "username")
+        email = self._text(data, "email").lower()
+        password = self._text(data, "password")
+        department = self._text(data, "department")
+        if not EMAIL.fullmatch(email):
+            raise ApiError(400, "Invalid email format")
+        if len(username) < 3 or len(username) > 50:
+            raise ApiError(400, "Username must contain 3 to 50 characters")
+        if len(password) < 12:
+            raise ApiError(400, "Password must have at least 12 characters")
+        if actor is None:
+            if data.get("role", "Regular User") != "Regular User":
+                raise ApiError(403, "Only administrators can assign privileged roles")
+            role = "Regular User"
+        else:
+            if actor["role"] != "Administrator":
+                raise ApiError(403, "Only administrators can register other accounts")
+            role = data.get("role", "Regular User")
+            if role not in ROLES:
+                raise ApiError(400, "Invalid role")
+        status = data.get("account_status", "Active")
+        if actor is None and status != "Active":
+            raise ApiError(403, "Only administrators can set account status")
+        if status not in {"Active", "Inactive", "Suspended"}:
+            raise ApiError(400, "Invalid account status")
+        try:
+            row = self.repo.create(dict(full_name=full_name, username=username, email=email,
+                password_hash=generate_password_hash(password), department=department,
+                role=role, account_status=status))
+        except sqlite3.IntegrityError:
+            raise ApiError(409, "Username or email already exists") from None
+        return self._public(row)
+
+    def login(self, data):
+        """Authenticate a user and create an eight-hour bearer session."""
+        if not isinstance(data, dict):
+            raise ApiError(400, "JSON object required")
+        identifier = data.get("identifier")
+        password = data.get("password")
+        if not isinstance(identifier, str) or not isinstance(password, str) or not identifier.strip() or not password:
+            raise ApiError(400, "identifier and password are required")
+        row = (self.repo.get_by_email(identifier.strip()) if "@" in identifier else
+               self.repo.get_by_username(identifier.strip()))
+        if row is None or not check_password_hash(row["password_hash"], password):
+            raise ApiError(401, "Invalid credentials")
+        if row["account_status"] != "Active":
+            raise ApiError(403, "Account is not active")
+        token = secrets.token_urlsafe(32)
+        expiration = (datetime.now(timezone.utc) + timedelta(hours=8)).isoformat()
+        self.repo.create_session(row["id"], token, expiration)
+        self.repo.record_login(row["id"])
+        return {"access_token": token, "token_type": "Bearer", "expires_at": expiration,
+                "user": self._public(self.repo.get_by_id(row["id"]))}
+
+    def list_users(self):
+        """Return all users in public representation."""
+        return [self._public(row) for row in self.repo.list_all()]
+
+    def get_user(self, username, actor):
+        """Return a user profile subject to the requesting user's permissions."""
+        row = self.repo.get_by_username(username)
+        if row is None:
+            raise ApiError(404, "User not found")
+        if actor["role"] == "Regular User" and actor["id"] != row["id"]:
+            raise ApiError(403, "Cannot view another user's profile")
+        return self._public(row)
+
+    def update_user(self, user_id, changes, actor):
+        """Update permitted profile fields for an authorized user."""
+        row = self.repo.get_by_id(user_id)
+        if row is None:
+            raise ApiError(404, "User not found")
+        if actor["role"] != "Administrator" and actor["id"] != user_id:
+            raise ApiError(403, "Cannot update another user's profile")
+        if not isinstance(changes, dict) or not changes:
+            raise ApiError(400, "Non-empty JSON object required")
+        if set(changes) - {"full_name", "email", "department"}:
+            raise ApiError(400, "Only full_name, email and department can be updated")
+        clean = {key: self._text(changes, key) for key in changes}
+        if "email" in clean:
+            clean["email"] = clean["email"].lower()
+            if not EMAIL.fullmatch(clean["email"]):
+                raise ApiError(400, "Invalid email format")
+        try:
+            result = self.repo.update(user_id, clean)
+        except sqlite3.IntegrityError:
+            raise ApiError(409, "Email already exists") from None
+        return self._public(result)
+
+    def delete_user(self, user_id, actor):
+        """Delete a user unless the request would remove the current administrator."""
+        if self.repo.get_by_id(user_id) is None:
+            raise ApiError(404, "User not found")
+        if user_id == actor["id"]:
+            raise ApiError(400, "Administrator cannot delete own account")
+        try:
+            self.repo.delete(user_id)
+        except sqlite3.IntegrityError:
+            raise ApiError(409, "Cannot delete user referenced by other records") from None
