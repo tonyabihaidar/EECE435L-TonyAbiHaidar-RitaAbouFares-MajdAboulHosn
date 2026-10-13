@@ -1,0 +1,62 @@
+"""Application package for the Users and Identity Management service."""
+"""Flask application factory for the first of nine services."""
+from pathlib import Path
+import os
+import sqlite3
+import click
+from flask import Flask, jsonify
+from werkzeug.security import generate_password_hash
+from app.common.errors import ApiError
+from app.database.connection import close_db, get_db, init_db
+
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+    default_db = Path(__file__).resolve().parents[1] / "instance" / "security.db"
+    app.config.update(DATABASE=str(default_db), JSON_SORT_KEYS=False)
+    if test_config:
+        app.config.update(test_config)
+    Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
+    app.teardown_appcontext(close_db)
+
+    @app.errorhandler(ApiError)
+    def handle_api_error(exc):
+        return jsonify({"status": "error", "message": exc.message}), exc.status
+
+    @app.errorhandler(405)
+    def method_not_allowed(_exc):
+        return jsonify({"status": "error", "message": "Method not allowed"}), 405
+
+    @app.errorhandler(404)
+    def not_found(_exc):
+        return jsonify({"status": "error", "message": "Endpoint not found"}), 404
+
+    from app.services.users.routes import bp
+    app.register_blueprint(bp)
+
+    @app.cli.command("init-db")
+    def init_db_command():
+        init_db()
+        click.echo("Database initialized")
+
+    @app.cli.command("create-admin")
+    @click.option("--username", prompt=True)
+    @click.option("--email", prompt=True)
+    @click.option("--full-name", prompt=True)
+    @click.option("--department", default="IT", show_default=True)
+    @click.password_option(confirmation_prompt=True)
+    def create_admin(username, email, full_name, department, password):
+        """Create the first admin locally; never exposed by public REST endpoints."""
+        if len(password) < 12:
+            raise click.ClickException("Password must contain at least 12 characters")
+        try:
+            db = get_db()
+            db.execute("""INSERT INTO users(full_name,username,email,password_hash,department,role,account_status)
+                       VALUES(?,?,?,?,?,'Administrator','Active')""",
+                       (full_name,username,email,generate_password_hash(password),department))
+            db.commit()
+        except sqlite3.IntegrityError as exc:
+            raise click.ClickException("Username or email already in use") from exc
+        click.echo("Administrator created")
+
+    return app
