@@ -19,3 +19,20 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+CREATE TABLE IF NOT EXISTS assets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    asset_type TEXT NOT NULL,
+    ip_address TEXT NOT NULL,
+    operating_system TEXT,
+    department TEXT NOT NULL,
+    owner_id INTEGER NOT NULL,
+    location TEXT,
+    criticality TEXT NOT NULL
+        CHECK (criticality IN ('Low', 'Medium', 'High', 'Critical')),
+    status TEXT NOT NULL DEFAULT 'Active'
+        CHECK (status IN ('Active', 'Inactive', 'Under Maintenance')),
+
+    FOREIGN KEY (owner_id) REFERENCES users(id)
+);
