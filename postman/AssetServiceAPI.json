@@ -1,0 +1,817 @@
+{
+  "info": {
+    "_postman_id": "c57924c5-e90e-42a6-9c6a-a886b25fef89",
+    "name": "Assets",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58768557",
+    "_collection_link": "https://go.postman.co/collection/58768557-c57924c5-e90e-42a6-9c6a-a886b25fef89?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "LOGIN Admin",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"identifier\": \"admin\",\r\n  \"password\": \"AdminAdmin123\"\r\n}\r\n  ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create an asset with valid information",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Server-01\",\r\n  \"asset_type\": \"Server\",\r\n  \"ip_address\": \"192.168.1.10\",\r\n  \"operating_system\": \"Linux\",\r\n  \"department\": \"IT\",\r\n  \"owner_id\": 2,\r\n  \"location\": \"Beirut\",\r\n  \"criticality\": \"Critical\",\r\n  \"status\": \"Active\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create an asset with invalid asset type",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Router-01\",\r\n  \"asset_type\": \"Router\",\r\n  \"ip_address\": \"192.168.1.133\",\r\n  \"operating_system\": \"Linux\",\r\n  \"department\": \"IT\",\r\n  \"owner_id\": 2,\r\n  \"location\": \"Beirut\",\r\n  \"criticality\": \"Medium\",\r\n  \"status\": \"Active\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create an asset with invalid status",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Router-01\",\r\n  \"asset_type\": \"Network Device\",\r\n  \"ip_address\": \"192.168.1.133\",\r\n  \"operating_system\": \"Linux\",\r\n  \"department\": \"IT\",\r\n  \"owner_id\": 2,\r\n  \"location\": \"Beirut\",\r\n  \"criticality\": \"Medium\",\r\n  \"status\": \"Activ\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create an asset with an invalid IP address",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Router-01\",\r\n  \"asset_type\": \"Network Device\",\r\n  \"ip_address\": \"192.168.1133\",\r\n  \"operating_system\": \"Linux\",\r\n  \"department\": \"IT\",\r\n  \"owner_id\": 2,\r\n  \"location\": \"Beirut\",\r\n  \"criticality\": \"Medium\",\r\n  \"status\": \"Active\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create an asset with a nonexistent owner ID",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Router-01\",\r\n  \"asset_type\": \"Network Device\",\r\n  \"ip_address\": \"192.168.1.133\",\r\n  \"operating_system\": \"Linux\",\r\n  \"department\": \"IT\",\r\n  \"owner_id\": 1,\r\n  \"location\": \"Beirut\",\r\n  \"criticality\": \"Medium\",\r\n  \"status\": \"Active\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "LOGIN Regular User",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"identifier\": \"johnsmith\",\r\n  \"password\": \"SecurePassword123!\"\r\n}\r\n  ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create an asset as a Regular User",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "DOu7fpVy3sNkm_PCpD1eaO7UOS28SrsJv3mQVxuzhU8",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Router-01\",\r\n  \"asset_type\": \"Network Device\",\r\n  \"ip_address\": \"192.168.1.133\",\r\n  \"operating_system\": \"Linux\",\r\n  \"department\": \"IT\",\r\n  \"owner_id\": 3,\r\n  \"location\": \"Beirut\",\r\n  \"criticality\": \"Medium\",\r\n  \"status\": \"Active\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Register Security Analyst",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"full_name\": \"Secu Anna\",\r\n  \"username\": \"secuanna\",\r\n  \"email\": \"SEC@example.com\",\r\n  \"password\": \"SecurePassword123!\",\r\n  \"department\": \"IT\",\r\n  \"role\": \"Security Analyst\"\r\n}\r\n  ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "LOGIN Security Analyst",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"identifier\": \"secuanna\",\r\n  \"password\": \"SecurePassword123!\"\r\n}\r\n  ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create an asset as a Security Analyst",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "ZVhxNnj7LzYfx1mrdjseQ3mCqWTyvP351wSg23PSgZY",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Router-02\",\r\n  \"asset_type\": \"Network Device\",\r\n  \"ip_address\": \"192.168.1.134\",\r\n  \"operating_system\": \"Linux\",\r\n  \"department\": \"IT\",\r\n  \"owner_id\": 5,\r\n  \"location\": \"Beirut\",\r\n  \"criticality\": \"Medium\",\r\n  \"status\": \"Active\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Retrieve all assets as Administrator",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Register Auditor",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"full_name\": \"Audi Lama\",\r\n  \"username\": \"audilama\",\r\n  \"email\": \"audi@example.com\",\r\n  \"password\": \"SecurePassword123!\",\r\n  \"department\": \"Business\",\r\n  \"role\": \"Auditor\"\r\n}\r\n  ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "LOGIN Auditor",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"identifier\": \"audilama\",\r\n  \"password\": \"SecurePassword123!\"\r\n}\r\n  ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Retrieve all assets as Auditor",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "SSw339s-a5x6u_O5VmCUYZq9QBEQNDkH82NEHCuE9-Q",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Retrieve all assets as Regular User",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "DOu7fpVy3sNkm_PCpD1eaO7UOS28SrsJv3mQVxuzhU8",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Assets As Administrator",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assets/search?name=Server-01&asset_type=Server&ip_address=192.168.1.10&criticality=Critical&department=IT",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "Server-01"
+            },
+            {
+              "key": "asset_type",
+              "value": "Server"
+            },
+            {
+              "key": "ip_address",
+              "value": "192.168.1.10"
+            },
+            {
+              "key": "criticality",
+              "value": "Critical"
+            },
+            {
+              "key": "department",
+              "value": "IT"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Assets As Regular User",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "DOu7fpVy3sNkm_PCpD1eaO7UOS28SrsJv3mQVxuzhU8",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assets/search?name=Server-01&asset_type=Server&ip_address=192.168.1.10&criticality=Critical&department=IT",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "Server-01"
+            },
+            {
+              "key": "asset_type",
+              "value": "Server"
+            },
+            {
+              "key": "ip_address",
+              "value": "192.168.1.10"
+            },
+            {
+              "key": "criticality",
+              "value": "Critical"
+            },
+            {
+              "key": "department",
+              "value": "IT"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Assets With No Authorization Copy",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "DOu7fpVy3sNkm_PCpD1eaO7UOS28SrsJv3mQVxuzhU8",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assets",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Asset",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Server-01-Updated\",\r\n  \"department\": \"Cybersecurity\",\r\n  \"criticality\": \"High\",\r\n  \"status\": \"Under Maintenance\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/assets/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update asset as Auditor",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "SSw339s-a5x6u_O5VmCUYZq9QBEQNDkH82NEHCuE9-Q",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"Server-01-Updated\",\r\n  \"department\": \"Cybersecurity\",\r\n  \"criticality\": \"High\",\r\n  \"status\": \"Under Maintenance\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/assets/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete an existing asset as Administrator",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assets/3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets",
+            "3"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete an asset as Regular User",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assets/3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets",
+            "3"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete a nonexistent asset",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assets/3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assets",
+            "3"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

@@ -4,7 +4,7 @@ from pathlib import Path
 import os
 import sqlite3
 import click
-from flask import Flask, jsonify
+from flask import Flask, app, jsonify
 from werkzeug.security import generate_password_hash
 from app.common.errors import ApiError
 from app.database.connection import close_db, get_db, init_db
@@ -33,6 +33,9 @@ def create_app(test_config=None):
 
     from app.services.users.routes import bp
     app.register_blueprint(bp)
+
+    from app.services.assets.routes import bp as assets_bp
+    app.register_blueprint(assets_bp)
 
     @app.cli.command("init-db")
     def init_db_command():

@@ -406,7 +406,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "EkIelZhZrIXn1gkfddvdMBKzbnlCO0CnrXeOT20HzZ0",
+              "value": "Q2L9Hx2dtUVIAmG8gHmD3IrxE3xrneGbRAvZ9wAjssQ",
               "type": "string"
             }
           ]
@@ -415,7 +415,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "\r\n{\r\n  \"full_name\": \"John Michael Smith\",\r\n  \"email\": \"john.michael@example.com\",\r\n  \"department\": \"Cybersecurity\"\r\n}\r\n  ",
+          "raw": "\r\n{\r\n  \"full_name\": \"Ballout Jamil Hamza\",\r\n  \"email\": \"ballout.jamil@example.com\",\r\n  \"department\": \"Cybersecurity\"\r\n}\r\n  ",
           "options": {
             "raw": {
               "language": "json"
@@ -423,13 +423,13 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/users/1",
+          "raw": "{{baseUrl}}/users/4",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "users",
-            "1"
+            "4"
           ]
         }
       },
