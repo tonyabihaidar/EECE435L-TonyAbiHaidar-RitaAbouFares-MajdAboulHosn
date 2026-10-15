@@ -765,7 +765,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "VyvR8wrTsEEcbNS_H4aPlsgpzbYPBMpEdchO4IfCIxw",
+              "value": "DOu7fpVy3sNkm_PCpD1eaO7UOS28SrsJv3mQVxuzhU8",
               "type": "string"
             }
           ]
@@ -773,13 +773,13 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/assets/3",
+          "raw": "{{baseUrl}}/assets/1",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "assets",
-            "3"
+            "1"
           ]
         }
       },
@@ -801,13 +801,13 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/assets/3",
+          "raw": "{{baseUrl}}/assets/10",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "assets",
-            "3"
+            "10"
           ]
         }
       },
