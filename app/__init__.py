@@ -36,6 +36,9 @@ def create_app(test_config=None):
 
     from app.services.assets.routes import bp as assets_bp
     app.register_blueprint(assets_bp)
+    
+    from app.services.incidents.routes import bp as incidents_bp
+    app.register_blueprint(incidents_bp)
 
     @app.cli.command("init-db")
     def init_db_command():
