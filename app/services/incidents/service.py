@@ -17,18 +17,53 @@ NEXT_STATUS = {
 
 
 class IncidentService:
+    """Validate incident requests and enforce lifecycle authorization rules.
+
+    :ivar repo: Repository used to persist incidents and notes.
+    :vartype repo: IncidentRepository
+    :ivar users: Repository used to validate users and analysts.
+    :vartype users: UserRepository
+    :ivar assets: Repository used to validate affected assets.
+    :vartype assets: AssetRepository
+    """
+
     def __init__(self, repo=None, users=None, assets=None):
+        """Initialize the service with injectable repositories.
+
+        :param repo: Optional incident repository.
+        :type repo: IncidentRepository or None
+        :param users: Optional user repository.
+        :type users: UserRepository or None
+        :param assets: Optional asset repository.
+        :type assets: AssetRepository or None
+        """
         self.repo = repo if repo is not None else IncidentRepository()
         self.users = users if users is not None else UserRepository()
         self.assets = assets if assets is not None else AssetRepository()
 
     @staticmethod
     def _object(data):
+        """Require a JSON object payload.
+
+        :param data: Request payload to validate.
+        :type data: object
+        :raises ApiError: If the payload is not a dictionary.
+        """
         if not isinstance(data, dict):
             raise ApiError(400, "A JSON object is required")
 
     @staticmethod
     def _text(data, key):
+        """Extract and normalize a required text field.
+
+        :param data: Mapping containing the requested field.
+        :type data: dict
+        :param key: Field name to extract.
+        :type key: str
+        :returns: Stripped text value.
+        :rtype: str
+        :raises ApiError: If the value is missing or blank.
+        """
         value = data.get(key)
         if not isinstance(value, str) or not value.strip():
             raise ApiError(400, f"{key} must be a non-empty string")
@@ -36,11 +71,29 @@ class IncidentService:
 
     @staticmethod
     def _id(value, key):
+        """Validate and return a positive integer identifier.
+
+        :param value: Identifier value to validate.
+        :type value: object
+        :param key: Identifier field name for error messages.
+        :type key: str
+        :returns: The validated identifier.
+        :rtype: int
+        :raises ApiError: If the value is not positive.
+        """
         if type(value) is not int or value <= 0:
             raise ApiError(400, f"{key} must be a positive integer")
         return value
 
     def _existing(self, incident_id):
+        """Return an incident or raise a not-found API error.
+
+        :param incident_id: Incident primary key.
+        :type incident_id: int
+        :returns: Matching incident row.
+        :rtype: sqlite3.Row
+        :raises ApiError: If the incident does not exist.
+        """
         row = self.repo.get(incident_id)
         if row is None:
             raise ApiError(404, "Incident not found")
@@ -48,6 +101,14 @@ class IncidentService:
 
     @staticmethod
     def _visible(row, actor):
+        """Ensure an actor is allowed to view the incident.
+
+        :param row: Incident database row.
+        :type row: sqlite3.Row
+        :param actor: Authenticated user database row.
+        :type actor: sqlite3.Row
+        :raises ApiError: If the actor cannot view the incident.
+        """
         role = actor["role"]
         if role in ("Administrator", "Auditor"):
             return
@@ -58,12 +119,30 @@ class IncidentService:
         raise ApiError(403, "You do not have access to this incident")
 
     def _detail(self, row):
+        """Serialize an incident together with its investigation notes.
+
+        :param row: Incident database row.
+        :type row: sqlite3.Row
+        :returns: Incident fields and serialized investigation notes.
+        :rtype: dict
+        """
         result = Incident.from_row(row).to_dict()
         result["investigation_notes"] = [InvestigationNote.from_row(n).to_dict()
                                          for n in self.repo.notes(row["id"])]
         return result
 
     def create(self, data, actor):
+        """Validate and create an incident reported by ``actor``.
+
+        :param data: Incident creation payload.
+        :type data: dict
+        :param actor: Authenticated reporting user.
+        :type actor: sqlite3.Row
+        :returns: Created incident with investigation notes.
+        :rtype: dict
+        :raises ApiError: If validation, authorization, or related-record
+            checks fail.
+        """
         self._object(data)
         accepted = {"title", "description", "category", "severity", "reporter_id", "asset_id"}
         if set(data) - accepted:
@@ -90,14 +169,39 @@ class IncidentService:
             raise ApiError(409, "Incident violates database constraints") from None
 
     def list_all(self):
+        """Return all incidents with their investigation notes.
+
+        :returns: Detailed incident mappings.
+        :rtype: list[dict]
+        """
         return [self._detail(row) for row in self.repo.list_all()]
 
     def get(self, incident_id, actor):
+        """Return one incident after applying visibility rules.
+
+        :param incident_id: Incident primary key.
+        :type incident_id: int
+        :param actor: Authenticated requesting user.
+        :type actor: sqlite3.Row
+        :returns: Detailed incident mapping.
+        :rtype: dict
+        :raises ApiError: If the incident is missing or inaccessible.
+        """
         row = self._existing(incident_id)
         self._visible(row, actor)
         return self._detail(row)
 
     def assign(self, incident_id, data):
+        """Assign an active Security Analyst to an incident.
+
+        :param incident_id: Incident primary key.
+        :type incident_id: int
+        :param data: Payload containing ``analyst_id``.
+        :type data: dict
+        :returns: Updated detailed incident mapping.
+        :rtype: dict
+        :raises ApiError: If the incident, analyst, or payload is invalid.
+        """
         self._object(data)
         if set(data) != {"analyst_id"}:
             raise ApiError(400, "Provide analyst_id only")
@@ -111,6 +215,18 @@ class IncidentService:
         return self._detail(self.repo.assign(incident_id, analyst_id))
 
     def update_status(self, incident_id, data, actor):
+        """Advance an incident through its allowed status transition.
+
+        :param incident_id: Incident primary key.
+        :type incident_id: int
+        :param data: Payload containing the target ``status``.
+        :type data: dict
+        :param actor: Authenticated requesting user.
+        :type actor: sqlite3.Row
+        :returns: Updated detailed incident mapping.
+        :rtype: dict
+        :raises ApiError: If authorization or lifecycle validation fails.
+        """
         self._object(data)
         if set(data) != {"status"}:
             raise ApiError(400, "Provide status only")
@@ -123,6 +239,18 @@ class IncidentService:
         return self._detail(self.repo.set_status(incident_id, target))
 
     def add_note(self, incident_id, data, actor):
+        """Add an investigation note for an authorized actor.
+
+        :param incident_id: Incident primary key.
+        :type incident_id: int
+        :param data: Payload containing note ``content``.
+        :type data: dict
+        :param actor: Authenticated note author.
+        :type actor: sqlite3.Row
+        :returns: Created investigation note mapping.
+        :rtype: dict
+        :raises ApiError: If authorization or payload validation fails.
+        """
         self._object(data)
         if set(data) != {"content"}:
             raise ApiError(400, "Provide content only")
