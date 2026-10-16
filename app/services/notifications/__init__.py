@@ -1,0 +1,1 @@
+"""Notification service package reserved for notification delivery."""

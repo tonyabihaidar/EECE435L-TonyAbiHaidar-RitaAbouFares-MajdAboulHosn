@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Python API &#8212; EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn documentation" href="index.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="python-api">
+<h1>Python API<a class="headerlink" href="#python-api" title="Link to this heading">¶</a></h1>
+<p>The application is organized into shared infrastructure and domain service
+packages. The sections below are generated from the Sphinx-style docstrings
+in the <code class="docutils literal notranslate"><span class="pre">app</span></code> package.</p>
+<section id="module-app">
+<span id="application"></span><h2>Application<a class="headerlink" href="#module-app" title="Link to this heading">¶</a></h2>
+<p>Application package and Flask application factory.</p>
+<p>The package exposes <a class="reference internal" href="#app.create_app" title="app.create_app"><code class="xref py py-func docutils literal notranslate"><span class="pre">create_app()</span></code></a>, which configures the database,
+error handlers, command-line commands, and service blueprints.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="app.create_app">
+<span class="sig-prename descclassname"><span class="pre">app.</span></span><span class="sig-name descname"><span class="pre">create_app</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">test_config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app.html#create_app"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.create_app" title="Link to this definition">¶</a></dt>
+<dd><p>Create and configure the Flask application.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>test_config</strong> (<em>dict</em><em> or </em><em>None</em>) – Optional mapping of configuration overrides, normally
+supplied by tests.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A configured Flask application instance.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Flask</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-app.common.auth">
+<span id="common"></span><h2>Common<a class="headerlink" href="#module-app.common.auth" title="Link to this heading">¶</a></h2>
+<p>Request authentication and role-permission helpers.</p>
+<p>These functions validate bearer tokens and expose a decorator for protecting
+Flask routes with role-based access control.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="app.common.auth.optional_identity">
+<span class="sig-prename descclassname"><span class="pre">app.common.auth.</span></span><span class="sig-name descname"><span class="pre">optional_identity</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/common/auth.html#optional_identity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.common.auth.optional_identity" title="Link to this definition">¶</a></dt>
+<dd><p>Return the active user represented by an optional bearer token.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The authenticated database row, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when no
+authorization header is supplied.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>sqlite3.Row or None</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If a supplied header or token is invalid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.common.auth.require_roles">
+<span class="sig-prename descclassname"><span class="pre">app.common.auth.</span></span><span class="sig-name descname"><span class="pre">require_roles</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">roles</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/common/auth.html#require_roles"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.common.auth.require_roles" title="Link to this definition">¶</a></dt>
+<dd><p>Restrict a route to authenticated users with one of <code class="docutils literal notranslate"><span class="pre">roles</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>roles</strong> (<em>str</em>) – Role names permitted to invoke the decorated route.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A decorator that adds authentication and authorization checks.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>collections.abc.Callable</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p id="module-app.common.errors">HTTP-facing application exceptions.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="app.common.errors.ApiError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.common.errors.</span></span><span class="sig-name descname"><span class="pre">ApiError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">status</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/common/errors.html#ApiError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.common.errors.ApiError" title="Link to this definition">¶</a></dt>
+<dd><p>Exception carrying an HTTP status code and client-facing message.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>status</strong> (<em>int</em>) – HTTP status code returned to the client.</p></li>
+<li><p><strong>message</strong> (<em>str</em>) – Safe message exposed in the API response.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-app.database.connection">
+<span id="database"></span><h2>Database<a class="headerlink" href="#module-app.database.connection" title="Link to this heading">¶</a></h2>
+<p>SQLite connection and schema management helpers.</p>
+<p>The functions in this module use Flask’s application and request contexts to
+provide one database connection per request.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="app.database.connection.close_db">
+<span class="sig-prename descclassname"><span class="pre">app.database.connection.</span></span><span class="sig-name descname"><span class="pre">close_db</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/database/connection.html#close_db"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.database.connection.close_db" title="Link to this definition">¶</a></dt>
+<dd><p>Close the current request’s connection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>_error</strong> (<em>BaseException</em><em> or </em><em>None</em>) – Flask teardown error, if one occurred.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.database.connection.get_db">
+<span class="sig-prename descclassname"><span class="pre">app.database.connection.</span></span><span class="sig-name descname"><span class="pre">get_db</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/database/connection.html#get_db"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.database.connection.get_db" title="Link to this definition">¶</a></dt>
+<dd><p>Return a request-scoped SQLite connection with foreign keys enabled.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The connection stored on Flask’s request context.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>sqlite3.Connection</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.database.connection.init_db">
+<span class="sig-prename descclassname"><span class="pre">app.database.connection.</span></span><span class="sig-name descname"><span class="pre">init_db</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/database/connection.html#init_db"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.database.connection.init_db" title="Link to this definition">¶</a></dt>
+<dd><p>Create all database tables required by the implemented services.</p>
+<p>The schema is loaded from <code class="docutils literal notranslate"><span class="pre">schema.sql</span></code> in this package and executed on
+the current Flask application database connection.</p>
+</dd></dl>
+
+</section>
+<section id="module-app.services.assets.models">
+<span id="asset-service"></span><h2>Asset service<a class="headerlink" href="#module-app.services.assets.models" title="Link to this heading">¶</a></h2>
+<p>OOP representation of an organizational asset.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.assets.models.Asset">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.assets.models.</span></span><span class="sig-name descname"><span class="pre">Asset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asset_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ip_address</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">operating_system</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">department</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">owner_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">location</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">criticality</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/models.html#Asset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.models.Asset" title="Link to this definition">¶</a></dt>
+<dd><p>Immutable representation of an asset record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<em>int</em>) – Unique asset identifier.</p></li>
+<li><p><strong>name</strong> (<em>str</em>) – Human-readable asset name.</p></li>
+<li><p><strong>asset_type</strong> (<em>str</em>) – Asset classification.</p></li>
+<li><p><strong>ip_address</strong> (<em>str</em>) – IPv4 or IPv6 address assigned to the asset.</p></li>
+<li><p><strong>operating_system</strong> (<em>str</em><em> or </em><em>None</em>) – Operating system, when applicable.</p></li>
+<li><p><strong>department</strong> (<em>str</em>) – Department responsible for the asset.</p></li>
+<li><p><strong>owner_id</strong> (<em>int</em>) – User who owns the asset.</p></li>
+<li><p><strong>location</strong> (<em>str</em><em> or </em><em>None</em>) – Physical or logical asset location.</p></li>
+<li><p><strong>criticality</strong> (<em>str</em>) – Business criticality level.</p></li>
+<li><p><strong>status</strong> (<em>str</em>) – Current asset status.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.models.Asset.from_row">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/models.html#Asset.from_row"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.models.Asset.from_row" title="Link to this definition">¶</a></dt>
+<dd><p>Build an asset from a SQLite row mapping.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>row</strong> (<em>sqlite3.Row</em>) – Row containing columns matching the dataclass fields.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A populated <a class="reference internal" href="#app.services.assets.models.Asset" title="app.services.assets.models.Asset"><code class="xref py py-class docutils literal notranslate"><span class="pre">Asset</span></code></a>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#app.services.assets.models.Asset" title="app.services.assets.models.Asset">Asset</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.models.Asset.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/models.html#Asset.to_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.models.Asset.to_dict" title="Link to this definition">¶</a></dt>
+<dd><p>Return a shallow dictionary copy of the asset fields.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Asset fields as a dictionary.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-app.services.assets.repository">SQLite queries for assets. No HTTP/business logic belongs here.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.assets.repository.AssetRepository">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.assets.repository.</span></span><span class="sig-name descname"><span class="pre">AssetRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/repository.html#AssetRepository"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.repository.AssetRepository" title="Link to this definition">¶</a></dt>
+<dd><p>Persist and query asset records.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>db</strong> (<em>sqlite3.Connection</em>) – SQLite connection used for repository operations.</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.repository.AssetRepository.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/repository.html#AssetRepository.create"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.repository.AssetRepository.create" title="Link to this definition">¶</a></dt>
+<dd><p>Insert an asset and return the newly persisted row.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>dict</em>) – Validated asset fields.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The inserted asset row.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.repository.AssetRepository.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asset_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/repository.html#AssetRepository.delete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.repository.AssetRepository.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Delete an asset by primary key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>asset_id</strong> (<em>int</em>) – Asset primary key.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.repository.AssetRepository.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asset_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/repository.html#AssetRepository.get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.repository.AssetRepository.get" title="Link to this definition">¶</a></dt>
+<dd><p>Return one asset by primary key, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if absent.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>asset_id</strong> (<em>int</em>) – Asset primary key.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matching asset row or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.repository.AssetRepository.list_all">
+<span class="sig-name descname"><span class="pre">list_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/repository.html#AssetRepository.list_all"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.repository.AssetRepository.list_all" title="Link to this definition">¶</a></dt>
+<dd><p>Return all assets ordered by primary key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Asset database rows.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[sqlite3.Row]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.repository.AssetRepository.search">
+<span class="sig-name descname"><span class="pre">search</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filters</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/repository.html#AssetRepository.search"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.repository.AssetRepository.search" title="Link to this definition">¶</a></dt>
+<dd><p>Return assets matching validated equality and name filters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>filters</strong> (<em>dict</em>) – Whitelisted search fields and values.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matching asset database rows.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[sqlite3.Row]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.repository.AssetRepository.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asset_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">changes</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/repository.html#AssetRepository.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.repository.AssetRepository.update" title="Link to this definition">¶</a></dt>
+<dd><p>Update permitted fields for an asset and return the resulting row.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>asset_id</strong> (<em>int</em>) – Asset primary key.</p></li>
+<li><p><strong>changes</strong> (<em>dict</em>) – Validated fields to update.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated asset row.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If fields outside <code class="docutils literal notranslate"><span class="pre">UPDATABLE</span></code> are supplied.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-app.services.assets.service">Asset validation, authorization policy and CRUD operations.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.assets.service.</span></span><span class="sig-name descname"><span class="pre">AssetService</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">users</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService" title="Link to this definition">¶</a></dt>
+<dd><p>Validate asset data and coordinate asset persistence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>repo</strong> (<a class="reference internal" href="#app.services.assets.repository.AssetRepository" title="app.services.assets.repository.AssetRepository"><em>AssetRepository</em></a>) – Repository used to persist assets.</p></li>
+<li><p><strong>users</strong> (<a class="reference internal" href="#app.services.users.repository.UserRepository" title="app.services.users.repository.UserRepository"><em>UserRepository</em></a>) – Repository used to validate asset owners.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.all">
+<span class="sig-name descname"><span class="pre">all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.all"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.all" title="Link to this definition">¶</a></dt>
+<dd><p>Return all assets as public dictionaries.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Public asset mappings.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.as_dict">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">as_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.as_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.as_dict" title="Link to this definition">¶</a></dt>
+<dd><p>Convert an asset database row to a public dictionary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>row</strong> (<em>sqlite3.Row</em>) – Asset database row.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Public asset fields.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.choice">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">choice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allowed</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.choice"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.choice" title="Link to this definition">¶</a></dt>
+<dd><p>Validate a text value against an allowed set.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> (<em>object</em>) – Value to validate.</p></li>
+<li><p><strong>field</strong> (<em>str</em>) – Field name used in error messages.</p></li>
+<li><p><strong>allowed</strong> (<em>set</em><em>[</em><em>str</em><em>]</em>) – Accepted values.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Validated value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the value is not allowed.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.create"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.create" title="Link to this definition">¶</a></dt>
+<dd><p>Validate and create an asset from a request payload.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>dict</em>) – Asset creation payload.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Created public asset mapping.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If validation or database constraints fail.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asset_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.delete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Delete an asset after confirming that it exists.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>asset_id</strong> (<em>int</em>) – Asset primary key.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the asset is missing or referenced elsewhere.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asset_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.get" title="Link to this definition">¶</a></dt>
+<dd><p>Return one public asset representation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>asset_id</strong> (<em>int</em>) – Asset primary key.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Public asset mapping.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the asset does not exist.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.owner">
+<span class="sig-name descname"><span class="pre">owner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">owner_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.owner"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.owner" title="Link to this definition">¶</a></dt>
+<dd><p>Validate that an asset owner exists.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>owner_id</strong> (<em>object</em>) – Owner user primary key.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Validated owner identifier.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the identifier is invalid or the owner is absent.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.require_object">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">require_object</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.require_object"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.require_object" title="Link to this definition">¶</a></dt>
+<dd><p>Require a JSON object as the request payload.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>object</em>) – Request payload to validate.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the payload is not a dictionary.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.search">
+<span class="sig-name descname"><span class="pre">search</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.search"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.search" title="Link to this definition">¶</a></dt>
+<dd><p>Validate search parameters and return matching assets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>params</strong> (<em>dict</em>) – Query-string search parameters.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matching public asset mappings.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[dict]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If a search parameter or value is invalid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.text">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.text" title="Link to this definition">¶</a></dt>
+<dd><p>Normalize a required text value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> (<em>object</em>) – Value to validate.</p></li>
+<li><p><strong>field</strong> (<em>str</em>) – Field name used in error messages.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Stripped text value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the value is missing or blank.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asset_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.update" title="Link to this definition">¶</a></dt>
+<dd><p>Validate and apply an asset update.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>asset_id</strong> (<em>int</em>) – Asset primary key.</p></li>
+<li><p><strong>data</strong> (<em>dict</em>) – Fields to update.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated public asset mapping.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If validation or database constraints fail.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.assets.service.AssetService.validate_ip">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">validate_ip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/service.html#AssetService.validate_ip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.service.AssetService.validate_ip" title="Link to this definition">¶</a></dt>
+<dd><p>Normalize and validate an IPv4 or IPv6 address.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> (<em>object</em>) – IP address to validate.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Normalized IP address.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the value is not a valid IP address.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-app.services.assets.routes">Six Asset Management endpoints and the course’s role rules.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.assets.routes.create_asset">
+<span class="sig-prename descclassname"><span class="pre">app.services.assets.routes.</span></span><span class="sig-name descname"><span class="pre">create_asset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/routes.html#create_asset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.routes.create_asset" title="Link to this definition">¶</a></dt>
+<dd><p>Create an asset for an administrator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Created asset JSON response and HTTP 201.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.assets.routes.delete_asset">
+<span class="sig-prename descclassname"><span class="pre">app.services.assets.routes.</span></span><span class="sig-name descname"><span class="pre">delete_asset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asset_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/routes.html#delete_asset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.routes.delete_asset" title="Link to this definition">¶</a></dt>
+<dd><p>Delete an asset for an administrator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>asset_id</strong> (<em>int</em>) – Asset primary key from the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>JSON deletion confirmation.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.assets.routes.get_asset">
+<span class="sig-prename descclassname"><span class="pre">app.services.assets.routes.</span></span><span class="sig-name descname"><span class="pre">get_asset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asset_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/routes.html#get_asset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.routes.get_asset" title="Link to this definition">¶</a></dt>
+<dd><p>Return one asset by identifier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>asset_id</strong> (<em>int</em>) – Asset primary key from the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Asset JSON response.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.assets.routes.list_assets">
+<span class="sig-prename descclassname"><span class="pre">app.services.assets.routes.</span></span><span class="sig-name descname"><span class="pre">list_assets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/routes.html#list_assets"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.routes.list_assets" title="Link to this definition">¶</a></dt>
+<dd><p>List assets for administrators and auditors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>JSON array of assets.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.assets.routes.search_assets">
+<span class="sig-prename descclassname"><span class="pre">app.services.assets.routes.</span></span><span class="sig-name descname"><span class="pre">search_assets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/routes.html#search_assets"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.routes.search_assets" title="Link to this definition">¶</a></dt>
+<dd><p>Search assets using validated query parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>JSON array of matching assets.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.assets.routes.update_asset">
+<span class="sig-prename descclassname"><span class="pre">app.services.assets.routes.</span></span><span class="sig-name descname"><span class="pre">update_asset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">asset_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/assets/routes.html#update_asset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.assets.routes.update_asset" title="Link to this definition">¶</a></dt>
+<dd><p>Update an asset for an administrator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>asset_id</strong> (<em>int</em>) – Asset primary key from the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated asset JSON response.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-app.services.incidents.models">
+<span id="incident-service"></span><h2>Incident service<a class="headerlink" href="#module-app.services.incidents.models" title="Link to this heading">¶</a></h2>
+<p>Incident and investigation note data transfer models.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.incidents.models.Incident">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.incidents.models.</span></span><span class="sig-name descname"><span class="pre">Incident</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">severity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reporter_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">asset_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">assigned_analyst_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">created_at</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolved_at</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/models.html#Incident"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.models.Incident" title="Link to this definition">¶</a></dt>
+<dd><p>Immutable representation of an incident record.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<em>int</em>) – Unique incident identifier.</p></li>
+<li><p><strong>title</strong> (<em>str</em>) – Short incident title.</p></li>
+<li><p><strong>description</strong> (<em>str</em>) – Detailed incident description.</p></li>
+<li><p><strong>category</strong> (<em>str</em>) – Incident category.</p></li>
+<li><p><strong>severity</strong> (<em>str</em>) – Incident severity level.</p></li>
+<li><p><strong>reporter_id</strong> (<em>int</em>) – User who reported the incident.</p></li>
+<li><p><strong>asset_id</strong> (<em>int</em>) – Affected asset identifier.</p></li>
+<li><p><strong>assigned_analyst_id</strong> (<em>int</em><em> or </em><em>None</em>) – Analyst assigned to investigate the incident.</p></li>
+<li><p><strong>status</strong> (<em>str</em>) – Current incident lifecycle status.</p></li>
+<li><p><strong>created_at</strong> (<em>str</em>) – UTC creation timestamp.</p></li>
+<li><p><strong>resolved_at</strong> (<em>str</em><em> or </em><em>None</em>) – UTC resolution timestamp, if resolved.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.models.Incident.from_row">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/models.html#Incident.from_row"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.models.Incident.from_row" title="Link to this definition">¶</a></dt>
+<dd><p>Build an incident from a SQLite row mapping.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>row</strong> (<em>sqlite3.Row</em>) – SQLite row containing incident columns.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A populated incident model.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#app.services.incidents.models.Incident" title="app.services.incidents.models.Incident">Incident</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.models.Incident.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/models.html#Incident.to_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.models.Incident.to_dict" title="Link to this definition">¶</a></dt>
+<dd><p>Return the incident as a dictionary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>All incident fields.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.incidents.models.InvestigationNote">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.incidents.models.</span></span><span class="sig-name descname"><span class="pre">InvestigationNote</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">incident_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">analyst_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">created_at</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/models.html#InvestigationNote"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.models.InvestigationNote" title="Link to this definition">¶</a></dt>
+<dd><p>Immutable representation of an incident investigation note.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<em>int</em>) – Unique note identifier.</p></li>
+<li><p><strong>incident_id</strong> (<em>int</em>) – Incident associated with the note.</p></li>
+<li><p><strong>analyst_id</strong> (<em>int</em>) – User who wrote the note.</p></li>
+<li><p><strong>content</strong> (<em>str</em>) – Note text.</p></li>
+<li><p><strong>created_at</strong> (<em>str</em>) – UTC creation timestamp.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.models.InvestigationNote.from_row">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/models.html#InvestigationNote.from_row"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.models.InvestigationNote.from_row" title="Link to this definition">¶</a></dt>
+<dd><p>Build a note from a SQLite row mapping.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>row</strong> (<em>sqlite3.Row</em>) – SQLite row containing note columns.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A populated investigation note.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#app.services.incidents.models.InvestigationNote" title="app.services.incidents.models.InvestigationNote">InvestigationNote</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.models.InvestigationNote.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/models.html#InvestigationNote.to_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.models.InvestigationNote.to_dict" title="Link to this definition">¶</a></dt>
+<dd><p>Return the note as a dictionary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>All investigation note fields.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-app.services.incidents.repository">Parameterized SQLite persistence for incident records.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.incidents.repository.IncidentRepository">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.incidents.repository.</span></span><span class="sig-name descname"><span class="pre">IncidentRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/repository.html#IncidentRepository"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.repository.IncidentRepository" title="Link to this definition">¶</a></dt>
+<dd><p>Persist incidents and their investigation notes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>db</strong> (<em>sqlite3.Connection</em>) – SQLite connection used for repository operations.</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.repository.IncidentRepository.add_note">
+<span class="sig-name descname"><span class="pre">add_note</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">analyst_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/repository.html#IncidentRepository.add_note"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.repository.IncidentRepository.add_note" title="Link to this definition">¶</a></dt>
+<dd><p>Insert an investigation note and return the persisted row.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key.</p></li>
+<li><p><strong>analyst_id</strong> (<em>int</em>) – Author’s user primary key.</p></li>
+<li><p><strong>content</strong> (<em>str</em>) – Validated note text.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Inserted note row.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.repository.IncidentRepository.assign">
+<span class="sig-name descname"><span class="pre">assign</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">analyst_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/repository.html#IncidentRepository.assign"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.repository.IncidentRepository.assign" title="Link to this definition">¶</a></dt>
+<dd><p>Assign an incident to an analyst.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key.</p></li>
+<li><p><strong>analyst_id</strong> (<em>int</em>) – Analyst user primary key.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated incident row.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.repository.IncidentRepository.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/repository.html#IncidentRepository.create"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.repository.IncidentRepository.create" title="Link to this definition">¶</a></dt>
+<dd><p>Insert an incident and return the persisted row.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>dict</em>) – Validated incident fields.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The inserted incident row.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.repository.IncidentRepository.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/repository.html#IncidentRepository.get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.repository.IncidentRepository.get" title="Link to this definition">¶</a></dt>
+<dd><p>Return one incident by primary key, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if absent.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matching row or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.repository.IncidentRepository.list_all">
+<span class="sig-name descname"><span class="pre">list_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/repository.html#IncidentRepository.list_all"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.repository.IncidentRepository.list_all" title="Link to this definition">¶</a></dt>
+<dd><p>Return all incidents ordered by primary key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Incident database rows.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[sqlite3.Row]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.repository.IncidentRepository.notes">
+<span class="sig-name descname"><span class="pre">notes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/repository.html#IncidentRepository.notes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.repository.IncidentRepository.notes" title="Link to this definition">¶</a></dt>
+<dd><p>Return notes for an incident ordered by primary key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Investigation note rows.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[sqlite3.Row]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.repository.IncidentRepository.set_status">
+<span class="sig-name descname"><span class="pre">set_status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/repository.html#IncidentRepository.set_status"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.repository.IncidentRepository.set_status" title="Link to this definition">¶</a></dt>
+<dd><p>Set an incident status and timestamp resolutions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key.</p></li>
+<li><p><strong>status</strong> (<em>str</em>) – New validated lifecycle status.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated incident row.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-app.services.incidents.service">Validation, role checks, and incident lifecycle rules.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.incidents.service.IncidentService">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.incidents.service.</span></span><span class="sig-name descname"><span class="pre">IncidentService</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">users</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">assets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/service.html#IncidentService"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.service.IncidentService" title="Link to this definition">¶</a></dt>
+<dd><p>Validate incident requests and enforce lifecycle authorization rules.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>repo</strong> (<a class="reference internal" href="#app.services.incidents.repository.IncidentRepository" title="app.services.incidents.repository.IncidentRepository"><em>IncidentRepository</em></a>) – Repository used to persist incidents and notes.</p></li>
+<li><p><strong>users</strong> (<a class="reference internal" href="#app.services.users.repository.UserRepository" title="app.services.users.repository.UserRepository"><em>UserRepository</em></a>) – Repository used to validate users and analysts.</p></li>
+<li><p><strong>assets</strong> (<a class="reference internal" href="#app.services.assets.repository.AssetRepository" title="app.services.assets.repository.AssetRepository"><em>AssetRepository</em></a>) – Repository used to validate affected assets.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.service.IncidentService.add_note">
+<span class="sig-name descname"><span class="pre">add_note</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/service.html#IncidentService.add_note"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.service.IncidentService.add_note" title="Link to this definition">¶</a></dt>
+<dd><p>Add an investigation note for an authorized actor.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key.</p></li>
+<li><p><strong>data</strong> (<em>dict</em>) – Payload containing note <code class="docutils literal notranslate"><span class="pre">content</span></code>.</p></li>
+<li><p><strong>actor</strong> (<em>sqlite3.Row</em>) – Authenticated note author.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Created investigation note mapping.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If authorization or payload validation fails.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.service.IncidentService.assign">
+<span class="sig-name descname"><span class="pre">assign</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/service.html#IncidentService.assign"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.service.IncidentService.assign" title="Link to this definition">¶</a></dt>
+<dd><p>Assign an active Security Analyst to an incident.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key.</p></li>
+<li><p><strong>data</strong> (<em>dict</em>) – Payload containing <code class="docutils literal notranslate"><span class="pre">analyst_id</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated detailed incident mapping.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the incident, analyst, or payload is invalid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.service.IncidentService.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/service.html#IncidentService.create"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.service.IncidentService.create" title="Link to this definition">¶</a></dt>
+<dd><p>Validate and create an incident reported by <code class="docutils literal notranslate"><span class="pre">actor</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>dict</em>) – Incident creation payload.</p></li>
+<li><p><strong>actor</strong> (<em>sqlite3.Row</em>) – Authenticated reporting user.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Created incident with investigation notes.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If validation, authorization, or related-record
+checks fail.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.service.IncidentService.get">
+<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/service.html#IncidentService.get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.service.IncidentService.get" title="Link to this definition">¶</a></dt>
+<dd><p>Return one incident after applying visibility rules.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key.</p></li>
+<li><p><strong>actor</strong> (<em>sqlite3.Row</em>) – Authenticated requesting user.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Detailed incident mapping.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the incident is missing or inaccessible.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.service.IncidentService.list_all">
+<span class="sig-name descname"><span class="pre">list_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/service.html#IncidentService.list_all"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.service.IncidentService.list_all" title="Link to this definition">¶</a></dt>
+<dd><p>Return all incidents with their investigation notes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Detailed incident mappings.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.incidents.service.IncidentService.update_status">
+<span class="sig-name descname"><span class="pre">update_status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/service.html#IncidentService.update_status"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.service.IncidentService.update_status" title="Link to this definition">¶</a></dt>
+<dd><p>Advance an incident through its allowed status transition.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key.</p></li>
+<li><p><strong>data</strong> (<em>dict</em>) – Payload containing the target <code class="docutils literal notranslate"><span class="pre">status</span></code>.</p></li>
+<li><p><strong>actor</strong> (<em>sqlite3.Row</em>) – Authenticated requesting user.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated detailed incident mapping.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If authorization or lifecycle validation fails.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-app.services.incidents.routes">Six incident API routes required by Sprint I.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.incidents.routes.add_investigation_note">
+<span class="sig-prename descclassname"><span class="pre">app.services.incidents.routes.</span></span><span class="sig-name descname"><span class="pre">add_investigation_note</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/routes.html#add_investigation_note"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.routes.add_investigation_note" title="Link to this definition">¶</a></dt>
+<dd><p>Add an investigation note to an incident.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key from the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Created note JSON response and HTTP 201.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.incidents.routes.assign_incident">
+<span class="sig-prename descclassname"><span class="pre">app.services.incidents.routes.</span></span><span class="sig-name descname"><span class="pre">assign_incident</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/routes.html#assign_incident"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.routes.assign_incident" title="Link to this definition">¶</a></dt>
+<dd><p>Assign an incident to a Security Analyst.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key from the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated incident JSON response.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.incidents.routes.create_incident">
+<span class="sig-prename descclassname"><span class="pre">app.services.incidents.routes.</span></span><span class="sig-name descname"><span class="pre">create_incident</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/routes.html#create_incident"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.routes.create_incident" title="Link to this definition">¶</a></dt>
+<dd><p>Create an incident for an administrator or regular user.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Created incident JSON response and HTTP 201.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.incidents.routes.get_incident">
+<span class="sig-prename descclassname"><span class="pre">app.services.incidents.routes.</span></span><span class="sig-name descname"><span class="pre">get_incident</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/routes.html#get_incident"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.routes.get_incident" title="Link to this definition">¶</a></dt>
+<dd><p>Return an incident visible to the current user.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key from the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Detailed incident JSON response.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.incidents.routes.list_incidents">
+<span class="sig-prename descclassname"><span class="pre">app.services.incidents.routes.</span></span><span class="sig-name descname"><span class="pre">list_incidents</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/routes.html#list_incidents"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.routes.list_incidents" title="Link to this definition">¶</a></dt>
+<dd><p>List incidents for administrators and auditors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>JSON array of detailed incidents.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.incidents.routes.update_incident_status">
+<span class="sig-prename descclassname"><span class="pre">app.services.incidents.routes.</span></span><span class="sig-name descname"><span class="pre">update_incident_status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">incident_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/incidents/routes.html#update_incident_status"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.incidents.routes.update_incident_status" title="Link to this definition">¶</a></dt>
+<dd><p>Advance an incident to its next lifecycle status.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>incident_id</strong> (<em>int</em>) – Incident primary key from the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated incident JSON response.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-app.services.users.models">
+<span id="user-service"></span><h2>User service<a class="headerlink" href="#module-app.services.users.models" title="Link to this heading">¶</a></h2>
+<p>Data model for a user (without their password hash in public output).</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.users.models.User">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.users.models.</span></span><span class="sig-name descname"><span class="pre">User</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">full_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">username</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">department</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">role</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">account_status</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">created_at</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_login_at</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/models.html#User"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.models.User" title="Link to this definition">¶</a></dt>
+<dd><p>Public user data model that excludes password hashes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<em>int</em>) – Unique database identifier.</p></li>
+<li><p><strong>full_name</strong> (<em>str</em>) – User’s display name.</p></li>
+<li><p><strong>username</strong> (<em>str</em>) – Unique login name.</p></li>
+<li><p><strong>email</strong> (<em>str</em>) – User’s email address.</p></li>
+<li><p><strong>department</strong> (<em>str</em>) – Organizational department.</p></li>
+<li><p><strong>role</strong> (<em>str</em>) – Authorization role assigned to the user.</p></li>
+<li><p><strong>account_status</strong> (<em>str</em>) – Current account state.</p></li>
+<li><p><strong>created_at</strong> (<em>str</em>) – UTC creation timestamp.</p></li>
+<li><p><strong>last_login_at</strong> (<em>str</em><em> or </em><em>None</em>) – UTC timestamp of the last successful login.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.models.User.from_row">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/models.html#User.from_row"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.models.User.from_row" title="Link to this definition">¶</a></dt>
+<dd><p>Build a user model from a database row.</p>
+<p>Password hashes are intentionally not included in the public model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>row</strong> (<em>sqlite3.Row</em>) – SQLite row containing the user columns.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A public user model.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#app.services.users.models.User" title="app.services.users.models.User">User</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.models.User.to_dict">
+<span class="sig-name descname"><span class="pre">to_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/models.html#User.to_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.models.User.to_dict" title="Link to this definition">¶</a></dt>
+<dd><p>Return the model fields as a dictionary.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A copy of the public user fields.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-app.services.users.repository">All SQL statements for user and session records.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.users.repository.</span></span><span class="sig-name descname"><span class="pre">UserRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository" title="Link to this definition">¶</a></dt>
+<dd><p>Persist user accounts and authentication sessions in SQLite.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>db</strong> (<em>sqlite3.Connection</em>) – SQLite connection used for all repository operations.</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.create"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.create" title="Link to this definition">¶</a></dt>
+<dd><p>Insert a user record and return the newly persisted row.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>dict</em>) – User fields, including the password hash.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The inserted database row.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.create_session">
+<span class="sig-name descname"><span class="pre">create_session</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">token</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">expires_at</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.create_session"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.create_session" title="Link to this definition">¶</a></dt>
+<dd><p>Store a hashed bearer token and its expiration time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user_id</strong> (<em>int</em>) – User primary key associated with the session.</p></li>
+<li><p><strong>token</strong> (<em>str</em>) – Plain bearer token to hash before storage.</p></li>
+<li><p><strong>expires_at</strong> (<em>str</em>) – ISO-8601 session expiration timestamp.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.delete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Delete the user with the specified primary key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>user_id</strong> (<em>int</em>) – User primary key.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.get_by_email">
+<span class="sig-name descname"><span class="pre">get_by_email</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">email</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.get_by_email"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.get_by_email" title="Link to this definition">¶</a></dt>
+<dd><p>Return the user matching an email address, if present.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>email</strong> (<em>str</em>) – Email address to search for.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matching database row or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.get_by_id">
+<span class="sig-name descname"><span class="pre">get_by_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.get_by_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.get_by_id" title="Link to this definition">¶</a></dt>
+<dd><p>Return the user identified by its primary key, if present.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>user_id</strong> (<em>int</em>) – User primary key.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matching database row or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.get_by_username">
+<span class="sig-name descname"><span class="pre">get_by_username</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">username</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.get_by_username"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.get_by_username" title="Link to this definition">¶</a></dt>
+<dd><p>Return the user matching a username, if present.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>username</strong> (<em>str</em>) – Login name to search for.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matching database row or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.list_all">
+<span class="sig-name descname"><span class="pre">list_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.list_all"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.list_all" title="Link to this definition">¶</a></dt>
+<dd><p>Return all users ordered by their primary key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>All user database rows.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[sqlite3.Row]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.record_login">
+<span class="sig-name descname"><span class="pre">record_login</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.record_login"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.record_login" title="Link to this definition">¶</a></dt>
+<dd><p>Store the current UTC timestamp as the user’s last login time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>user_id</strong> (<em>int</em>) – User primary key.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.session_user">
+<span class="sig-name descname"><span class="pre">session_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">token</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.session_user"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.session_user" title="Link to this definition">¶</a></dt>
+<dd><p>Return the active user associated with a valid, unexpired token.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>token</strong> (<em>str</em>) – Plain bearer token supplied by the client.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Active user database row or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.repository.UserRepository.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">changes</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/repository.html#UserRepository.update"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.repository.UserRepository.update" title="Link to this definition">¶</a></dt>
+<dd><p>Update permitted profile fields and return the resulting row.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user_id</strong> (<em>int</em>) – User primary key.</p></li>
+<li><p><strong>changes</strong> (<em>dict</em>) – Profile fields to update.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated database row or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>sqlite3.Row or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-app.services.users.service">Business rules for Users &amp; Identity Management.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="app.services.users.service.UserService">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">app.services.users.service.</span></span><span class="sig-name descname"><span class="pre">UserService</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/service.html#UserService"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.service.UserService" title="Link to this definition">¶</a></dt>
+<dd><p>Validate user operations and coordinate persistence and authentication.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>repo</strong> (<a class="reference internal" href="#app.services.users.repository.UserRepository" title="app.services.users.repository.UserRepository"><em>UserRepository</em></a>) – Repository used to persist users and sessions.</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.service.UserService.delete_user">
+<span class="sig-name descname"><span class="pre">delete_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/service.html#UserService.delete_user"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.service.UserService.delete_user" title="Link to this definition">¶</a></dt>
+<dd><p>Delete a user unless it is the current administrator’s account.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user_id</strong> (<em>int</em>) – User primary key to delete.</p></li>
+<li><p><strong>actor</strong> (<em>sqlite3.Row</em>) – Authenticated requesting user.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the user is missing, self-deletion is attempted,
+or related records prevent deletion.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.service.UserService.get_user">
+<span class="sig-name descname"><span class="pre">get_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">username</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/service.html#UserService.get_user"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.service.UserService.get_user" title="Link to this definition">¶</a></dt>
+<dd><p>Return a user profile subject to access permissions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>username</strong> (<em>str</em>) – User login name.</p></li>
+<li><p><strong>actor</strong> (<em>sqlite3.Row</em>) – Authenticated requesting user.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Public user profile.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If the user is missing or access is denied.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.service.UserService.list_users">
+<span class="sig-name descname"><span class="pre">list_users</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/service.html#UserService.list_users"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.service.UserService.list_users" title="Link to this definition">¶</a></dt>
+<dd><p>Return all users in public representation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Public profiles for all users.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.service.UserService.login">
+<span class="sig-name descname"><span class="pre">login</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/service.html#UserService.login"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.service.UserService.login" title="Link to this definition">¶</a></dt>
+<dd><p>Authenticate a user and create an eight-hour bearer session.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>dict</em>) – Login payload containing <code class="docutils literal notranslate"><span class="pre">identifier</span></code> and <code class="docutils literal notranslate"><span class="pre">password</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Bearer token, expiration, and public user profile.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If credentials or account status are invalid.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.service.UserService.register">
+<span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/service.html#UserService.register"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.service.UserService.register" title="Link to this definition">¶</a></dt>
+<dd><p>Create a user account after validating access and account rules.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>dict</em>) – Registration payload.</p></li>
+<li><p><strong>actor</strong> (<em>sqlite3.Row</em><em> or </em><em>None</em>) – Authenticated administrator, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for public
+regular-user registration.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The new public user profile.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If validation, authorization, or uniqueness checks
+fail.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="app.services.users.service.UserService.update_user">
+<span class="sig-name descname"><span class="pre">update_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">changes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">actor</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/service.html#UserService.update_user"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.service.UserService.update_user" title="Link to this definition">¶</a></dt>
+<dd><p>Update permitted profile fields for an authorized user.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>user_id</strong> (<em>int</em>) – User primary key to update.</p></li>
+<li><p><strong>changes</strong> (<em>dict</em>) – New values for permitted profile fields.</p></li>
+<li><p><strong>actor</strong> (<em>sqlite3.Row</em>) – Authenticated requesting user.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated public user profile.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#app.common.errors.ApiError" title="app.common.errors.ApiError"><strong>ApiError</strong></a> – If validation, authorization, or uniqueness checks
+fail.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<p id="module-app.services.users.routes">Six assignment-specified Users &amp; Identity REST endpoints.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.users.routes.delete_user">
+<span class="sig-prename descclassname"><span class="pre">app.services.users.routes.</span></span><span class="sig-name descname"><span class="pre">delete_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/routes.html#delete_user"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.routes.delete_user" title="Link to this definition">¶</a></dt>
+<dd><p>Delete a user account for an authorized administrator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>user_id</strong> (<em>int</em>) – User primary key in the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>JSON confirmation response.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.users.routes.get_user">
+<span class="sig-prename descclassname"><span class="pre">app.services.users.routes.</span></span><span class="sig-name descname"><span class="pre">get_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">username</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/routes.html#get_user"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.routes.get_user" title="Link to this definition">¶</a></dt>
+<dd><p>Return the requested user profile when access is permitted.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>username</strong> (<em>str</em>) – Login name in the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>JSON representation of the requested user.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.users.routes.list_users">
+<span class="sig-prename descclassname"><span class="pre">app.services.users.routes.</span></span><span class="sig-name descname"><span class="pre">list_users</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/routes.html#list_users"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.routes.list_users" title="Link to this definition">¶</a></dt>
+<dd><p>Return all user profiles for authorized staff.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>JSON array of public user profiles.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.users.routes.login">
+<span class="sig-prename descclassname"><span class="pre">app.services.users.routes.</span></span><span class="sig-name descname"><span class="pre">login</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/routes.html#login"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.routes.login" title="Link to this definition">¶</a></dt>
+<dd><p>Authenticate a user and return a bearer token.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>JSON response containing the access token and user profile.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.users.routes.register">
+<span class="sig-prename descclassname"><span class="pre">app.services.users.routes.</span></span><span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/routes.html#register"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.routes.register" title="Link to this definition">¶</a></dt>
+<dd><p>Register a user and return the created public profile.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>JSON representation of the created user and HTTP 201.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="app.services.users.routes.update_user">
+<span class="sig-prename descclassname"><span class="pre">app.services.users.routes.</span></span><span class="sig-name descname"><span class="pre">update_user</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/app/services/users/routes.html#update_user"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#app.services.users.routes.update_user" title="Link to this definition">¶</a></dt>
+<dd><p>Update an authorized user’s profile.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>user_id</strong> (<em>int</em>) – User primary key in the URL.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>JSON representation of the updated user.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>flask.Response</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="index.html">EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Python API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#module-app">Application</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-app.common.auth">Common</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-app.database.connection">Database</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-app.services.assets.models">Asset service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-app.services.incidents.models">Incident service</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-app.services.users.models">User service</a></li>
+</ul>
+</li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="index.html" title="previous chapter">EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn documentation</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, TonyAbiHaidar RitaAbouFares MajdAboulHosn.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/api.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

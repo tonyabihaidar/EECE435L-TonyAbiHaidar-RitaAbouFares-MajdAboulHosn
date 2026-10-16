@@ -1,4 +1,8 @@
-"""Request authentication and role permissions."""
+"""Request authentication and role-permission helpers.
+
+These functions validate bearer tokens and expose a decorator for protecting
+Flask routes with role-based access control.
+"""
 from functools import wraps
 from flask import request, g
 from app.common.errors import ApiError
@@ -6,7 +10,13 @@ from app.services.users.repository import UserRepository
 
 
 def optional_identity():
-    """Return active user or None if no bearer header; reject invalid supplied headers."""
+    """Return the active user represented by an optional bearer token.
+
+    :returns: The authenticated database row, or ``None`` when no
+        authorization header is supplied.
+    :rtype: sqlite3.Row or None
+    :raises ApiError: If a supplied header or token is invalid.
+    """
     value = request.headers.get("Authorization")
     if value is None:
         return None
@@ -20,14 +30,33 @@ def optional_identity():
 
 
 def require_roles(*roles):
-    """Restrict a route to authenticated users whose role is allowed."""
+    """Restrict a route to authenticated users with one of ``roles``.
+
+    :param roles: Role names permitted to invoke the decorated route.
+    :type roles: str
+    :returns: A decorator that adds authentication and authorization checks.
+    :rtype: collections.abc.Callable
+    """
 
     def decorate(fn):
-        """Wrap a route with authentication and role checks."""
+        """Wrap a route with authentication and role checks.
+
+        :param fn: Flask route function to protect.
+        :type fn: collections.abc.Callable
+        :returns: Decorated route function.
+        :rtype: collections.abc.Callable
+        """
 
         @wraps(fn)
         def wrapper(*args, **kwargs):
-            """Authenticate the request before invoking the wrapped route."""
+            """Authenticate the request before invoking the wrapped route.
+
+            :param args: Positional arguments passed to the route.
+            :param kwargs: Keyword arguments passed to the route.
+            :returns: The wrapped route's response.
+            :rtype: flask.Response
+            :raises ApiError: If authentication or authorization fails.
+            """
             identity = optional_identity()
             if identity is None:
                 raise ApiError(401, "Authentication required")

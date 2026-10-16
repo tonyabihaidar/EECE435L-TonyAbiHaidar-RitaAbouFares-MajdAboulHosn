@@ -1,5 +1,8 @@
-"""Application package for the Users and Identity Management service."""
-"""Flask application factory for the first of nine services."""
+"""Application package and Flask application factory.
+
+The package exposes :func:`create_app`, which configures the database,
+error handlers, command-line commands, and service blueprints.
+"""
 from pathlib import Path
 import os
 import sqlite3
@@ -11,6 +14,14 @@ from app.database.connection import close_db, get_db, init_db
 
 
 def create_app(test_config=None):
+    """Create and configure the Flask application.
+
+    :param test_config: Optional mapping of configuration overrides, normally
+        supplied by tests.
+    :type test_config: dict or None
+    :returns: A configured Flask application instance.
+    :rtype: flask.Flask
+    """
     app = Flask(__name__)
     default_db = Path(__file__).resolve().parents[1] / "instance" / "security.db"
     app.config.update(DATABASE=str(default_db), JSON_SORT_KEYS=False)
@@ -21,14 +32,35 @@ def create_app(test_config=None):
 
     @app.errorhandler(ApiError)
     def handle_api_error(exc):
+        """Serialize an :class:`ApiError` as a JSON response.
+
+        :param exc: Application error raised while handling the request.
+        :type exc: app.common.errors.ApiError
+        :returns: JSON response and HTTP status code.
+        :rtype: tuple[flask.Response, int]
+        """
         return jsonify({"status": "error", "message": exc.message}), exc.status
 
     @app.errorhandler(405)
     def method_not_allowed(_exc):
+        """Return a JSON response when an HTTP method is unsupported.
+
+        :param _exc: Flask HTTP exception for the failed request.
+        :type _exc: werkzeug.exceptions.HTTPException
+        :returns: JSON response and HTTP 405 status code.
+        :rtype: tuple[flask.Response, int]
+        """
         return jsonify({"status": "error", "message": "Method not allowed"}), 405
 
     @app.errorhandler(404)
     def not_found(_exc):
+        """Return a JSON response when an endpoint does not exist.
+
+        :param _exc: Flask HTTP exception for the failed request.
+        :type _exc: werkzeug.exceptions.HTTPException
+        :returns: JSON response and HTTP 404 status code.
+        :rtype: tuple[flask.Response, int]
+        """
         return jsonify({"status": "error", "message": "Endpoint not found"}), 404
 
     from app.services.users.routes import bp
@@ -42,6 +74,12 @@ def create_app(test_config=None):
 
     @app.cli.command("init-db")
     def init_db_command():
+        """Initialize the configured SQLite database.
+
+        :returns: None. The command writes a confirmation message to the
+            command-line output.
+        :rtype: None
+        """
         init_db()
         click.echo("Database initialized")
 
@@ -52,7 +90,26 @@ def create_app(test_config=None):
     @click.option("--department", default="IT", show_default=True)
     @click.password_option(confirmation_prompt=True)
     def create_admin(username, email, full_name, department, password):
-        """Create the first admin locally; never exposed by public REST endpoints."""
+        """Create the first administrator locally.
+
+        This command is never exposed by public REST endpoints.
+
+        :param username: Login name for the administrator.
+        :type username: str
+        :param email: Email address for the administrator.
+        :type email: str
+        :param full_name: Display name for the administrator.
+        :type full_name: str
+        :param department: Organizational department.
+        :type department: str
+        :param password: Administrator password.
+        :type password: str
+        :returns: None. The command writes a confirmation message to the
+            command-line output.
+        :rtype: None
+        :raises click.ClickException: If the password is too short or the
+            username or email already exists.
+        """
         if len(password) < 12:
             raise click.ClickException("Password must contain at least 12 characters")
         try:

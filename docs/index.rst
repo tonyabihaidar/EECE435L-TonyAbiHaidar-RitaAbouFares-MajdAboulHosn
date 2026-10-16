@@ -6,12 +6,11 @@
 EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn documentation
 ================================================================
 
-Add your content using ``reStructuredText`` syntax. See the
-`reStructuredText <https://www.sphinx-doc.org/en/master/usage/restructuredtext/index.html>`_
-documentation for details.
+This documentation describes the Flask application and its Python API.
 
 
 .. toctree::
    :maxdepth: 2
    :caption: Contents:
 
+   api
