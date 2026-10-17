@@ -4,12 +4,12 @@ from importlib import import_module
 
 
 def main():
-    ports = {"identity": 5000, "audit": 5002}
+    ports = {"identity": 5000, "threats": 5001, "audit": 5002}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("service", choices=ports)
     parser.add_argument("--port", type=int)
     args = parser.parse_args()
-    module = {"identity": "app",
+    module = {"identity": "app", "threats": "app.services.threats",
               "audit": "app.services.audit_logs"}[args.service]
     app = import_module(module).create_app()
     app.run(host="127.0.0.1", port=args.port or ports[args.service], debug=False, threaded=True)
