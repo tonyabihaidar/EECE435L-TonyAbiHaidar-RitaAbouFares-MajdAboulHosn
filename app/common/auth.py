@@ -26,6 +26,7 @@ def optional_identity():
     row = UserRepository().session_user(token.strip())
     if row is None:
         raise ApiError(401, "Invalid or expired token")
+    g.current_user = row
     return row
 
 
