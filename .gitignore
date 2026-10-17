@@ -1,4 +1,40 @@
+# Python environments and generated files.
 __pycache__/
+*.py[cod]
 .pytest_cache/
-.venv/
-.env
+.mypy_cache/
+.ruff_cache/
+/.venv/
+/venv/
+/env/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local configuration. Keep the blank template under version control.
+/.env
+/.env.*
+!/.env.example
+
+# Working databases, producer queues, and SQLite sidecars.
+/instance/*.db
+/instance/*.db-*
+/instance/*.sqlite
+/instance/*.sqlite-*
+/instance/*.sqlite3
+/instance/*.sqlite3-*
+
+# Generated documentation and local review material.
+/docs/_build/
+/LOCAL-REVIEW.md
+/phase1_project/
+/backups/
+/.local/
+/docs/security-services/report-draft.md
+/docs/security-services/evidence-results.json
+/docs/security-services/verification.md
+/docs/security-services/screenshots.md
+/postman/EVIDENCE.md
+
+# Database files and generated documentation already tracked by Git remain
+# tracked until the team explicitly reviews their removal from the index.
