@@ -1,14 +1,14 @@
 # Security Incident Detection and Response Management Backend
 
-Flask and SQLite backend for users, assets, incidents, and security auditing.
+Flask and SQLite backend for users, assets, incidents, and security auditing. Threat Intelligence adds threat indicator CRUD, validation, and search on port 5001.
 
 ## Available applications
 
-The identity application hosts users, sessions, assets, and incidents on port 5000. Security Audit Logging runs independently on port 5002, with administrator-only manual creation, read/search permissions, trusted event ingestion, and immutable stored records.
+The identity application hosts users, sessions, assets, and incidents on port 5000. Security Audit Logging runs independently on port 5002, with administrator-only manual creation, read/search permissions, trusted event ingestion, and immutable stored records. Threat Intelligence adds threat indicator CRUD, validation, and search on port 5001.
 
-This branch contains audit logging and shared identity integration. Threat Intelligence and Security Reports are added by their dependent branches. Shared HTTP helpers and configuration contain contracts used by those later services; they do not make those applications available on this branch.
+This branch contains audit integration and Threat Intelligence. Security Reports is added by the dependent reports branch. Shared HTTP helpers and configuration contain contracts used by those later services; they do not make those applications available on this branch.
 
-Public audit routes use `/RitaAbouFares/logs`, `/RitaAbouFares/logs/search`, `/RitaAbouFares/logs/{id}`, and `/RitaAbouFares/logs/user/{user_id}`. Identity integration uses `/RitaAbouFares/identity`.
+Public audit routes use `/RitaAbouFares/logs`, `/RitaAbouFares/logs/search`, `/RitaAbouFares/logs/{id}`, and `/RitaAbouFares/logs/user/{user_id}`. Identity integration uses `/RitaAbouFares/identity`. Threat routes use /RitaAbouFares/threats and its search and ID paths.
 
 ## Setup
 
@@ -29,6 +29,7 @@ Back up existing data before initialization. The following commands add missing 
 ```powershell
 & .\.venv\Scripts\python.exe -m flask --app 'app:create_app' init-db
 & .\.venv\Scripts\python.exe -m flask --app 'app.services.audit_logs:create_app' init-db
+& .\.venv\Scripts\python.exe -m flask --app 'app.services.threats:create_app' init-db
 ```
 
 Create an administrator only if a valid account is unavailable:
@@ -39,11 +40,12 @@ Create an administrator only if a valid account is unavailable:
 
 ## Running
 
-Start each application in a separate terminal at the repository root. Start audit first, followed by identity:
+Start each application in a separate terminal at the repository root. Start audit first, followed by identity and threats:
 
 ```powershell
 & .\.venv\Scripts\python.exe run_service.py audit
 & .\.venv\Scripts\python.exe run_service.py identity
+& .\.venv\Scripts\python.exe run_service.py threats
 ```
 
 Authenticate through `POST /users/login` using an existing identifier and private password. Use the actual returned `access_token` as Bearer authentication. Server-side roles use `Administrator`, `Security Analyst`, `Auditor`, and `Regular User`. Trusted audit ingestion uses its private service credential rather than a public administrator token.
@@ -51,7 +53,7 @@ Authenticate through `POST /users/login` using an existing identifier and privat
 ## Tests and recovery
 
 ```powershell
-& .\.venv\Scripts\python.exe -B -m pytest tests/test_audit_logs.py tests/test_service_runtime.py -q -p no:cacheprovider
+& .\.venv\Scripts\python.exe -B -m pytest tests/test_audit_logs.py tests/test_service_runtime.py tests/test_threats.py -q -p no:cacheprovider
 & .\.venv\Scripts\python.exe -m flask --app 'app:create_app' flush-audit --limit 100
 ```
 
