@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request
 from app.common.service_runtime import require_roles, require_service_token
 from app.services.assets.service import AssetService
 
-bp = Blueprint("assets", __name__, url_prefix="/assets")
+bp = Blueprint("assets", __name__, url_prefix="/TonyAbiHaidar/assets")
 
 
 @bp.post("")

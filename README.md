@@ -10,12 +10,12 @@ Backend APIs for managing users, assets, security incidents, threat intelligence
 | Threat Intelligence | `http://127.0.0.1:5001` | Threat indicator creation, search, updates, and deletion |
 | Security Audit Logging | `http://127.0.0.1:5002` | Immutable audit records, searches, user history, and trusted event ingestion |
 | Security Reports | `http://127.0.0.1:5003` | Live aggregation through the other services' APIs |
-| Asset Management | `http://127.0.0.1:5007` | Assets (`/assets`) and the internal asset lookup used by incidents |
-| Incident Management | `http://127.0.0.1:5008` | Incidents, assignment, status, and investigation notes (`/incidents`) |
+| Asset Management | `http://127.0.0.1:5007` | Assets (`/TonyAbiHaidar/assets`) and the internal asset lookup used by incidents |
+| Incident Management | `http://127.0.0.1:5008` | Incidents, assignment, status, and investigation notes (`/TonyAbiHaidar/incidents`) |
 
-The identity, assets, incidents, threat, and audit applications use the same SQLite file by default. Each application owns its tables. Every service except identity authenticates through the identity API and never reads the users or sessions tables. Incidents validates reporters and analysts through the identity API and affected assets through the assets API (`GET /assets/internal/{id}`, protected by the shared `X-Service-Token`, because Regular Users may report incidents but may not read assets). Reports retrieve source data through HTTP APIs and have no database table.
+The identity, assets, incidents, threat, and audit applications use the same SQLite file by default. Each application owns its tables. Every service except identity authenticates through the identity API and never reads the users or sessions tables. Incidents validates reporters and analysts through the identity API and affected assets through the assets API (`GET /TonyAbiHaidar/assets/internal/{id}`, protected by the shared `X-Service-Token`, because Regular Users may report incidents but may not read assets). Reports retrieve source data through HTTP APIs and have no database table.
 
-The user, asset, and incident routes use `/users`, `/assets`, and `/incidents`, each served by its own application. Threat, audit, report, and identity integration routes include `/RitaAbouFares`, as required by the assignment's route ownership convention. See the [API documentation](docs/security-services/api.md) for methods, permissions, request bodies, and errors.
+Every route contains its owner's full name, as the assignment requires: `/TonyAbiHaidar/users`, `/TonyAbiHaidar/assets`, `/TonyAbiHaidar/incidents` and `/RitaAbouFares/...` for threats, audit logs, reports and identity integration. See the [users/assets/incidents API documentation](docs/security-services/users-assets-incidents-api.md) and the [threats/audit/reports API contract](docs/security-services/api.md) for methods, permissions, request bodies, and errors.
 
 ## Requirements
 
@@ -56,8 +56,8 @@ THREATS_DATABASE=instance/security.db
 AUDIT_DATABASE=instance/security.db
 IDENTITY_URL=http://127.0.0.1:5000/RitaAbouFares/identity
 AUDIT_URL=http://127.0.0.1:5002/RitaAbouFares/internal/logs
-ASSETS_API_URL=http://127.0.0.1:5007/assets
-INCIDENTS_API_URL=http://127.0.0.1:5008/incidents
+ASSETS_API_URL=http://127.0.0.1:5007/TonyAbiHaidar/assets
+INCIDENTS_API_URL=http://127.0.0.1:5008/TonyAbiHaidar/incidents
 VULNERABILITIES_API_URL=
 HTTP_TIMEOUT=2
 ```
@@ -70,11 +70,13 @@ Back up an existing database before initialization or schema changes. Stop local
 
 ```powershell
 & .\.venv\Scripts\python.exe -m flask --app 'app:create_app' init-db
-& .\.venv\Scripts\python.exe -m flask --app 'app.services.audit_logs:create_app' init-db
+& .\.venv\Scripts\python.exe -m flask --app 'app.services.assets:create_app' init-db
+& .\.venv\Scripts\python.exe -m flask --app 'app.services.incidents:create_app' init-db
 & .\.venv\Scripts\python.exe -m flask --app 'app.services.threats:create_app' init-db
+& .\.venv\Scripts\python.exe -m flask --app 'app.services.audit_logs:create_app' init-db
 ```
 
-These initializers add missing schema and preserve existing records. They do not migrate an incompatible older schema. The identity application owns users, sessions, assets, incidents, and investigation notes; threats and audit own their respective tables. Producer outboxes use separate local files. See [database design](docs/security-services/schema.md) for constraints, relationships, and retention decisions.
+These initializers add missing schema and preserve existing records. They do not migrate an incompatible older schema. The identity application owns users and sessions, assets owns assets, incidents owns incidents and investigation notes; threats and audit own their respective tables. Initialize the identity database first, then assets, incidents, threats and audit (so the audit FK can be created). Producer outboxes use separate local files. See the [database design](docs/security-services/database.md) (ER diagram, tables, keys, `database/schema.sql`, `database/sample_data.sql`) and [persistence notes](docs/security-services/schema.md) for constraints, relationships, and retention decisions.
 
 If no usable administrator account exists, create one interactively:
 
@@ -116,7 +118,7 @@ The launcher binds to `127.0.0.1`. Use `--port <number>` to override a default l
 
 ## Authentication and authorization
 
-Send `POST /users/login` to the identity application with this JSON structure:
+Send `POST /TonyAbiHaidar/users/login` to the identity application with this JSON structure:
 
 ```json
 {
@@ -164,11 +166,12 @@ The audit and reports applications expose the same CLI through their factories. 
 - Incident and summary reports consume the existing incident API when its configured dependencies are available.
 - Vulnerability reporting returns an explicit `503` until a compatible vulnerability service is configured. It does not substitute zero totals for unavailable data.
 - Reports return explicit upstream errors: malformed data can produce `502`, unavailable dependencies `503`, and timeouts `504`.
-- A role-change operation is not implemented in the existing profile API. Automatic role-change auditing requires integration with a real authorized role-management operation.
-- Audit actor IDs are nullable historical references without a physical user foreign key. Audit retention and the assignment's relationship requirements need team review.
+- Administrators assign, update and remove roles with `PUT /TonyAbiHaidar/users/{id}` (`role`, `account_status`); each change is audited as `ROLE_CHANGED`.
+- `logs.user_id` is a physical foreign key to `users(id)` (`ON DELETE SET NULL`) whenever both tables share a database; see the [database design](docs/security-services/database.md).
 - Public audit creation/deletion and rejected internal-ingestion authentication currently lack automatic audit events. These coverage gaps remain open.
 - Reports read services sequentially and do not guarantee a distributed snapshot during concurrent writes.
-- Users, assets, and incidents now run as separate applications on ports 5000, 5007, and 5008. Existing user, asset, and incident route ownership prefixes still require review against the shared assignment requirements.
+- Users, assets, and incidents run as separate applications on ports 5000, 5007, and 5008 with the `/TonyAbiHaidar` route prefix.
+- Existing databases created before the audit foreign key are upgraded in place by `init-db` (rows are kept; actor ids without a matching user become NULL).
 
 ## Project layout
 

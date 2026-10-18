@@ -1,12 +1,12 @@
 # Persistence and service boundaries (Rita Abou Fares)
 
-At Rita's request, the identity, threat, and audit processes now share the teammate's existing `instance/security.db`. Table ownership remains explicit: identity owns users/sessions/assets/incidents/notes, threats owns threat indicators, and audit owns logs. Rita services obtain identity and other services' records through authenticated HTTP, not cross-service SQL. Reports use only API reads and have no table. Sharing a physical file does not provide database-level isolation between services; these boundaries are enforced by the application code.
+At Rita's request, the identity, threat, and audit processes now share the teammate's existing `instance/security.db`. Table ownership remains explicit: identity owns users/sessions, assets owns assets, incidents owns incidents/notes, threats owns threat indicators, and audit owns logs. Rita services obtain identity and other services' records through authenticated HTTP, not cross-service SQL. Reports use only API reads and have no table. Sharing a physical file does not provide database-level isolation between services; these boundaries are enforced by the application code.
 
-The assignment requires independent services communicating through APIs; it does not explicitly require a separate database file per service. Rita's three processes remain independently launched on their existing ports. The teammate-owned Users/Assets/Incidents code still runs together in the identity application; that pre-existing combined deployment remains a team architecture consideration.
+The assignment requires independent services communicating through APIs; it does not explicitly require a separate database file per service. Rita's three processes remain independently launched on their existing ports. Users (5000), Assets (5007) and Incidents (5008) now run as separate processes; see [database.md](database.md) for the complete combined design.
 
 ```mermaid
 flowchart LR
-    Client[Postman / client] --> Identity[Identity + Assets + Incidents :5000]
+    Client[Postman / client] --> Identity[Identity / Users :5000]
     Client --> Threats[Threats :5001]
     Client --> Audit[Audit :5002]
     Client --> Reports[Reports :5003]
@@ -62,17 +62,15 @@ Set `IDENTITY_DATABASE`, `THREATS_DATABASE`, and `AUDIT_DATABASE` to the same `i
 
 Indexes cover user ID, timestamp, and action. A `BEFORE UPDATE` trigger aborts every change to recorded rows. The public API has no PUT/PATCH operation. Administrators may DELETE individual records under the assignment's retention permission. Repeated trusted event UUIDs return the first stored record unchanged, even if a retry supplies different contents.
 
-### User relationships and the rubric ambiguity
+### User relationship (physical foreign key)
 
-The assignment suggests `Logs.User ID → Users` as a physical FK. A physical FK is now technically possible because both tables share a file, but this implementation intentionally retains a **logical relationship** for historical actors. Manual administrator-created logs verify a current user through the identity API. Trusted generated events may preserve a positive actor ID after account deletion; unknown failed-login actors use NULL. No fake user is created and user deletion does not cascade into log deletion.
-
-`logs.user_id` therefore has no physical FK, cascade, or automatic actor rewrite. This explicit retention decision still differs from the suggested FK design and requires instructor/team review; separate-file limitations are no longer its justification. Identity-side `sessions.user_id → users.id`, `assets.owner_id → users.id`, incident reporter/analyst/asset references, and note incident/analyst references remain the teammate's physical FKs in the same shared file. Rita reports continue to read their APIs. The diagram distinguishes physical references from the audit logical reference:
+`logs.user_id` is a real foreign key to `users(id)` with `ON DELETE SET NULL`, as the assignment suggests. When the audit tables are initialized in the same database as the identity tables, `init-db` creates (or upgrades, keeping all rows) the linked form: deleting an account keeps its audit rows and clears the actor reference, which is the only update the immutability trigger permits. Manual administrator-created logs still verify the user through the identity API. Trusted events for an actor deleted before delivery are stored with a NULL actor and a note in the description; unknown failed-login actors are NULL. A standalone audit database (no `users` table, as in isolated unit tests) keeps a plain nullable column. See [database.md](database.md) for the full diagram and design decisions.
 
 ```mermaid
 flowchart LR
-    Users[Identity users.id] -->|existing physical FK| Sessions[Identity sessions.user_id]
-    Users -->|existing physical FK| Assets[Identity assets.owner_id]
-    Users -.->|logical HTTP reference with nullable actor| Logs[Audit logs.user_id]
+    Users[users.id] -->|FK, CASCADE| Sessions[sessions.user_id]
+    Users -->|FK| Assets[assets.owner_id]
+    Users -->|FK, SET NULL| Logs[audit logs.user_id]
     Threats[Threats table] -->|HTTP collection| Reports[Calculated reports; no table]
     Logs -->|HTTP collection| Reports
 ```

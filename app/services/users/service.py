@@ -10,6 +10,7 @@ from app.services.users.repository import UserRepository
 
 EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 ROLES = {"Administrator", "Security Analyst", "Regular User", "Auditor"}
+STATUSES = {"Active", "Inactive", "Suspended"}
 
 
 class UserService:
@@ -163,6 +164,11 @@ class UserService:
     def update_user(self, user_id, changes, actor):
         """Update permitted profile fields for an authorized user.
 
+        Any user may change their own ``full_name``, ``email`` and ``department``.
+        Administrators may additionally assign or change ``role`` (including
+        removing a privileged role by setting ``Regular User``) and
+        ``account_status`` for other accounts.
+
         :param user_id: User primary key to update.
         :type user_id: int
         :param changes: New values for permitted profile fields.
@@ -181,9 +187,20 @@ class UserService:
             raise ApiError(403, "Cannot update another user's profile")
         if not isinstance(changes, dict) or not changes:
             raise ApiError(400, "Non-empty JSON object required")
-        if set(changes) - {"full_name", "email", "department"}:
-            raise ApiError(400, "Only full_name, email and department can be updated")
+        privileged = {"role", "account_status"} & set(changes)
+        if privileged and actor["role"] != "Administrator":
+            raise ApiError(403, "Only administrators can change role or account status")
+        if set(changes) - {"full_name", "email", "department", "role", "account_status"}:
+            raise ApiError(400, "Only full_name, email, department, role and account_status can be updated")
         clean = {key: self._text(changes, key) for key in changes}
+        if "role" in clean and clean["role"] not in ROLES:
+            raise ApiError(400, "Invalid role; expected one of: " + ", ".join(sorted(ROLES)))
+        if "account_status" in clean and clean["account_status"] not in STATUSES:
+            raise ApiError(400, "Invalid account status; expected one of: " + ", ".join(sorted(STATUSES)))
+        if user_id == actor["id"] and (clean.get("role", row["role"]) != row["role"]
+                                       or clean.get("account_status", row["account_status"]) != row["account_status"]):
+            # Prevents an administrator from locking every administrator out of the system.
+            raise ApiError(400, "Administrators cannot change their own role or account status")
         if "email" in clean:
             clean["email"] = clean["email"].lower()
             if not EMAIL.fullmatch(clean["email"]):

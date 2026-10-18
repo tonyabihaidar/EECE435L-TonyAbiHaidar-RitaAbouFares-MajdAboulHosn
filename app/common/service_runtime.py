@@ -92,9 +92,9 @@ def configuration(service):
         "HTTP_TIMEOUT": float(os.getenv("HTTP_TIMEOUT", "2")),
         "HTTP_MAX_BYTES": 8 * 1024 * 1024,
         "SERVICE_URLS": {
-            "users": os.getenv("USERS_API_URL", "http://127.0.0.1:5000/users"),
-            "assets": os.getenv("ASSETS_API_URL", "http://127.0.0.1:5007/assets"),
-            "incidents": os.getenv("INCIDENTS_API_URL", "http://127.0.0.1:5008/incidents"),
+            "users": os.getenv("USERS_API_URL", "http://127.0.0.1:5000/TonyAbiHaidar/users"),
+            "assets": os.getenv("ASSETS_API_URL", "http://127.0.0.1:5007/TonyAbiHaidar/assets"),
+            "incidents": os.getenv("INCIDENTS_API_URL", "http://127.0.0.1:5008/TonyAbiHaidar/incidents"),
             "threats": os.getenv("THREATS_API_URL", "http://127.0.0.1:5001/RitaAbouFares/threats"),
             "logs": os.getenv("LOGS_API_URL", "http://127.0.0.1:5002/RitaAbouFares/logs"),
             "vulnerabilities": os.getenv("VULNERABILITIES_API_URL", ""),
