@@ -1,5 +1,14 @@
 # Security Services API Verification
 
+## Services 7
+
+Import `majd-service7.postman_collection.json` and its matching environment.
+Use existing accounts and private local credentials. Send requests individually in order; preserve actual evidence before status changes or deletion. Login and creation scripts save actual tokens and IDs.
+
+For the existing Rita collection, set private `expected_vulnerabilities_status=200` and
+`vulnerabilities_collection_url=http://127.0.0.1:5004/MajdAboulHosn/vulnerabilities` after configuring
+and starting Service 7. Keep the unavailable-dependency scenario at 503 when intentionally testing it.
+
 The collections cover the 18 public endpoints for Threat Intelligence, Security Audit Logging, and Security Reports, including successful requests and expected validation, authentication, permission, duplicate, missing-resource, and immutable-operation errors.
 
 ## Collections

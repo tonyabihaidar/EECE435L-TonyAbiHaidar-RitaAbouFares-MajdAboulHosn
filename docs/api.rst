@@ -71,3 +71,18 @@ User service
 
 .. automodule:: app.services.users.routes
    :members:
+
+Vulnerability service (Majd Aboul Hosn)
+--------------------------------------
+
+.. automodule:: app.services.vulnerabilities.models
+   :members:
+
+.. automodule:: app.services.vulnerabilities.repository
+   :members:
+
+.. automodule:: app.services.vulnerabilities.service
+   :members:
+
+.. automodule:: app.services.vulnerabilities.routes
+   :members:

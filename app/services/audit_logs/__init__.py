@@ -25,4 +25,15 @@ def create_app(test_config=None):
         init_db()
         click.echo("Audit database initialized; existing records preserved")
 
+    @app.cli.command("migrate-service7")
+    @click.option("--backup", required=True, type=click.Path(dir_okay=False))
+    def migrate_service7(backup):
+        """Stop writers first. Back up and expand the old log service allowlist."""
+        from app.services.audit_logs.migrations import migrate_vulnerabilities
+        try:
+            changed = migrate_vulnerabilities(get_db(), backup)
+        except (ValueError, OSError) as exc:
+            raise click.ClickException(str(exc)) from exc
+        click.echo("Audit migration complete; backup preserved" if changed else "Audit schema already supports Service 7")
+
     return app
