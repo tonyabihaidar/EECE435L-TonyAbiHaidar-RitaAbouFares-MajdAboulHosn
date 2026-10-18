@@ -1,0 +1,2 @@
+﻿id,threat_type,threat_value,description,severity,source,date_added
+1,Domain,r1792140087343bc8c9b72.example.test,Postman verification by Rita Abou Fares,High,Rita Postman r1792140087343bc8c9b72,2026-10-16T09:07:08.955514Z

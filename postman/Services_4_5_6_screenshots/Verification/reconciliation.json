@@ -1,0 +1,531 @@
+{
+  "created_at_utc": "2026-10-16T10:16:38.022776Z",
+  "evidence": {
+    "final_metrics": "work/evidence-run/complete-result.json",
+    "sanitized_http_executions": "work/evidence-run/executions.json",
+    "immutable_request_events": true,
+    "python_junit": "work/evidence-run/pytest-results.xml"
+  },
+  "final_newman_run": {
+    "started_at": "2026-10-16T10:12:44.662Z",
+    "ended_at": "2026-10-16T10:13:13.559Z",
+    "phases": [
+      {
+        "phase": "complete-101-request-run",
+        "requests": {
+          "total": 141,
+          "pending": 0,
+          "failed": 0
+        },
+        "assertions": {
+          "total": 321,
+          "pending": 0,
+          "failed": 0
+        },
+        "failures": []
+      }
+    ],
+    "top_level_requests": 101,
+    "http_requests": 141,
+    "failures": 0
+  },
+  "python_results": {
+    "tests": 119,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_testcase_entries": 300,
+    "subtests": 181,
+    "console_duration_seconds": 64.97,
+    "junit_duration_seconds": 64.24,
+    "subtest_source": "Recorded pytest console: 119 parent tests plus 181 subtests passed; JUnit's 300 entries include both."
+  },
+  "precleanup_api_baselines": {
+    "users": {
+      "request_name": "Capture real users and derive an absent user candidate",
+      "api_path": "/users",
+      "pages": 1,
+      "record_count": 28,
+      "declared_totals": [],
+      "page_numbers": [],
+      "observed_at": [
+        "2026-10-16T10:12:53.277Z"
+      ]
+    },
+    "assets": {
+      "request_name": "Capture every actual asset for report comparison",
+      "api_path": "/assets",
+      "pages": 1,
+      "record_count": 5,
+      "declared_totals": [],
+      "page_numbers": [],
+      "observed_at": [
+        "2026-10-16T10:13:08.785Z"
+      ]
+    },
+    "incidents": {
+      "request_name": "Script HTTP request",
+      "api_path": "/incidents",
+      "pages": 1,
+      "record_count": 8,
+      "observed_at": [
+        "2026-10-16T10:13:12.022Z"
+      ]
+    },
+    "threats": {
+      "request_name": "Capture every actual threat page for report comparison",
+      "api_path": "/RitaAbouFares/threats",
+      "pages": 18,
+      "record_count": 18,
+      "declared_totals": [
+        18
+      ],
+      "page_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "observed_at": [
+        "2026-10-16T10:13:08.900Z",
+        "2026-10-16T10:13:08.981Z",
+        "2026-10-16T10:13:09.044Z",
+        "2026-10-16T10:13:09.107Z",
+        "2026-10-16T10:13:09.187Z",
+        "2026-10-16T10:13:09.244Z",
+        "2026-10-16T10:13:09.297Z",
+        "2026-10-16T10:13:09.351Z",
+        "2026-10-16T10:13:09.404Z",
+        "2026-10-16T10:13:09.446Z",
+        "2026-10-16T10:13:09.491Z",
+        "2026-10-16T10:13:09.540Z",
+        "2026-10-16T10:13:09.582Z",
+        "2026-10-16T10:13:09.627Z",
+        "2026-10-16T10:13:09.673Z",
+        "2026-10-16T10:13:09.719Z",
+        "2026-10-16T10:13:09.764Z",
+        "2026-10-16T10:13:09.863Z"
+      ]
+    },
+    "logs": {
+      "request_name": "Capture every actual audit page for report comparison",
+      "api_path": "/RitaAbouFares/logs",
+      "pages": 3,
+      "record_count": 204,
+      "declared_totals": [
+        204
+      ],
+      "page_numbers": [
+        1,
+        2,
+        3
+      ],
+      "observed_at": [
+        "2026-10-16T10:13:10.015Z",
+        "2026-10-16T10:13:10.106Z",
+        "2026-10-16T10:13:10.267Z"
+      ]
+    }
+  },
+  "precleanup_reports": {
+    "assets": {
+      "http_status": 200,
+      "observed_at": "2026-10-16T10:13:10.460Z",
+      "generated_at": "2026-10-16T10:13:10.405792Z",
+      "total_assets": 5,
+      "critical_assets": 3,
+      "assets_by_type": {
+        "Application": 0,
+        "Cloud Resource": 0,
+        "Database": 0,
+        "Network Device": 1,
+        "Server": 4,
+        "Workstation": 0
+      }
+    },
+    "threats": {
+      "http_status": 200,
+      "observed_at": "2026-10-16T10:13:10.744Z",
+      "generated_at": "2026-10-16T10:13:10.657873Z",
+      "total_threats": 18,
+      "threats_by_type": {
+        "Domain": 3,
+        "File Hash": 3,
+        "IP Address": 4,
+        "Malware Signature": 4,
+        "Other Indicators": 4
+      },
+      "threats_by_severity": {
+        "Critical": 7,
+        "High": 4,
+        "Low": 4,
+        "Medium": 3
+      },
+      "recent_threat_count": 18,
+      "recent_window": {
+        "from": "2026-10-09T10:13:10.657873Z",
+        "inclusive": true,
+        "to": "2026-10-16T10:13:10.657873Z"
+      }
+    },
+    "activity": {
+      "http_status": 200,
+      "observed_at": "2026-10-16T10:13:11.147Z",
+      "generated_at": "2026-10-16T10:13:10.869882Z",
+      "total_activities": 204,
+      "login_attempts": 34,
+      "failed_login_attempts": 11,
+      "distinct_action_count": 18
+    },
+    "summary": {
+      "http_status": 200,
+      "observed_at": "2026-10-16T10:13:11.783Z",
+      "generated_at": "2026-10-16T10:13:11.272462Z",
+      "total_users": 28,
+      "total_assets": 5,
+      "total_incidents": 8,
+      "open_incidents": 4,
+      "total_threats": 18,
+      "critical_threats": 7,
+      "recent_activity_count": 204,
+      "recent_window": {
+        "from": "2026-10-09T10:13:11.272462Z",
+        "inclusive": true,
+        "to": "2026-10-16T10:13:11.272462Z"
+      }
+    },
+    "incidents": {
+      "http_status": 200,
+      "observed_at": "2026-10-16T10:13:11.995Z",
+      "generated_at": "2026-10-16T10:13:11.955307Z",
+      "total_incidents": 8,
+      "incidents_by_status": {
+        "Closed": 0,
+        "Mitigated": 0,
+        "Open": 4,
+        "Resolved": 0,
+        "Under Investigation": 4
+      },
+      "incidents_by_severity": {
+        "Critical": 1,
+        "High": 5,
+        "Low": 1,
+        "Medium": 1
+      }
+    },
+    "vulnerabilities": {
+      "http_status": 503,
+      "observed_at": "2026-10-16T10:13:12.165Z",
+      "status": "error",
+      "message": "vulnerabilities dependency is not configured"
+    }
+  },
+  "report_reconciliation_checks": {
+    "assets": {
+      "total": true,
+      "critical": true,
+      "grouping": true
+    },
+    "threats": {
+      "total": true,
+      "severity_grouping": true,
+      "type_grouping": true,
+      "recent_membership": true
+    },
+    "activity": {
+      "total": true,
+      "login_attempts": true,
+      "failed_login_attempts": true,
+      "action_counts": true
+    },
+    "summary": {
+      "users": true,
+      "assets": true,
+      "incidents": true,
+      "open_incidents": true,
+      "threats": true,
+      "critical_threats": true,
+      "recent_activity_membership": true
+    },
+    "incidents": {
+      "total": true,
+      "severity_grouping": true,
+      "status_grouping": true
+    },
+    "vulnerabilities": {
+      "dependency_unavailable_is_explicit": true
+    }
+  },
+  "all_report_reconciliations_pass": true,
+  "database_precleanup_snapshot": {
+    "source": "work/evidence-run/pre-cleanup-report-snapshot.db",
+    "timing": "Captured synchronously at the final report before cleanup requests.",
+    "counts": {
+      "users": 28,
+      "sessions": 39,
+      "assets": 5,
+      "incidents": 8,
+      "investigation_notes": 4,
+      "threats": 18,
+      "logs": 204
+    },
+    "api_and_report_checks": {
+      "users_total": true,
+      "assets_total": true,
+      "incidents_total": true,
+      "threats_total": true,
+      "logs_total": true,
+      "threat_record_ids": true,
+      "threat_severity_groups": true,
+      "threat_type_groups": true,
+      "incident_severity_groups": true,
+      "incident_status_groups": true,
+      "asset_type_groups": true,
+      "asset_critical_count": true,
+      "all_activity_action_counts": true
+    },
+    "all_checks_pass": true
+  },
+  "database_postcleanup_snapshot": {
+    "path": "instance/security.db",
+    "captured_at_utc": "2026-10-16T10:16:38.022776Z",
+    "counts": {
+      "users": 28,
+      "sessions": 39,
+      "assets": 5,
+      "incidents": 8,
+      "investigation_notes": 4,
+      "threats": 17,
+      "logs": 204
+    },
+    "threats_by_severity": {
+      "Critical": 6,
+      "High": 4,
+      "Low": 4,
+      "Medium": 3
+    },
+    "threats_by_type": {
+      "Domain": 2,
+      "File Hash": 3,
+      "IP Address": 4,
+      "Malware Signature": 4,
+      "Other Indicators": 4
+    },
+    "incidents_by_severity": {
+      "Critical": 1,
+      "High": 5,
+      "Low": 1,
+      "Medium": 1
+    },
+    "incidents_by_status": {
+      "Open": 4,
+      "Under Investigation": 4
+    },
+    "assets_by_type": {
+      "Network Device": 1,
+      "Server": 4
+    },
+    "critical_assets": 3,
+    "last_log_timestamp": "2026-10-16T10:13:12.790514Z"
+  },
+  "automatic_actions_observed": [
+    {
+      "action": "LOGIN_SUCCESS",
+      "final_run_interval_count": 4,
+      "precleanup_baseline_count": 23,
+      "database_snapshot_count": 23
+    },
+    {
+      "action": "LOGIN_FAILURE",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 11,
+      "database_snapshot_count": 11
+    },
+    {
+      "action": "USER_CREATED",
+      "final_run_interval_count": 5,
+      "precleanup_baseline_count": 26,
+      "database_snapshot_count": 26
+    },
+    {
+      "action": "USER_UPDATED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 4,
+      "database_snapshot_count": 4
+    },
+    {
+      "action": "USER_DELETED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 4,
+      "database_snapshot_count": 4
+    },
+    {
+      "action": "ASSET_CREATED",
+      "final_run_interval_count": 2,
+      "precleanup_baseline_count": 6,
+      "database_snapshot_count": 6
+    },
+    {
+      "action": "ASSET_UPDATED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 3,
+      "database_snapshot_count": 3
+    },
+    {
+      "action": "ASSET_DELETED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 3,
+      "database_snapshot_count": 3
+    },
+    {
+      "action": "INCIDENT_CREATED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 3,
+      "database_snapshot_count": 3
+    },
+    {
+      "action": "INCIDENT_ASSIGNED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 3,
+      "database_snapshot_count": 3
+    },
+    {
+      "action": "INCIDENT_STATUS_CHANGED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 3,
+      "database_snapshot_count": 3
+    },
+    {
+      "action": "INCIDENT_NOTE_ADDED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 3,
+      "database_snapshot_count": 3
+    },
+    {
+      "action": "THREAT_CREATED",
+      "final_run_interval_count": 5,
+      "precleanup_baseline_count": 21,
+      "database_snapshot_count": 21
+    },
+    {
+      "action": "THREAT_UPDATED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 6,
+      "database_snapshot_count": 6
+    },
+    {
+      "action": "THREAT_DELETED",
+      "final_run_interval_count": 1,
+      "precleanup_baseline_count": 3,
+      "database_snapshot_count": 4
+    },
+    {
+      "action": "ACCESS_DENIED",
+      "final_run_interval_count": 16,
+      "precleanup_baseline_count": 80,
+      "database_snapshot_count": 80
+    }
+  ],
+  "role_change": {
+    "precleanup_count": 0,
+    "database_snapshot_count": 0,
+    "executed": false,
+    "reason": "The existing public user update endpoint does not support role changes; none was fabricated."
+  },
+  "temporal_differences": {
+    "report_and_database_are_different_instants": true,
+    "precleanup_source_totals": {
+      "users": 28,
+      "assets": 5,
+      "incidents": 8,
+      "threats": 18,
+      "logs": 204
+    },
+    "postcleanup_minus_precleanup": {
+      "users": 0,
+      "assets": 0,
+      "incidents": 0,
+      "threats": -1,
+      "logs": 0
+    },
+    "severity_changes_since_report_baseline": [],
+    "retained_threats_have_unchanged_severity": true,
+    "removed_threat_count": 1,
+    "removed_threats_by_severity": {
+      "Critical": 1
+    },
+    "log_record_changes": {
+      "removed_count": 1,
+      "removed_manual_count": 1,
+      "added_count": 1,
+      "added_recognized_actions": {
+        "THREAT_DELETED": 1
+      }
+    },
+    "known_threat_update_event_times": [
+      {
+        "threat_id": 2,
+        "timestamp": "2026-10-16T10:01:05.153567Z"
+      },
+      {
+        "threat_id": 3,
+        "timestamp": "2026-10-16T10:02:08.937129Z"
+      },
+      {
+        "threat_id": 1,
+        "timestamp": "2026-10-16T10:03:58.446091Z"
+      },
+      {
+        "threat_id": 8,
+        "timestamp": "2026-10-16T10:04:10.194344Z"
+      },
+      {
+        "threat_id": 12,
+        "timestamp": "2026-10-16T10:05:03.650379Z"
+      },
+      {
+        "threat_id": 17,
+        "timestamp": "2026-10-16T10:12:54.215594Z"
+      }
+    ],
+    "note": "Reports were reconciled with captured source API data before cleanup, not with the later database state. Cleanup and subsequent manual requests can change activity counts and classifications."
+  },
+  "earlier_attempts_preserved": [
+    "failed-network-attempt",
+    "failed-rerun-duplicate-benign-hash",
+    "failed-supplemental-request-format",
+    "partial-61-success-scope-export-issue",
+    "passed-run-summary-export-reference-issue"
+  ],
+  "superseded_successful_run": {
+    "top_level_requests": 101,
+    "http_requests": 131,
+    "assertions": 306,
+    "failures": 0,
+    "interval_utc": [
+      "2026-10-16T10:04:58.104Z",
+      "2026-10-16T10:05:17.034Z"
+    ],
+    "reason_superseded": "Fresh final run used immediate immutable request-event capture and a precleanup database snapshot; more accumulated real records increased pagination and assertion counts."
+  },
+  "limitations": [
+    "Final successful run does not erase earlier failed/partial attempts.",
+    "Python and Newman results are actual recorded executions; no native Postman desktop Runner execution is implied by Newman.",
+    "Role changes and the unavailable vulnerability service were not fabricated.",
+    "No credentials, session contents, passwords, bearer tokens, or raw request bodies are copied into this artifact."
+  ]
+}
