@@ -1,0 +1,13 @@
+﻿id,user_id,action,description,timestamp,severity,related_service,event_id
+1,2,LOGIN_SUCCESS,Login succeeded,2026-10-16T08:01:39.610634Z,Information,users,af4df217-0f4b-401c-8d63-3bd57a593309
+2,,LOGIN_FAILURE,Login failed,2026-10-16T08:39:41.781777Z,Warning,users,ebe7ffdd-9318-4e1f-9125-12a66684aecb
+3,,LOGIN_FAILURE,Login failed,2026-10-16T08:40:10.504062Z,Warning,users,3a67987d-86d4-40ac-afe4-2c3f3e5aa834
+4,,LOGIN_FAILURE,Login failed,2026-10-16T08:40:22.122457Z,Warning,users,34acced2-98d9-4276-9fcc-9707974dfdc2
+5,,LOGIN_FAILURE,Login failed,2026-10-16T08:40:30.229502Z,Warning,users,588c5e7e-4c0d-4926-8124-71d2cd185c90
+6,,LOGIN_FAILURE,Login failed,2026-10-16T08:40:38.255622Z,Warning,users,1547029a-c520-4cca-b884-37febb3747ed
+7,,LOGIN_FAILURE,Login failed,2026-10-16T08:41:21.259037Z,Warning,users,a99bbd1d-fe1e-4618-8d61-9d46e50b84dd
+8,2,LOGIN_SUCCESS,Login succeeded,2026-10-16T08:41:27.907527Z,Information,users,ee0616dc-d0a0-4868-b6cc-5a729a57f5dc
+9,2,USER_CREATED,USER_CREATED: resource 8,2026-10-16T08:42:48.863940Z,Information,users,102dccbf-fcb3-4696-b90a-54f7a84769f5
+10,8,LOGIN_SUCCESS,Login succeeded,2026-10-16T08:52:44.177828Z,Information,users,0c398766-de48-4aa3-80ad-90cab8f1573f
+11,2,THREAT_CREATED,Created threat 1,2026-10-16T09:07:08.974167Z,Information,threats,d111e990-a258-4564-9087-0ebc168d8728
+12,9,USER_CREATED,Bootstrap administrator created: resource 9,2026-10-16T09:11:03.576255Z,Information,users,fc5c4031-7a3b-438f-8236-2573366d32f7

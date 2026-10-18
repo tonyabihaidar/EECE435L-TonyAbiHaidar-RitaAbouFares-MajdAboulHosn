@@ -1,0 +1,1142 @@
+{
+  "info": {
+    "name": "Security Services — Supplemental Evidence",
+    "description": "Prepared supplemental requests for Rita Abou Fares services 4–6. Not execution evidence. Uses actual admin/analyst tokens and IDs supplied privately from the primary bootstrap. Set evidence_file_sha256 to the actual SHA-256 of a fresh benign lab file. Run in numbered order with one iteration. Request 01 resets only supplemental state; never overwrites primary threat_id/log_id. Requests create real labeled lab indicators, delete only their own disposable user/asset, retain their incident/affected asset and four threats for review. Capture before/after source rows while stepping through; automatic Runner does not pause. Complete this before refreshing the primary collection baselines/reports. No vulnerability service or role-change endpoint is fabricated. Clear tokens/generated password/baselines before exporting a populated collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{admin_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "identity_base",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "threats_base",
+      "value": "http://127.0.0.1:5001",
+      "type": "string"
+    },
+    {
+      "key": "audit_base",
+      "value": "http://127.0.0.1:5002",
+      "type": "string"
+    },
+    {
+      "key": "reports_base",
+      "value": "http://127.0.0.1:5003",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "analyst_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "analyst_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "evidence_file_sha256",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const first=pm.info.requestName.startsWith(\"01 \");",
+          "if(first){",
+          " const parent=String(pm.variables.get(\"run_tag\")||\"evidence\").replace(/[^A-Za-z0-9]/g,\"\").slice(0,10)||\"evidence\";",
+          " pm.collectionVariables.set(\"evidence_tag\",parent+\"-s-\"+Date.now()+pm.variables.replaceIn(\"{{$guid}}\").replace(/-/g,\"\").slice(0,6));",
+          " pm.collectionVariables.set(\"evidence_started\",new Date().toISOString());",
+          " const hex=pm.variables.replaceIn(\"{{$guid}}\").replace(/-/g,\"\").slice(0,24);",
+          " pm.collectionVariables.set(\"evidence_ip\",\"2001:db8:\"+hex.match(/.{4}/g).join(\":\"));",
+          " pm.collectionVariables.set(\"evidence_password\",pm.variables.get(\"test_password\")||(\"Lab!\"+pm.variables.replaceIn(\"{{$guid}}\")+\"!\"));",
+          " [\"evidence_ip_id\",\"evidence_hash_id\",\"evidence_signature_id\",\"evidence_other_id\",\"evidence_user_id\",\"evidence_disposable_asset_id\",\"evidence_incident_asset_id\",\"evidence_incident_id\",\"evidence_note_id\",\"evidence_audit_baseline\",\"evidence_threat_baseline\",\"evidence_boundary_id\",\"evidence_boundary_timestamp\",\"evidence_boundary_user_id\",\"evidence_boundary_after\",\"evidence_boundary_before\",\"evidence_utc_date\"].forEach(k=>pm.collectionVariables.unset(k));",
+          "}",
+          "[\"admin_token\",\"analyst_token\",\"admin_id\",\"analyst_id\"].forEach(k=>{if(!pm.variables.get(k))throw new Error(\"Supply actual private bootstrap value: \"+k);});",
+          "[\"admin_id\",\"analyst_id\"].forEach(k=>{const v=Number(pm.variables.get(k));if(!Number.isSafeInteger(v)||v<1)throw new Error(\"Invalid actual identity ID: \"+k);});",
+          "if(!/^[0-9a-fA-F]{64}$/.test(String(pm.variables.get(\"evidence_file_sha256\")||\"\")))throw new Error(\"Supply the actual SHA-256 of a fresh benign lab file before running\");",
+          "if(!pm.collectionVariables.get(\"evidence_tag\"))throw new Error(\"Run supplemental request 01 first\");",
+          "if(pm.request.body&&pm.request.body.mode===\"raw\"){",
+          " const template=JSON.parse(pm.request.body.raw);",
+          " function resolve(value,key){",
+          "  if(Array.isArray(value))return value.map(v=>resolve(v,\"\"));",
+          "  if(value&&typeof value===\"object\"){const out={};Object.keys(value).forEach(k=>out[k]=resolve(value[k],k));return out;}",
+          "  if(typeof value!==\"string\")return value;",
+          "  const answer=pm.variables.replaceIn(value);",
+          "  if([\"user_id\",\"owner_id\",\"reporter_id\",\"analyst_id\",\"asset_id\"].includes(key)){",
+          "   const n=Number(answer);if(!Number.isSafeInteger(n)||n<1)throw new Error(\"Unresolved numeric ID: \"+key);return n;",
+          "  }",
+          "  return answer;",
+          " }",
+          " pm.request.body.update(JSON.stringify(resolve(template,\"\")));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Create IP indicator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{threats_base}}/RitaAbouFares/threats",
+        "description": "Caption: Rita Abou Fares — Create IP indicator — actual documentation IPv6 indicator stored with Low severity.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Labeled benign lab indicator for API validation; no observed attack is claimed.\",\n  \"source\": \"Supplemental Evidence {{evidence_tag}}\",\n  \"threat_type\": \"IP Address\",\n  \"threat_value\": \"{{evidence_ip}}\",\n  \"severity\": \"Low\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const data=pm.response.json();",
+              "pm.test(\"Capture actual response ID\",()=>{pm.expect(data.id).to.be.a(\"number\").above(0);pm.collectionVariables.set(\"evidence_ip_id\",String(data.id));});",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              "pm.test(\"Actual valid IPv6 indicator\",()=>{pm.expect(data.threat_type).to.eql(\"IP Address\");pm.expect(data.severity).to.eql(\"Low\");pm.expect(data.threat_value).to.be.a(\"string\").and.include(\":\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Create file hash indicator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{threats_base}}/RitaAbouFares/threats",
+        "description": "Caption: Rita Abou Fares — Create file hash indicator — actual SHA-256 of the selected benign lab file stored with Medium severity.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Labeled benign lab indicator for API validation; no observed attack is claimed.\",\n  \"source\": \"Supplemental Evidence {{evidence_tag}}\",\n  \"threat_type\": \"File Hash\",\n  \"threat_value\": \"{{evidence_file_sha256}}\",\n  \"severity\": \"Medium\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const data=pm.response.json();",
+              "pm.test(\"Capture actual response ID\",()=>{pm.expect(data.id).to.be.a(\"number\").above(0);pm.collectionVariables.set(\"evidence_hash_id\",String(data.id));});",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              "pm.test(\"Actual provided SHA-256 stored canonically\",()=>{pm.expect(data.threat_value).to.eql(String(pm.variables.get(\"evidence_file_sha256\")).toLowerCase());pm.expect(data.threat_value).to.match(/^[0-9a-f]{64}$/);pm.expect(data.severity).to.eql(\"Medium\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Create malware signature indicator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{threats_base}}/RitaAbouFares/threats",
+        "description": "Caption: Rita Abou Fares — Create malware signature indicator — clearly labeled training signature stored with High severity; no malware detection is claimed.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Labeled benign lab indicator for API validation; no observed attack is claimed.\",\n  \"source\": \"Supplemental Evidence {{evidence_tag}}\",\n  \"threat_type\": \"Malware Signature\",\n  \"threat_value\": \"LAB_SIGNATURE_{{evidence_tag}}\",\n  \"severity\": \"High\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const data=pm.response.json();",
+              "pm.test(\"Capture actual response ID\",()=>{pm.expect(data.id).to.be.a(\"number\").above(0);pm.collectionVariables.set(\"evidence_signature_id\",String(data.id));});",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Create other indicator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{threats_base}}/RitaAbouFares/threats",
+        "description": "Caption: Rita Abou Fares — Create other indicator — clearly labeled Other Indicators record stored with Critical severity.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Labeled benign lab indicator for API validation; no observed attack is claimed.\",\n  \"source\": \"Supplemental Evidence {{evidence_tag}}\",\n  \"threat_type\": \"Other Indicators\",\n  \"threat_value\": \"LAB_OTHER_{{evidence_tag}}\",\n  \"severity\": \"Critical\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const data=pm.response.json();",
+              "pm.test(\"Capture actual response ID\",()=>{pm.expect(data.id).to.be.a(\"number\").above(0);pm.collectionVariables.set(\"evidence_other_id\",String(data.id));});",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Search threats by type and source",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{threats_base}}/RitaAbouFares/threats/search?threat_type=IP%20Address&source={{evidence_tag}}",
+        "description": "Caption: Rita Abou Fares — Search threats by type and source — successful type/source filters return the IP record from this run."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Actual search selects the intended indicator\",()=>{pm.expect(data.items).to.be.an(\"array\");pm.expect(data.items.map(r=>r.id)).to.include(Number(pm.collectionVariables.get(\"evidence_ip_id\")));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Search threats by severity and source",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{threats_base}}/RitaAbouFares/threats/search?severity=Medium&source={{evidence_tag}}",
+        "description": "Caption: Rita Abou Fares — Search threats by severity and source — successful severity/source filters return the actual Medium hash record."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Actual search selects the intended indicator\",()=>{pm.expect(data.items).to.be.an(\"array\");pm.expect(data.items.map(r=>r.id)).to.include(Number(pm.collectionVariables.get(\"evidence_hash_id\")));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Search threats by value and source",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{threats_base}}/RitaAbouFares/threats/search?threat_value=LAB_OTHER_{{evidence_tag}}&source={{evidence_tag}}",
+        "description": "Caption: Rita Abou Fares — Search threats by value and source — successful value/source substring filters return the actual Other indicator."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Actual search selects the intended indicator\",()=>{pm.expect(data.items).to.be.an(\"array\");pm.expect(data.items.map(r=>r.id)).to.include(Number(pm.collectionVariables.get(\"evidence_other_id\")));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Create disposable audit user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/users/register",
+        "description": "Caption: Rita Abou Fares — Create disposable audit user — actual disposable account creates USER_CREATED; hide the password in screenshots.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Rita Supplemental Disposable User\",\n  \"username\": \"u_{{evidence_tag}}\",\n  \"email\": \"u_{{evidence_tag}}@example.test\",\n  \"password\": \"{{evidence_password}}\",\n  \"department\": \"Supplemental Evidence\",\n  \"role\": \"Regular User\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const data=pm.response.json();",
+              "pm.test(\"Capture actual response ID\",()=>{pm.expect(data.id).to.be.a(\"number\").above(0);pm.collectionVariables.set(\"evidence_user_id\",String(data.id));});",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Update disposable audit user",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/users/{{evidence_user_id}}",
+        "description": "Caption: Rita Abou Fares — Update disposable audit user — updating only the new disposable account generates USER_UPDATED.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"department\": \"Updated Evidence Department\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              "pm.test(\"Actual user profile updated\",()=>pm.expect(data.department).to.eql(\"Updated Evidence Department\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Delete disposable audit user",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/users/{{evidence_user_id}}",
+        "description": "Caption: Rita Abou Fares — Delete disposable audit user — deleting only this unreferenced disposable account generates USER_DELETED and retains audit history."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Create disposable audit asset",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/assets",
+        "description": "Caption: Rita Abou Fares — Create disposable audit asset — actual unreferenced lab asset creates ASSET_CREATED; capture its stored row before deletion.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Disposable Evidence Asset {{evidence_tag}}\",\n  \"asset_type\": \"Cloud Resource\",\n  \"ip_address\": \"192.0.2.193\",\n  \"department\": \"Supplemental Evidence\",\n  \"owner_id\": \"{{admin_id}}\",\n  \"criticality\": \"Medium\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const data=pm.response.json();",
+              "pm.test(\"Capture actual response ID\",()=>{pm.expect(data.id).to.be.a(\"number\").above(0);pm.collectionVariables.set(\"evidence_disposable_asset_id\",String(data.id));});",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Update disposable audit asset",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/assets/{{evidence_disposable_asset_id}}",
+        "description": "Caption: Rita Abou Fares — Update disposable audit asset — actual asset update creates ASSET_UPDATED; capture the changed database row.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"criticality\": \"Critical\",\n  \"department\": \"Updated Evidence Department\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              "pm.test(\"Actual criticality updated\",()=>pm.expect(data.criticality).to.eql(\"Critical\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Delete disposable audit asset",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/assets/{{evidence_disposable_asset_id}}",
+        "description": "Caption: Rita Abou Fares — Delete disposable audit asset — only this new unreferenced asset is deleted, generating ASSET_DELETED."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Create retained incident source asset",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/assets",
+        "description": "Caption: Rita Abou Fares — Create retained incident source asset — actual Critical Server retained as the source of the teammate incident; not selected for cleanup.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Retained Incident Asset {{evidence_tag}}\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"192.0.2.194\",\n  \"department\": \"Supplemental Evidence\",\n  \"owner_id\": \"{{admin_id}}\",\n  \"criticality\": \"Critical\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const data=pm.response.json();",
+              "pm.test(\"Capture actual response ID\",()=>{pm.expect(data.id).to.be.a(\"number\").above(0);pm.collectionVariables.set(\"evidence_incident_asset_id\",String(data.id));});",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Create incident audit source",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/incidents",
+        "description": "Caption: Rita Abou Fares — Create incident audit source — teammate-owned incident API supplies the actual incident consumed by Rita's audit/report services.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Evidence Incident {{evidence_tag}}\",\n  \"description\": \"Labeled lab incident for audit/report evidence, not an observed attack.\",\n  \"category\": \"Lab Verification\",\n  \"severity\": \"High\",\n  \"asset_id\": \"{{evidence_incident_asset_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const data=pm.response.json();",
+              "pm.test(\"Capture actual response ID\",()=>{pm.expect(data.id).to.be.a(\"number\").above(0);pm.collectionVariables.set(\"evidence_incident_id\",String(data.id));});",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Assign incident audit source",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/incidents/{{evidence_incident_id}}/assign",
+        "description": "Caption: Rita Abou Fares — Assign incident audit source — Administrator assigns the actual active Analyst, generating INCIDENT_ASSIGNED.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"analyst_id\": \"{{analyst_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              "pm.test(\"Actual analyst assigned\",()=>pm.expect(data.assigned_analyst_id).to.eql(Number(pm.variables.get(\"analyst_id\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Advance incident audit source",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/incidents/{{evidence_incident_id}}/status",
+        "description": "Caption: Rita Abou Fares — Advance incident audit source — the assigned Analyst performs a valid Open to Under Investigation transition, generating INCIDENT_STATUS_CHANGED.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Under Investigation\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{analyst_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              "pm.test(\"Actual valid status transition\",()=>pm.expect(data.status).to.eql(\"Under Investigation\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Add incident investigation note",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{identity_base}}/incidents/{{evidence_incident_id}}/notes",
+        "description": "Caption: Rita Abou Fares — Add incident investigation note — assigned Analyst creates a real note; the audit target must be the incident ID, not the note ID.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"Benign lab investigation note {{evidence_tag}}; no secret material.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{analyst_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+              "const data=pm.response.json();",
+              "pm.test(\"Capture actual response ID\",()=>{pm.expect(data.id).to.be.a(\"number\").above(0);pm.collectionVariables.set(\"evidence_note_id\",String(data.id));});",
+              "pm.test(\"Automatic audit was delivered\",()=>pm.expect(pm.response.headers.get(\"X-Audit-Delivery\")).not.to.be.oneOf([\"queued\",\"failed\"]));",
+              "pm.test(\"Note belongs to the actual incident\",()=>pm.expect(data.incident_id).to.eql(Number(pm.collectionVariables.get(\"evidence_incident_id\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Verify automatic events and capture all audit records",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{audit_base}}/RitaAbouFares/logs?page_size=100",
+        "description": "Caption: Rita Abou Fares — Verify automatic events and capture all audit records — actual persisted user/asset/threat/incident events are correlated with source IDs; all audit pages form the activity baseline."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "",
+              "function collectActualPages(first,done){",
+              " const rows=[],visited=new Set();",
+              " const initial=pm.variables.replaceIn(pm.request.url.toString());",
+              " const match=initial.match(/^(https?:\\/\\/[^/]+)(\\/[^?#]*)/);",
+              " if(!match)throw new Error(\"Invalid local API URL\");",
+              " const origin=match[1], path=match[2];",
+              " visited.add(initial);",
+              " function consume(page,depth){",
+              "  if(depth>1000)throw new Error(\"Pagination exceeded 1000 pages\");",
+              "  const items=Array.isArray(page)?page:page.items;",
+              "  if(!Array.isArray(items)||items.some(x=>!x||typeof x!==\"object\"||Array.isArray(x)))throw new Error(\"Unsupported actual collection\");",
+              "  rows.push.apply(rows,items);",
+              "  const next=Array.isArray(page)?null:page.next;",
+              "  if(next===null){const ids=rows.map(r=>r.id);pm.test(\"Actual records have unique IDs\",()=>pm.expect(new Set(ids).size).to.eql(ids.length));return done(rows);}",
+              "  if(typeof next!==\"string\"||!next.startsWith(\"/\")||next.startsWith(\"//\")||next.includes(\"#\")||next.split(\"?\")[0]!==path)throw new Error(\"Pagination leaves the configured collection\");",
+              "  const url=origin+next;if(visited.has(url))throw new Error(\"Pagination contains a cycle\");visited.add(url);",
+              "  pm.sendRequest({url,method:\"GET\",header:{Accept:\"application/json\",Authorization:\"Bearer \"+pm.variables.get(\"admin_token\")}},(err,res)=>{",
+              "   pm.test(\"Actual next page returned HTTP 200\",()=>{pm.expect(err).to.eql(null);if(!err)pm.expect(res.code).to.eql(200);});",
+              "   if(err||res.code!==200)throw new Error(\"Actual pagination request failed\");",
+              "   consume(res.json(),depth+1);",
+              "  });",
+              " }",
+              " consume(first,1);",
+              "}",
+              "collectActualPages(data,rows=>{",
+              " pm.collectionVariables.set(\"evidence_audit_baseline\",JSON.stringify(rows));",
+              " const start=Date.parse(pm.collectionVariables.get(\"evidence_started\"));",
+              " const fresh=rows.filter(r=>Date.parse(r.timestamp)>=start);",
+              " const cases=[[\"USER_CREATED\",\"evidence_user_id\",\"users\"],[\"USER_UPDATED\",\"evidence_user_id\",\"users\"],[\"USER_DELETED\",\"evidence_user_id\",\"users\"],[\"ASSET_CREATED\",\"evidence_disposable_asset_id\",\"assets\"],[\"ASSET_UPDATED\",\"evidence_disposable_asset_id\",\"assets\"],[\"ASSET_DELETED\",\"evidence_disposable_asset_id\",\"assets\"],[\"INCIDENT_CREATED\",\"evidence_incident_id\",\"incidents\"],[\"INCIDENT_ASSIGNED\",\"evidence_incident_id\",\"incidents\"],[\"INCIDENT_STATUS_CHANGED\",\"evidence_incident_id\",\"incidents\"],[\"INCIDENT_NOTE_ADDED\",\"evidence_incident_id\",\"incidents\"]];",
+              " cases.forEach(([action,key,service])=>pm.test(\"Actual delivered \"+action,()=>pm.expect(fresh.some(r=>r.action===action&&r.related_service===service&&r.description.endsWith(\"resource \"+pm.collectionVariables.get(key)))).to.eql(true)));",
+              " [\"evidence_ip_id\",\"evidence_hash_id\",\"evidence_signature_id\",\"evidence_other_id\"].forEach(key=>pm.test(\"Actual delivered THREAT_CREATED for \"+key,()=>pm.expect(fresh.some(r=>r.action===\"THREAT_CREATED\"&&r.related_service===\"threats\"&&r.description===\"Created threat \"+pm.collectionVariables.get(key))).to.eql(true)));",
+              " const target=fresh.find(r=>r.action===\"INCIDENT_NOTE_ADDED\"&&r.related_service===\"incidents\"&&r.description.endsWith(\"resource \"+pm.collectionVariables.get(\"evidence_incident_id\"))&&r.user_id===Number(pm.variables.get(\"analyst_id\")));",
+              " if(!target)throw new Error(\"Actual note audit event is unavailable\");",
+              " pm.collectionVariables.set(\"evidence_boundary_id\",String(target.id));",
+              " pm.collectionVariables.set(\"evidence_boundary_timestamp\",target.timestamp);",
+              " pm.collectionVariables.set(\"evidence_boundary_user_id\",String(target.user_id));",
+              " pm.collectionVariables.set(\"evidence_utc_date\",target.timestamp.slice(0,10));",
+              " pm.collectionVariables.set(\"evidence_boundary_after\",new Date(Date.parse(target.timestamp)+1000).toISOString());",
+              " pm.collectionVariables.set(\"evidence_boundary_before\",new Date(Date.parse(target.timestamp)-1000).toISOString());",
+              " const descriptions=fresh.map(r=>r.description).join(\" \");",
+              " pm.test(\"Automatic descriptions exclude credentials and note content\",()=>{[pm.variables.get(\"admin_token\"),pm.variables.get(\"analyst_token\"),pm.collectionVariables.get(\"evidence_password\"),\"Benign lab investigation note \"+pm.collectionVariables.get(\"evidence_tag\")].filter(Boolean).forEach(secret=>pm.expect(descriptions).not.to.include(secret));});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Search audit records by UTC day",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{audit_base}}/RitaAbouFares/logs/search?date={{evidence_utc_date}}&action=INCIDENT_NOTE_ADDED&user_id={{evidence_boundary_user_id}}",
+        "description": "Caption: Rita Abou Fares — Search audit records by UTC day — a successful UTC calendar-day search includes the actual recorded note event."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "",
+              "function collectActualPages(first,done){",
+              " const rows=[],visited=new Set();",
+              " const initial=pm.variables.replaceIn(pm.request.url.toString());",
+              " const match=initial.match(/^(https?:\\/\\/[^/]+)(\\/[^?#]*)/);",
+              " if(!match)throw new Error(\"Invalid local API URL\");",
+              " const origin=match[1], path=match[2];",
+              " visited.add(initial);",
+              " function consume(page,depth){",
+              "  if(depth>1000)throw new Error(\"Pagination exceeded 1000 pages\");",
+              "  const items=Array.isArray(page)?page:page.items;",
+              "  if(!Array.isArray(items)||items.some(x=>!x||typeof x!==\"object\"||Array.isArray(x)))throw new Error(\"Unsupported actual collection\");",
+              "  rows.push.apply(rows,items);",
+              "  const next=Array.isArray(page)?null:page.next;",
+              "  if(next===null){const ids=rows.map(r=>r.id);pm.test(\"Actual records have unique IDs\",()=>pm.expect(new Set(ids).size).to.eql(ids.length));return done(rows);}",
+              "  if(typeof next!==\"string\"||!next.startsWith(\"/\")||next.startsWith(\"//\")||next.includes(\"#\")||next.split(\"?\")[0]!==path)throw new Error(\"Pagination leaves the configured collection\");",
+              "  const url=origin+next;if(visited.has(url))throw new Error(\"Pagination contains a cycle\");visited.add(url);",
+              "  pm.sendRequest({url,method:\"GET\",header:{Accept:\"application/json\",Authorization:\"Bearer \"+pm.variables.get(\"admin_token\")}},(err,res)=>{",
+              "   pm.test(\"Actual next page returned HTTP 200\",()=>{pm.expect(err).to.eql(null);if(!err)pm.expect(res.code).to.eql(200);});",
+              "   if(err||res.code!==200)throw new Error(\"Actual pagination request failed\");",
+              "   consume(res.json(),depth+1);",
+              "  });",
+              " }",
+              " consume(first,1);",
+              "}",
+              "collectActualPages(data,rows=>pm.test(\"Actual boundary record is included\",()=>pm.expect(rows.some(r=>r.id===Number(pm.collectionVariables.get(\"evidence_boundary_id\")))).to.eql(true)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Search audit range inclusive start",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{audit_base}}/RitaAbouFares/logs/search?from={{evidence_boundary_timestamp}}&to={{evidence_boundary_after}}&action=INCIDENT_NOTE_ADDED&user_id={{evidence_boundary_user_id}}",
+        "description": "Caption: Rita Abou Fares — Search audit range inclusive start — from equal to the actual event timestamp includes that event."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "",
+              "function collectActualPages(first,done){",
+              " const rows=[],visited=new Set();",
+              " const initial=pm.variables.replaceIn(pm.request.url.toString());",
+              " const match=initial.match(/^(https?:\\/\\/[^/]+)(\\/[^?#]*)/);",
+              " if(!match)throw new Error(\"Invalid local API URL\");",
+              " const origin=match[1], path=match[2];",
+              " visited.add(initial);",
+              " function consume(page,depth){",
+              "  if(depth>1000)throw new Error(\"Pagination exceeded 1000 pages\");",
+              "  const items=Array.isArray(page)?page:page.items;",
+              "  if(!Array.isArray(items)||items.some(x=>!x||typeof x!==\"object\"||Array.isArray(x)))throw new Error(\"Unsupported actual collection\");",
+              "  rows.push.apply(rows,items);",
+              "  const next=Array.isArray(page)?null:page.next;",
+              "  if(next===null){const ids=rows.map(r=>r.id);pm.test(\"Actual records have unique IDs\",()=>pm.expect(new Set(ids).size).to.eql(ids.length));return done(rows);}",
+              "  if(typeof next!==\"string\"||!next.startsWith(\"/\")||next.startsWith(\"//\")||next.includes(\"#\")||next.split(\"?\")[0]!==path)throw new Error(\"Pagination leaves the configured collection\");",
+              "  const url=origin+next;if(visited.has(url))throw new Error(\"Pagination contains a cycle\");visited.add(url);",
+              "  pm.sendRequest({url,method:\"GET\",header:{Accept:\"application/json\",Authorization:\"Bearer \"+pm.variables.get(\"admin_token\")}},(err,res)=>{",
+              "   pm.test(\"Actual next page returned HTTP 200\",()=>{pm.expect(err).to.eql(null);if(!err)pm.expect(res.code).to.eql(200);});",
+              "   if(err||res.code!==200)throw new Error(\"Actual pagination request failed\");",
+              "   consume(res.json(),depth+1);",
+              "  });",
+              " }",
+              " consume(first,1);",
+              "}",
+              "collectActualPages(data,rows=>pm.test(\"Actual boundary record is included\",()=>pm.expect(rows.some(r=>r.id===Number(pm.collectionVariables.get(\"evidence_boundary_id\")))).to.eql(true)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Search audit range exclusive end",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{audit_base}}/RitaAbouFares/logs/search?from={{evidence_boundary_before}}&to={{evidence_boundary_timestamp}}&action=INCIDENT_NOTE_ADDED&user_id={{evidence_boundary_user_id}}",
+        "description": "Caption: Rita Abou Fares — Search audit range exclusive end — to equal to the actual event timestamp excludes that event."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "",
+              "function collectActualPages(first,done){",
+              " const rows=[],visited=new Set();",
+              " const initial=pm.variables.replaceIn(pm.request.url.toString());",
+              " const match=initial.match(/^(https?:\\/\\/[^/]+)(\\/[^?#]*)/);",
+              " if(!match)throw new Error(\"Invalid local API URL\");",
+              " const origin=match[1], path=match[2];",
+              " visited.add(initial);",
+              " function consume(page,depth){",
+              "  if(depth>1000)throw new Error(\"Pagination exceeded 1000 pages\");",
+              "  const items=Array.isArray(page)?page:page.items;",
+              "  if(!Array.isArray(items)||items.some(x=>!x||typeof x!==\"object\"||Array.isArray(x)))throw new Error(\"Unsupported actual collection\");",
+              "  rows.push.apply(rows,items);",
+              "  const next=Array.isArray(page)?null:page.next;",
+              "  if(next===null){const ids=rows.map(r=>r.id);pm.test(\"Actual records have unique IDs\",()=>pm.expect(new Set(ids).size).to.eql(ids.length));return done(rows);}",
+              "  if(typeof next!==\"string\"||!next.startsWith(\"/\")||next.startsWith(\"//\")||next.includes(\"#\")||next.split(\"?\")[0]!==path)throw new Error(\"Pagination leaves the configured collection\");",
+              "  const url=origin+next;if(visited.has(url))throw new Error(\"Pagination contains a cycle\");visited.add(url);",
+              "  pm.sendRequest({url,method:\"GET\",header:{Accept:\"application/json\",Authorization:\"Bearer \"+pm.variables.get(\"admin_token\")}},(err,res)=>{",
+              "   pm.test(\"Actual next page returned HTTP 200\",()=>{pm.expect(err).to.eql(null);if(!err)pm.expect(res.code).to.eql(200);});",
+              "   if(err||res.code!==200)throw new Error(\"Actual pagination request failed\");",
+              "   consume(res.json(),depth+1);",
+              "  });",
+              " }",
+              " consume(first,1);",
+              "}",
+              "collectActualPages(data,rows=>pm.test(\"Actual boundary record is excluded\",()=>pm.expect(rows.some(r=>r.id===Number(pm.collectionVariables.get(\"evidence_boundary_id\")))).to.eql(false)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Capture every actual threat page",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{threats_base}}/RitaAbouFares/threats?page_size=1",
+        "description": "Caption: Rita Abou Fares — Capture every actual threat page — actual next links retrieve all stored threats, including all four new indicator types."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "",
+              "function collectActualPages(first,done){",
+              " const rows=[],visited=new Set();",
+              " const initial=pm.variables.replaceIn(pm.request.url.toString());",
+              " const match=initial.match(/^(https?:\\/\\/[^/]+)(\\/[^?#]*)/);",
+              " if(!match)throw new Error(\"Invalid local API URL\");",
+              " const origin=match[1], path=match[2];",
+              " visited.add(initial);",
+              " function consume(page,depth){",
+              "  if(depth>1000)throw new Error(\"Pagination exceeded 1000 pages\");",
+              "  const items=Array.isArray(page)?page:page.items;",
+              "  if(!Array.isArray(items)||items.some(x=>!x||typeof x!==\"object\"||Array.isArray(x)))throw new Error(\"Unsupported actual collection\");",
+              "  rows.push.apply(rows,items);",
+              "  const next=Array.isArray(page)?null:page.next;",
+              "  if(next===null){const ids=rows.map(r=>r.id);pm.test(\"Actual records have unique IDs\",()=>pm.expect(new Set(ids).size).to.eql(ids.length));return done(rows);}",
+              "  if(typeof next!==\"string\"||!next.startsWith(\"/\")||next.startsWith(\"//\")||next.includes(\"#\")||next.split(\"?\")[0]!==path)throw new Error(\"Pagination leaves the configured collection\");",
+              "  const url=origin+next;if(visited.has(url))throw new Error(\"Pagination contains a cycle\");visited.add(url);",
+              "  pm.sendRequest({url,method:\"GET\",header:{Accept:\"application/json\",Authorization:\"Bearer \"+pm.variables.get(\"admin_token\")}},(err,res)=>{",
+              "   pm.test(\"Actual next page returned HTTP 200\",()=>{pm.expect(err).to.eql(null);if(!err)pm.expect(res.code).to.eql(200);});",
+              "   if(err||res.code!==200)throw new Error(\"Actual pagination request failed\");",
+              "   consume(res.json(),depth+1);",
+              "  });",
+              " }",
+              " consume(first,1);",
+              "}",
+              "collectActualPages(data,rows=>{pm.collectionVariables.set(\"evidence_threat_baseline\",JSON.stringify(rows));pm.test(\"At least four actual indicators require multiple pages\",()=>pm.expect(rows.length).to.be.at.least(4));[\"evidence_ip_id\",\"evidence_hash_id\",\"evidence_signature_id\",\"evidence_other_id\"].forEach(k=>pm.test(\"Actual created ID is retained: \"+k,()=>pm.expect(rows.map(r=>r.id)).to.include(Number(pm.collectionVariables.get(k)))));});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Verify actual threat report calculations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{reports_base}}/RitaAbouFares/reports/threats",
+        "description": "Caption: Rita Abou Fares — Verify actual threat report calculations — total, severity, type and recent threat calculations match every actual source page."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "const rows=JSON.parse(pm.collectionVariables.get(\"evidence_threat_baseline\")||\"null\");if(!Array.isArray(rows))throw new Error(\"Capture actual threats first\");",
+              "pm.test(\"Actual total matches all pages\",()=>pm.expect(data.total_threats).to.eql(rows.length));",
+              "[\"threats_by_severity\",\"threats_by_type\"].forEach(key=>{const field=key===\"threats_by_severity\"?\"severity\":\"threat_type\";pm.test(\"Actual \"+key+\" matches records\",()=>{pm.expect(Object.values(data[key]).reduce((a,b)=>a+b,0)).to.eql(rows.length);Object.keys(data[key]).forEach(v=>pm.expect(data[key][v]).to.eql(rows.filter(r=>r[field]===v).length));});});",
+              "const end=Date.parse(data.generated_at),start=end-7*24*60*60*1000;",
+              "const recent=rows.filter(r=>Date.parse(r.date_added)>=start&&Date.parse(r.date_added)<=end).sort((a,b)=>Date.parse(b.date_added)-Date.parse(a.date_added)||b.id-a.id);",
+              "pm.test(\"Actual recent window and ordering match\",()=>pm.expect(data.recent_threats.map(r=>r.id)).to.eql(recent.map(r=>r.id)));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Verify actual activity report calculations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{reports_base}}/RitaAbouFares/reports/activity",
+        "description": "Caption: Rita Abou Fares — Verify actual activity report calculations — retained activity totals, login attempts and ranked actions match the actual audit baseline without intervening writes."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "const rows=JSON.parse(pm.collectionVariables.get(\"evidence_audit_baseline\")||\"null\");if(!Array.isArray(rows))throw new Error(\"Capture actual audit records first\");",
+              "const counts={};rows.forEach(r=>counts[r.action]=(counts[r.action]||0)+1);",
+              "const ranked=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||(a<b?-1:a>b?1:0)).map(action=>({action,count:counts[action]}));",
+              "pm.test(\"Actual activity calculations match stored audit pages\",()=>{pm.expect(data.total_activities).to.eql(rows.length);pm.expect(data.login_attempts).to.eql((counts.LOGIN_SUCCESS||0)+(counts.LOGIN_FAILURE||0));pm.expect(data.failed_login_attempts).to.eql(counts.LOGIN_FAILURE||0);pm.expect(data.most_performed_actions).to.eql(ranked);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
