@@ -6,6 +6,7 @@ import pytest
 
 from app.services.audit_logs.migrations import migrate_vulnerabilities
 from app.services.audit_logs.migrations import migrate_notifications
+from app.services.audit_logs.migrations import migrate_playbooks
 
 
 def legacy(tmp_path):
@@ -72,6 +73,25 @@ def test_service8_upgrade_from_service7_preserves_rows(tmp_path):
         db.execute("INSERT INTO logs VALUES(9,NULL,'NOTIFICATION_CREATED','New','2026-01-01T00:00:00Z','Information','notifications','s8')")
         db.commit()
         assert not migrate_notifications(db,tmp_path/'unused-s8.db')
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE logs SET description='Forbidden'")
+        db.rollback()
+
+
+def test_service9_migration_preserves_service8_schema_and_rows(tmp_path):
+    with sqlite3.connect(tmp_path/'service8.db') as db:
+        db.executescript(Path('app/services/audit_logs/schema.sql').read_text().replace(", 'playbooks'",''))
+        db.execute("INSERT INTO logs VALUES(30,NULL,'NOTIFICATION_CREATED','Keep','2026-01-01T00:00:00Z','Information','notifications','original')")
+        db.commit()
+        assert migrate_playbooks(db,tmp_path/'service9-backup.db')
+        assert db.execute('SELECT id,description FROM logs').fetchall()==[(30,'Keep')]
+        db.execute("INSERT INTO logs(user_id,action,description,timestamp,severity,related_service,event_id) VALUES(NULL,'PLAYBOOK_CREATED','New','2026-01-01T00:00:00Z','Information','playbooks','new')")
+        db.commit()
+        assert db.execute("SELECT id FROM logs WHERE event_id='new'").fetchone()[0]==31
+        assert not migrate_playbooks(db,tmp_path/'unused.db')
+        # Earlier migration commands remain safe on the upgraded schema.
+        assert not migrate_vulnerabilities(db,tmp_path/'unused7.db')
+        assert not migrate_notifications(db,tmp_path/'unused8.db')
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("UPDATE logs SET description='Forbidden'")
         db.rollback()

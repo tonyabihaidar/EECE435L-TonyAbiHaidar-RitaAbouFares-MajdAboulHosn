@@ -209,3 +209,17 @@ template defaults automatic generation off until initialized/configured. Keep th
 The explicit `migrate-service8` audit command backs up existing data before extending its allowlist.
 Notification delivery failures preserve successful source operations and queue for each producer's
 `flush-notifications` CLI. Tests use isolated databases, with event generation explicitly opted in.
+### Majd Aboul Hosn Service 9
+
+Service 9 launches with `python -B run_service.py playbooks`. It implements the six assignment
+APIs under `/MajdAboulHosn`, including `/actions/{id}/status`, validates assignees through the
+existing restricted identity API, and records audit events. Playbook deletion hides the record
+while preserving immutable action history. It adds no invented execute endpoint or notification trigger.
+See the [Service 9 contract](docs/majd-services/service9.md) and
+[API/schema design](docs/majd-services/service9.md). Initialization requires an explicit backup;
+audit's `migrate-service9` preserves existing logs. The service documentation uses per-terminal environment
+variables so the existing `.env` need not be edited. Do not reset any database or recreate accounts.
+
+Keep local credentials, working databases, outboxes, backups, generated documentation, caches, and populated Postman exports out of new commits. Ignore rules do not remove files already tracked in Git; existing tracked database and credential-containing artifacts require a separate team review.
+
+Automated regression results and coverage: [Services 7?9 testing record](docs/majd-services/testing.md).

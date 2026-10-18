@@ -1,1 +1,27 @@
-"""Playbook service package reserved for response playbooks."""
+"""Majd Aboul Hosn's independent playbook and response action service."""
+import click
+from pathlib import Path
+
+from app.common.service_runtime import new_app
+from app.database.connection import get_db
+
+
+def create_app(test_config=None):
+    app = new_app('playbooks', test_config)
+    from app.services.playbooks.routes import bp
+    app.register_blueprint(bp)
+
+    @app.cli.command('init-db')
+    @click.option('--backup', required=True, type=click.Path(dir_okay=False))
+    def init_db_command(backup):
+        """Stop writers first. Back up before adding Service 9 schema."""
+        from app.services.playbooks.migrations import initialize
+        try:
+            if not Path(app.config['DATABASE']).is_file():
+                raise ValueError('Shared identity database does not exist; no database was created')
+            changed = initialize(get_db(), backup)
+        except (ValueError, OSError) as exc:
+            raise click.ClickException(str(exc)) from exc
+        click.echo('Playbook schema added; backup preserved' if changed else 'Playbook schema already initialized')
+
+    return app

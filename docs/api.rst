@@ -101,3 +101,18 @@ Notification service (Majd Aboul Hosn)
 
 .. automodule:: app.services.notifications.routes
    :members:
+
+Playbook service (Majd Aboul Hosn)
+--------------------------------
+
+.. automodule:: app.services.playbooks.models
+   :members:
+
+.. automodule:: app.services.playbooks.repository
+   :members:
+
+.. automodule:: app.services.playbooks.service
+   :members:
+
+.. automodule:: app.services.playbooks.routes
+   :members:

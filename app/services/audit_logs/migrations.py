@@ -12,6 +12,10 @@ def migrate_notifications(db, backup_path):
     return migrate_services(db, backup_path, {'vulnerabilities', 'notifications'})
 
 
+def migrate_playbooks(db, backup_path):
+    return migrate_services(db, backup_path, {'vulnerabilities', 'notifications', 'playbooks'})
+
+
 def migrate_services(db, backup_path, required):
     """Back up first; preserve rows, schema objects and AUTOINCREMENT high water.
 
@@ -27,7 +31,7 @@ def migrate_services(db, backup_path, required):
     match = re.search(pattern, original, re.I)
     existing = set(re.findall(r"'([^']+)'", match[2])) if match else set()
     base = {'users','assets','incidents','threats','reports','audit'}
-    if not base <= existing or existing - (base | {'vulnerabilities','notifications'}):
+    if not base <= existing or existing - (base | {'vulnerabilities','notifications','playbooks'}):
         raise ValueError('Unrecognized audit allowlist; manual schema review required')
     missing = required - existing
     if not missing:
