@@ -1,4 +1,4 @@
-"""Real HTTP between four apps and isolated SQLite; all records are test data."""
+"""Real HTTP between six apps and isolated SQLite; all records are test data."""
 from collections import Counter
 from contextlib import closing
 import json
@@ -15,7 +15,9 @@ from werkzeug.serving import make_server
 from flask import Flask, jsonify
 
 from app import create_app as identity_factory
+from app.services.assets import create_app as assets_factory
 from app.services.audit_logs import create_app as audit_factory
+from app.services.incidents import create_app as incidents_factory
 from app.services.threats import create_app as threats_factory
 from app.services.reports import create_app as reports_factory
 
@@ -43,7 +45,8 @@ def system(tmp_path_factory, request):
     common = {"TESTING": True, "AUDIT_ENABLED": True, "AUDIT_INGEST_TOKEN": secret, "HTTP_TIMEOUT": 1}
     shared_database = getattr(request, "param", None) == "shared"
     def settings(name):
-        database_name = "shared" if shared_database and name != "reports" else name
+        # Assets and incidents share the identity database (their foreign keys reference users).
+        database_name = "shared" if shared_database and name != "reports" else ("identity" if name in {"assets", "incidents"} else name)
         return {**common, "DATABASE": str(folder / f"{database_name}.db"),
                 "AUDIT_OUTBOX": str(folder / f"{name}-outbox.db")}
     audit = audit_factory(settings("audit"))
@@ -54,18 +57,25 @@ def system(tmp_path_factory, request):
     identity_url = f"http://127.0.0.1:{identity_server.server_port}"
     for app in (identity, audit):
         app.config.update(IDENTITY_URL=identity_url + "/RitaAbouFares/identity", AUDIT_URL=audit_url + "/RitaAbouFares/internal/logs")
+    assets = assets_factory({**settings("assets"), "IDENTITY_URL": identity.config["IDENTITY_URL"], "AUDIT_URL": identity.config["AUDIT_URL"]})
+    assets_server = make_server("127.0.0.1", 0, assets, threaded=True)
+    assets_url = f"http://127.0.0.1:{assets_server.server_port}"
+    incidents = incidents_factory({**settings("incidents"), "IDENTITY_URL": identity.config["IDENTITY_URL"], "AUDIT_URL": identity.config["AUDIT_URL"],
+        "SERVICE_URLS": {"assets": assets_url + "/assets"}})
+    incidents_server = make_server("127.0.0.1", 0, incidents, threaded=True)
+    incidents_url = f"http://127.0.0.1:{incidents_server.server_port}"
     threats = threats_factory({**settings("threats"), "IDENTITY_URL": identity.config["IDENTITY_URL"], "AUDIT_URL": identity.config["AUDIT_URL"]})
     threats_server = make_server("127.0.0.1", 0, threats, threaded=True)
     threats_url = f"http://127.0.0.1:{threats_server.server_port}"
     reports = reports_factory({**settings("reports"), "IDENTITY_URL": identity.config["IDENTITY_URL"], "AUDIT_URL": identity.config["AUDIT_URL"],
-        "SERVICE_URLS": {"users": identity_url + "/users", "assets": identity_url + "/assets",
+        "SERVICE_URLS": {"users": identity_url + "/users", "assets": assets_url + "/assets",
                          "threats": threats_url + "/RitaAbouFares/threats?page_size=1",
                          "logs": audit_url + "/RitaAbouFares/logs?page_size=1",
-                         "incidents": identity_url + "/incidents", "vulnerabilities": ""}})
+                         "incidents": incidents_url + "/incidents", "vulnerabilities": ""}})
     reports_server = make_server("127.0.0.1", 0, reports, threaded=True)
-    servers = (identity_server, audit_server, threats_server, reports_server)
+    servers = (identity_server, audit_server, threats_server, reports_server, assets_server, incidents_server)
     threads = [Thread(target=server.serve_forever, daemon=True) for server in servers]
-    for app in (identity, audit, threats):
+    for app in (identity, audit, threats, assets, incidents):
         result = app.test_cli_runner().invoke(args=["init-db"])
         assert result.exit_code == 0, result.output
     for thread in threads:
@@ -88,9 +98,9 @@ def system(tmp_path_factory, request):
             status, login = call(identity_url, "/users/login", body={"identifier": user["username"], "password": password}, method="POST")
             assert status == 200
             tokens[role] = login["access_token"]
-        yield {"identity": identity_url, "threats": threats_url, "audit": audit_url,
+        yield {"identity": identity_url, "assets": assets_url, "incidents": incidents_url, "threats": threats_url, "audit": audit_url,
                "reports": f"http://127.0.0.1:{reports_server.server_port}", "tokens": tokens,
-               "ids": ids, "folder": folder, "secret": secret, "apps": (identity, audit, threats, reports)}
+               "ids": ids, "folder": folder, "secret": secret, "apps": (identity, audit, threats, reports, assets, incidents)}
     finally:
         for server in servers:
             server.shutdown()
@@ -130,7 +140,7 @@ def test_real_reports_match_stored_records_and_follow_pages(system):
         assert call(system["threats"], "/RitaAbouFares/threats", admin, indicator(), "POST")[0] == 201
     asset = {"name": "HTTP Critical Server", "asset_type": "Server", "ip_address": "192.0.2.17", "department": "Test",
              "owner_id": system["ids"]["Administrator"], "criticality": "Critical"}
-    assert call(system["identity"], "/assets", admin, asset, "POST")[0] == 201
+    assert call(system["assets"], "/assets", admin, asset, "POST")[0] == 201
     status, threat_report = call(system["reports"], "/RitaAbouFares/reports/threats", system["tokens"]["Auditor"])
     assert status == 200
     with closing(sqlite3.connect(system["folder"] / "threats.db")) as db:
@@ -269,7 +279,7 @@ def test_incident_http_privacy_lifecycle_reports_and_audit_integration(system):
     """Exercise the fetched teammate service and Rita's real HTTP integration."""
     admin = system["tokens"]["Administrator"]
     auditor = system["tokens"]["Auditor"]
-    identity = system["identity"]
+    incidents = system["incidents"]
     with closing(sqlite3.connect(system["folder"] / "audit.db")) as db:
         first_audit_id = db.execute("SELECT COALESCE(MAX(id), 0) FROM logs").fetchone()[0]
 
@@ -279,74 +289,74 @@ def test_incident_http_privacy_lifecycle_reports_and_audit_integration(system):
     analyst_two = _incident_actor(system, "Security Analyst", "analyst_two")
     actors = (reporter_one, reporter_two, analyst_one, analyst_two)
 
-    status, asset = call(identity, "/assets", admin,
+    status, asset = call(system["assets"], "/assets", admin,
         {"name": "Incident integration asset " + uuid4().hex, "asset_type": "Server",
          "ip_address": "192.0.2.191", "department": "Integration Test",
          "owner_id": reporter_one["id"], "criticality": "Critical"}, "POST")
     assert status == 201
     payload = {"title": "HTTP incident " + uuid4().hex, "description": "Isolated incident integration record",
                "category": "Unauthorized Access", "severity": "Critical", "asset_id": asset["id"]}
-    status, incident = call(identity, "/incidents", reporter_one["token"], payload, "POST")
+    status, incident = call(incidents, "/incidents", reporter_one["token"], payload, "POST")
     assert status == 201
     incident_id = incident["id"]
     path = "/incidents/" + str(incident_id)
     assert incident["reporter_id"] == reporter_one["id"] and incident["status"] == "Open"
     assert incident["assigned_analyst_id"] is None
-    status, other_incident = call(identity, "/incidents", reporter_two["token"],
+    status, other_incident = call(incidents, "/incidents", reporter_two["token"],
         {**payload, "title": "Second HTTP incident " + uuid4().hex, "severity": "Low"}, "POST")
     assert status == 201
     other_path = "/incidents/" + str(other_incident["id"])
 
     # Reporters can see their own records, never another reporter's incidents.
-    assert call(identity, path, reporter_one["token"])[0] == 200
-    assert call(identity, other_path, reporter_two["token"])[0] == 200
-    assert call(identity, path, reporter_two["token"])[0] == 403
-    assert call(identity, other_path, reporter_one["token"])[0] == 403
-    assert call(identity, "/incidents", reporter_one["token"],
+    assert call(incidents, path, reporter_one["token"])[0] == 200
+    assert call(incidents, other_path, reporter_two["token"])[0] == 200
+    assert call(incidents, path, reporter_two["token"])[0] == 403
+    assert call(incidents, other_path, reporter_one["token"])[0] == 403
+    assert call(incidents, "/incidents", reporter_one["token"],
                 {**payload, "reporter_id": reporter_two["id"]}, "POST")[0] == 403
-    assert call(identity, path)[0] == 401
+    assert call(incidents, path)[0] == 401
     for actor in actors:
-        assert call(identity, "/incidents", actor["token"])[0] == 403
+        assert call(incidents, "/incidents", actor["token"])[0] == 403
     for token in (admin, auditor):
-        status, rows = call(identity, "/incidents", token)
+        status, rows = call(incidents, "/incidents", token)
         assert status == 200 and {incident_id, other_incident["id"]} <= {row["id"] for row in rows}
-        assert call(identity, path, token)[0] == 200
+        assert call(incidents, path, token)[0] == 200
     for analyst in (analyst_one, analyst_two):
-        assert call(identity, path, analyst["token"])[0] == 403
+        assert call(incidents, path, analyst["token"])[0] == 403
 
     # Administrator assignment must preserve the distinction between analysts.
     for token in (reporter_one["token"], analyst_one["token"], auditor):
-        assert call(identity, path + "/assign", token,
+        assert call(incidents, path + "/assign", token,
                     {"analyst_id": analyst_one["id"]}, "PUT")[0] == 403
-    status, assigned = call(identity, path + "/assign", admin,
+    status, assigned = call(incidents, path + "/assign", admin,
                             {"analyst_id": analyst_one["id"]}, "PUT")
     assert status == 200 and assigned["assigned_analyst_id"] == analyst_one["id"]
-    assert call(identity, path, analyst_one["token"])[0] == 200
-    assert call(identity, path, analyst_two["token"])[0] == 403
-    assert call(identity, path + "/status", analyst_two["token"],
+    assert call(incidents, path, analyst_one["token"])[0] == 200
+    assert call(incidents, path, analyst_two["token"])[0] == 403
+    assert call(incidents, path + "/status", analyst_two["token"],
                 {"status": "Under Investigation"}, "PUT")[0] == 403
-    assert call(identity, path + "/status", analyst_one["token"],
+    assert call(incidents, path + "/status", analyst_one["token"],
                 {"status": "Closed"}, "PUT")[0] == 400
-    assert call(identity, path, admin)[1]["status"] == "Open"
+    assert call(incidents, path, admin)[1]["status"] == "Open"
 
     private_note = "Private test note " + secrets.token_urlsafe(24)
     for token in (analyst_two["token"], reporter_one["token"], auditor):
-        assert call(identity, path + "/notes", token, {"content": private_note}, "POST")[0] == 403
-    status, note = call(identity, path + "/notes", analyst_one["token"], {"content": private_note}, "POST")
+        assert call(incidents, path + "/notes", token, {"content": private_note}, "POST")[0] == 403
+    status, note = call(incidents, path + "/notes", analyst_one["token"], {"content": private_note}, "POST")
     assert status == 201 and note["incident_id"] == incident_id and note["analyst_id"] == analyst_one["id"]
-    status, admin_note = call(identity, path + "/notes", admin, {"content": private_note}, "POST")
+    status, admin_note = call(incidents, path + "/notes", admin, {"content": private_note}, "POST")
     assert status == 201 and admin_note["incident_id"] == incident_id
     assert admin_note["analyst_id"] == system["ids"]["Administrator"]
     if note["id"] == incident_id:
         # The regression must distinguish incident IDs from investigation-note IDs.
         note = admin_note
     assert note["id"] != incident_id and note["incident_id"] == incident_id
-    status, detail = call(identity, path, analyst_one["token"])
+    status, detail = call(incidents, path, analyst_one["token"])
     assert status == 200 and any(row["id"] == note["id"] for row in detail["investigation_notes"])
 
     resolved_at = None
     for next_status in ("Under Investigation", "Mitigated", "Resolved", "Closed"):
-        status, updated = call(identity, path + "/status", analyst_one["token"],
+        status, updated = call(incidents, path + "/status", analyst_one["token"],
                                {"status": next_status}, "PUT")
         assert status == 200 and updated["status"] == next_status
         if next_status == "Resolved":
@@ -356,9 +366,9 @@ def test_incident_http_privacy_lifecycle_reports_and_audit_integration(system):
             assert updated["resolved_at"] == resolved_at
         else:
             assert updated["resolved_at"] is None
-    assert call(identity, path + "/status", analyst_one["token"], {"status": "Open"}, "PUT")[0] == 400
-    assert call(identity, path, admin)[1]["status"] == "Closed"
-    assert call(identity, other_path + "/status", admin, {"status": "Under Investigation"}, "PUT")[0] == 200
+    assert call(incidents, path + "/status", analyst_one["token"], {"status": "Open"}, "PUT")[0] == 400
+    assert call(incidents, path, admin)[1]["status"] == "Closed"
+    assert call(incidents, other_path + "/status", admin, {"status": "Under Investigation"}, "PUT")[0] == 200
 
     # Reports use all actual incidents and the existing identities over HTTP.
     with closing(sqlite3.connect(system["folder"] / "identity.db")) as db:
@@ -439,11 +449,11 @@ def test_shared_database_http_writes_audits_and_reports(system):
     assert paths[0] == paths[1] == paths[2]
     shared_path = paths[0]
     admin = system["tokens"]["Administrator"]
-    status, asset = call(system["identity"], "/assets", admin,
+    status, asset = call(system["assets"], "/assets", admin,
         {"name": "Shared-file asset " + uuid4().hex, "asset_type": "Server", "ip_address": "192.0.2.192",
          "department": "Integration Test", "owner_id": system["ids"]["Administrator"], "criticality": "Critical"}, "POST")
     assert status == 201
-    status, incident = call(system["identity"], "/incidents", admin,
+    status, incident = call(system["incidents"], "/incidents", admin,
         {"title": "Shared-file incident", "description": "Isolated shared-database integration record",
          "category": "Malware", "severity": "High", "asset_id": asset["id"]}, "POST")
     assert status == 201 and incident["status"] == "Open"
@@ -490,3 +500,42 @@ def test_shared_database_http_writes_audits_and_reports(system):
         if outbox.exists():
             with closing(sqlite3.connect(outbox)) as db:
                 assert db.execute("SELECT COUNT(*) FROM pending_events").fetchone()[0] == 0
+
+
+def test_separate_assets_and_incidents_services_check_dependencies_over_http(system):
+    """Assets (own port) and incidents (own port) reach identity/assets only through HTTP."""
+    admin, regular = system["tokens"]["Administrator"], system["tokens"]["Regular User"]
+    assets, incidents = system["assets"], system["incidents"]
+    status, asset = call(assets, "/assets", admin,
+        {"name": "Split-service asset " + uuid4().hex, "asset_type": "Server", "ip_address": "192.0.2.201",
+         "department": "Test", "owner_id": system["ids"]["Administrator"], "criticality": "High"}, "POST")
+    assert status == 201
+    # The identity process no longer hosts these routes.
+    assert call(system["identity"], "/assets", admin)[0] == 404
+    assert call(system["identity"], "/incidents", admin)[0] == 404
+    # An owner that does not exist is rejected by the identity service lookup.
+    assert call(assets, "/assets", admin, {**{k: asset[k] for k in ("name", "asset_type", "ip_address", "department", "criticality")},
+                                           "owner_id": 999999}, "POST")[0] == 404
+    # Regular Users cannot read /assets/{id}, yet can still report against an existing asset.
+    assert call(assets, "/assets/" + str(asset["id"]), regular)[0] == 403
+    payload = {"title": "Split incident " + uuid4().hex, "description": "Cross-service validation",
+               "category": "Malware", "severity": "High", "asset_id": asset["id"]}
+    status, incident = call(incidents, "/incidents", regular, payload, "POST")
+    assert status == 201
+    assert call(incidents, "/incidents", regular, {**payload, "asset_id": 999999}, "POST")[0] == 404
+    assert call(incidents, "/incidents", admin, {**payload, "reporter_id": 999999}, "POST")[0] == 404
+    # The internal asset lookup requires the shared service credential.
+    internal = "/assets/internal/" + str(asset["id"])
+    assert call(assets, internal)[0] == 401
+    assert call(assets, internal, headers={"X-Service-Token": "wrong"})[0] == 401
+    assert call(assets, internal, regular)[0] == 401
+    assert call(assets, internal, headers={"X-Service-Token": system["secret"]})[0] == 200
+    assert call(assets, "/assets/internal/999999", headers={"X-Service-Token": system["secret"]})[0] == 404
+    # Assignment checks the analyst's role through the identity service.
+    path = "/incidents/" + str(incident["id"]) + "/assign"
+    assert call(incidents, path, admin, {"analyst_id": system["ids"]["Auditor"]}, "PUT")[0] == 400
+    assert call(incidents, path, admin, {"analyst_id": 999999}, "PUT")[0] == 404
+    assert call(incidents, path, admin, {"analyst_id": system["ids"]["Security Analyst"]}, "PUT")[0] == 200
+    # Tokens issued by the identity service are validated remotely by the other services.
+    assert call(incidents, "/incidents", "invalid-token")[0] == 401
+    assert call(assets, "/assets", "invalid-token")[0] == 401
