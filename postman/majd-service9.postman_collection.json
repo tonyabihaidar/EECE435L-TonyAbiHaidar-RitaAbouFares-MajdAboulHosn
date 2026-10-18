@@ -1,0 +1,796 @@
+{
+  "info": {
+    "name": "Majd Aboul Hosn - Service 9 Essential Evidence",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Six assignment APIs, ordered action tracking, history preservation and permissions. Real IDs saved from API responses. No invented execution or incident-binding endpoints. Follow the evidence guide and pause before deletion."
+  },
+  "item": [
+    {
+      "name": "00 Existing accounts - private setup",
+      "item": [
+        {
+          "name": "Login admin - existing account, no screenshot",
+          "request": {
+            "method": "POST",
+            "url": "{{identity_base}}/users/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{admin_identifier}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const r=pm.response.json();pm.environment.set('admin_token',r.access_token);pm.environment.set('admin_id',r.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login analyst - existing account, no screenshot",
+          "request": {
+            "method": "POST",
+            "url": "{{identity_base}}/users/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{analyst_identifier}}\",\n  \"password\": \"{{analyst_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const r=pm.response.json();pm.environment.set('analyst_token',r.access_token);pm.environment.set('analyst_id',r.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login auditor - existing account, no screenshot",
+          "request": {
+            "method": "POST",
+            "url": "{{identity_base}}/users/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{auditor_identifier}}\",\n  \"password\": \"{{auditor_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const r=pm.response.json();pm.environment.set('auditor_token',r.access_token);pm.environment.set('auditor_id',r.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login regular - existing account, no screenshot",
+          "request": {
+            "method": "POST",
+            "url": "{{identity_base}}/users/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{regular_identifier}}\",\n  \"password\": \"{{regular_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const r=pm.response.json();pm.environment.set('regular_token',r.access_token);pm.environment.set('regular_id',r.user.id);}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Create and list",
+      "item": [
+        {
+          "name": "CAPTURE Create primary playbook",
+          "request": {
+            "method": "POST",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Majd phishing response lab\",\n  \"description\": \"Documented lab procedure; no automatic commands are executed.\",\n  \"incident_category\": \"Phishing\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if(pm.response.code===201) pm.environment.set('playbook_id',pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create second playbook - database image only",
+          "request": {
+            "method": "POST",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Majd malware response lab\",\n  \"description\": \"Documented lab procedure; no automatic commands are executed.\",\n  \"incident_category\": \"Malware\",\n  \"severity\": \"Critical\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if(pm.response.code===201) pm.environment.set('second_playbook_id',pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Retrieve all playbooks",
+          "request": {
+            "method": "GET",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks",
+            "header": [],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditor_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Add ordered actions",
+      "item": [
+        {
+          "name": "Add step 2 first - database image only",
+          "request": {
+            "method": "POST",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks/{{playbook_id}}/actions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action_description\": \"Document containment recommendations\",\n  \"step_number\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if(pm.response.code===201) pm.environment.set('second_action_id',pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Add step 1",
+          "request": {
+            "method": "POST",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks/{{playbook_id}}/actions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action_description\": \"Review reported evidence\",\n  \"step_number\": 1,\n  \"assigned_user_id\": {{analyst_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if(pm.response.code===201) pm.environment.set('action_id',pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Retrieve detail with ordered actions",
+          "request": {
+            "method": "GET",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks/{{playbook_id}}",
+            "header": [],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditor_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Reject duplicate step",
+          "request": {
+            "method": "POST",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks/{{playbook_id}}/actions",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action_description\": \"Duplicate step should fail\",\n  \"step_number\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Progress - capture each state before continuing",
+      "item": [
+        {
+          "name": "Reject skipped status - no extra screenshot",
+          "request": {
+            "method": "PUT",
+            "url": "{{playbooks_base}}/MajdAboulHosn/actions/{{action_id}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE In Progress",
+          "request": {
+            "method": "PUT",
+            "url": "{{playbooks_base}}/MajdAboulHosn/actions/{{action_id}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Completed",
+          "request": {
+            "method": "PUT",
+            "url": "{{playbooks_base}}/MajdAboulHosn/actions/{{action_id}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Auditor cannot update - no extra screenshot",
+          "request": {
+            "method": "PUT",
+            "url": "{{playbooks_base}}/MajdAboulHosn/actions/{{action_id}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditor_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Regular User cannot list - no extra screenshot",
+          "request": {
+            "method": "GET",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks",
+            "header": [],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{regular_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Delete LAST - preserves action history",
+      "item": [
+        {
+          "name": "CAPTURE Unauthorized deletion",
+          "request": {
+            "method": "DELETE",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks/{{playbook_id}}",
+            "header": [],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Administrator deletion",
+          "request": {
+            "method": "DELETE",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks/{{playbook_id}}",
+            "header": [],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Invalid ID after deletion",
+          "request": {
+            "method": "GET",
+            "url": "{{playbooks_base}}/MajdAboulHosn/playbooks/{{playbook_id}}",
+            "header": [],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Service 9 audit events",
+          "request": {
+            "method": "GET",
+            "url": "{{audit_base}}/RitaAbouFares/logs/search?related_service=playbooks&page_size=500",
+            "header": [],
+            "description": "Follow docs/majd-services/service9.md. Run manually; only CAPTURE requests need API screenshots. Never delete before evidence is saved.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

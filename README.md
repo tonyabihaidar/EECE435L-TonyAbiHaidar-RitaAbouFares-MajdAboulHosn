@@ -10,6 +10,9 @@ Backend APIs for managing users, assets, security incidents, threat intelligence
 | Threat Intelligence | `http://127.0.0.1:5001` | Threat indicator creation, search, updates, and deletion |
 | Security Audit Logging | `http://127.0.0.1:5002` | Immutable audit records, searches, user history, and trusted event ingestion |
 | Security Reports | `http://127.0.0.1:5003` | Live aggregation through the other services' APIs |
+| Vulnerability Management (Majd Aboul Hosn) | `http://127.0.0.1:5004` | Asset-linked findings, remediation lifecycle, search and report source |
+| Notification Management (Majd Aboul Hosn) | `http://127.0.0.1:5005` | Private user notifications, read tracking and authenticated event ingestion |
+| Playbook Management (Majd Aboul Hosn) | `http://127.0.0.1:5006` | Ordered response actions, workflow tracking and retained execution history |
 
 The identity, threat, and audit applications use the same SQLite file by default. Each application owns its tables. The threat, audit, and report applications authenticate through the identity API, and reports retrieve source data through HTTP APIs. Reports have no database table.
 
@@ -55,11 +58,11 @@ AUDIT_DATABASE=instance/security.db
 IDENTITY_URL=http://127.0.0.1:5000/RitaAbouFares/identity
 AUDIT_URL=http://127.0.0.1:5002/RitaAbouFares/internal/logs
 INCIDENTS_API_URL=http://127.0.0.1:5000/incidents
-VULNERABILITIES_API_URL=
+VULNERABILITIES_API_URL=http://127.0.0.1:5004/MajdAboulHosn/vulnerabilities
 HTTP_TIMEOUT=2
 ```
 
-Run commands from the repository root so relative paths resolve consistently. Existing process environment variables take precedence over `.env`. If a port changes, update all matching service URLs and restart the affected processes. Leave `VULNERABILITIES_API_URL` blank until a compatible vulnerability collection API is available.
+Run commands from the repository root so relative paths resolve consistently. Existing process environment variables take precedence over `.env`. If a port changes, update all matching service URLs and restart the affected processes. Existing `.env` files need the Service 7 URL added explicitly; a blank value still means unavailable.
 
 ## Database initialization
 
@@ -151,7 +154,7 @@ The audit and reports applications expose the same CLI through their factories. 
 ## Integration status
 
 - Incident and summary reports consume the existing incident API when its configured dependencies are available.
-- Vulnerability reporting returns an explicit `503` until a compatible vulnerability service is configured. It does not substitute zero totals for unavailable data.
+- Vulnerability reporting consumes Service 7 when its URL is configured and the service is running. A blank/unavailable dependency still returns an explicit error rather than invented zero totals.
 - Reports return explicit upstream errors: malformed data can produce `502`, unavailable dependencies `503`, and timeouts `504`.
 - A role-change operation is not implemented in the existing profile API. Automatic role-change auditing requires integration with a real authorized role-management operation.
 - Audit actor IDs are nullable historical references without a physical user foreign key. Audit retention and the assignment's relationship requirements need team review.
@@ -180,4 +183,43 @@ run_service.py            Local service launcher
 
 ## Development documentation
 
+### Majd Aboul Hosn Service 7
+
+Service 7 uses `/MajdAboulHosn/vulnerabilities` and launches with `python -B run_service.py vulnerabilities`.
+Its database must share the identity database so its physical asset foreign key can be enforced;
+asset validation and authentication still use HTTP. Initialize identity first, then Service 7 with
+`python -B -m flask --app app.services.vulnerabilities:create_app init-db`.
+Existing audit databases require the explicit, backed-up `migrate-service7` command to expand
+their CHECK constraint. Fresh audit initialization already supports the new service name.
+
+See the [API contract](docs/majd-services/api.md), [schema](docs/majd-services/schema.md),
+and [implementation walkthrough](docs/majd-services/implementation.md). Request bodies and
+execution order are supplied in the Service 7 Postman collection.
+No automated test result is a substitute for manual Postman evidence.
+
+### Majd Aboul Hosn Service 8
+
+Service 8 launches with `python -B run_service.py notifications`. It adds six name-prefixed
+public APIs, ownership restrictions, read-date tracking, and opt-in automatic notifications for
+incident assignments, Critical incident/threat/vulnerability events and active account creation.
+Start with the [Service 8 contract](docs/majd-services/service8.md), then
+review the [API, schema and integration contract](docs/majd-services/service8.md).
+Existing `.env` files need two new, distinct private service keys and notification URLs; the
+template defaults automatic generation off until initialized/configured. Keep the existing audit key.
+The explicit `migrate-service8` audit command backs up existing data before extending its allowlist.
+Notification delivery failures preserve successful source operations and queue for each producer's
+`flush-notifications` CLI. Tests use isolated databases, with event generation explicitly opted in.
+### Majd Aboul Hosn Service 9
+
+Service 9 launches with `python -B run_service.py playbooks`. It implements the six assignment
+APIs under `/MajdAboulHosn`, including `/actions/{id}/status`, validates assignees through the
+existing restricted identity API, and records audit events. Playbook deletion hides the record
+while preserving immutable action history. It adds no invented execute endpoint or notification trigger.
+See the [Service 9 contract](docs/majd-services/service9.md) and
+[API/schema design](docs/majd-services/service9.md). Initialization requires an explicit backup;
+audit's `migrate-service9` preserves existing logs. The service documentation uses per-terminal environment
+variables so the existing `.env` need not be edited. Do not reset any database or recreate accounts.
+
 Keep local credentials, working databases, outboxes, backups, generated documentation, caches, and populated Postman exports out of new commits. Ignore rules do not remove files already tracked in Git; existing tracked database and credential-containing artifacts require a separate team review.
+
+Automated regression results and coverage: [Services 7?9 testing record](docs/majd-services/testing.md).

@@ -71,3 +71,48 @@ User service
 
 .. automodule:: app.services.users.routes
    :members:
+
+Vulnerability service (Majd Aboul Hosn)
+--------------------------------------
+
+.. automodule:: app.services.vulnerabilities.models
+   :members:
+
+.. automodule:: app.services.vulnerabilities.repository
+   :members:
+
+.. automodule:: app.services.vulnerabilities.service
+   :members:
+
+.. automodule:: app.services.vulnerabilities.routes
+   :members:
+
+Notification service (Majd Aboul Hosn)
+------------------------------------
+
+.. automodule:: app.services.notifications.models
+   :members:
+
+.. automodule:: app.services.notifications.repository
+   :members:
+
+.. automodule:: app.services.notifications.service
+   :members:
+
+.. automodule:: app.services.notifications.routes
+   :members:
+
+Playbook service (Majd Aboul Hosn)
+--------------------------------
+
+.. automodule:: app.services.playbooks.models
+   :members:
+
+.. automodule:: app.services.playbooks.repository
+   :members:
+
+.. automodule:: app.services.playbooks.service
+   :members:
+
+.. automodule:: app.services.playbooks.routes
+   :members:
