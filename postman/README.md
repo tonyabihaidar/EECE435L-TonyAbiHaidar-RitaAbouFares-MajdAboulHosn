@@ -1,8 +1,9 @@
 # Security Services API Verification
 
-## Services 7
+## Services 7 and 8
 
 Import `majd-service7.postman_collection.json` and its matching environment.
+Import `majd-service8.postman_collection.json` and its matching environment.
 Use existing accounts and private local credentials. Send requests individually in order; preserve actual evidence before status changes or deletion. Login and creation scripts save actual tokens and IDs.
 
 For the existing Rita collection, set private `expected_vulnerabilities_status=200` and

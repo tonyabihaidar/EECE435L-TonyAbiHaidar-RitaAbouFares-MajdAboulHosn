@@ -91,6 +91,12 @@ def configuration(service):
         "AUDIT_ENABLED": os.getenv("AUDIT_ENABLED", "true").lower() != "false",
         "HTTP_TIMEOUT": float(os.getenv("HTTP_TIMEOUT", "2")),
         "HTTP_MAX_BYTES": 8 * 1024 * 1024,
+        "NOTIFICATIONS_ENABLED": os.getenv("NOTIFICATIONS_ENABLED", "false").lower() == "true",
+        "NOTIFICATION_INGEST_TOKEN": os.getenv("NOTIFICATION_INGEST_TOKEN", ""),
+        "NOTIFICATION_IDENTITY_TOKEN": os.getenv("NOTIFICATION_IDENTITY_TOKEN", ""),
+        "NOTIFICATION_IDENTITY_URL": os.getenv("NOTIFICATION_IDENTITY_URL", "http://127.0.0.1:5000/MajdAboulHosn/internal"),
+        "NOTIFICATION_EVENTS_URL": os.getenv("NOTIFICATION_EVENTS_URL", "http://127.0.0.1:5005/MajdAboulHosn/internal/notification-events"),
+        "NOTIFICATION_OUTBOX": os.getenv(f"{service.upper()}_NOTIFICATION_OUTBOX", str(ROOT / "instance" / f"majd-{service}-notifications.db")),
         "SERVICE_URLS": {
             "users": os.getenv("USERS_API_URL", "http://127.0.0.1:5000/users"),
             "assets": os.getenv("ASSETS_API_URL", "http://127.0.0.1:5000/assets"),
@@ -123,10 +129,15 @@ def new_app(service, test_config=None):
     app.config.update(configuration(service), MAX_CONTENT_LENGTH=1024 * 1024)
     if test_config:
         app.config.update(test_config)
+        # Tests opt in explicitly, never emit events to a developer's live services.
+        if test_config.get("TESTING") and "NOTIFICATIONS_ENABLED" not in test_config:
+            app.config["NOTIFICATIONS_ENABLED"] = False
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
     install_errors(app)
     install_audit_cli(app)
+    from app.common.notification_delivery import install_notification_delivery
+    install_notification_delivery(app)
 
     @app.after_request
     def audit_delivery_header(response):

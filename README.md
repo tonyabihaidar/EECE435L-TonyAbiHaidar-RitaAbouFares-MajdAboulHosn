@@ -196,3 +196,16 @@ See the [API contract](docs/majd-services/api.md), [schema](docs/majd-services/s
 and [implementation walkthrough](docs/majd-services/implementation.md). Request bodies and
 execution order are supplied in the Service 7 Postman collection.
 No automated test result is a substitute for manual Postman evidence.
+
+### Majd Aboul Hosn Service 8
+
+Service 8 launches with `python -B run_service.py notifications`. It adds six name-prefixed
+public APIs, ownership restrictions, read-date tracking, and opt-in automatic notifications for
+incident assignments, Critical incident/threat/vulnerability events and active account creation.
+Start with the [Service 8 contract](docs/majd-services/service8.md), then
+review the [API, schema and integration contract](docs/majd-services/service8.md).
+Existing `.env` files need two new, distinct private service keys and notification URLs; the
+template defaults automatic generation off until initialized/configured. Keep the existing audit key.
+The explicit `migrate-service8` audit command backs up existing data before extending its allowlist.
+Notification delivery failures preserve successful source operations and queue for each producer's
+`flush-notifications` CLI. Tests use isolated databases, with event generation explicitly opted in.

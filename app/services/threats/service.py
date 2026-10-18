@@ -2,6 +2,7 @@
 import ipaddress
 import re
 import sqlite3
+from app.common.notification_delivery import notification_event
 
 from app.common.errors import ApiError
 from app.common.service_runtime import audit_event, json_object, positive_id, text, utcnow
@@ -91,6 +92,8 @@ class ThreatService:
                 raise
             raise ApiError(409, "A threat with this type and canonical value already exists") from None
         audit_event("THREAT_CREATED", f"Created threat {row['id']}", related_service="threats")
+        if row['severity'] == 'Critical':
+            notification_event('CRITICAL_THREAT', row['id'], 'Critical')
         return self._public(row)
 
     def list_threats(self, filters=None):
@@ -114,7 +117,7 @@ class ThreatService:
         return self._public(row)
 
     def update(self, threat_id, data):
-        self.get(threat_id)
+        previous = self.get(threat_id)
         json_object(data, allowed=UPDATE_FIELDS)
         if not data:
             raise ApiError(400, "Non-empty JSON object required")
@@ -129,6 +132,8 @@ class ThreatService:
             raise ApiError(404, "Threat not found")
         result = self._public(row)
         audit_event("THREAT_UPDATED", f"Updated threat {threat_id}: {', '.join(sorted(clean))}", related_service="threats")
+        if previous['severity'] != 'Critical' and result['severity'] == 'Critical':
+            notification_event('CRITICAL_THREAT', threat_id, 'Critical')
         return result
 
     def delete(self, threat_id):

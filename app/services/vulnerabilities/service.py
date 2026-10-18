@@ -4,6 +4,7 @@ import re
 import sqlite3
 
 from flask import current_app
+from app.common.notification_delivery import notification_event
 
 from app.common.errors import ApiError
 from app.common.service_runtime import (ServiceClient, audit_event, json_object,
@@ -71,6 +72,8 @@ class VulnerabilityService:
         except sqlite3.IntegrityError:
             raise ApiError(409, 'Vulnerability violates database constraints; verify the asset still exists') from None
         audit_event('VULNERABILITY_CREATED', f"Created vulnerability {row['id']}")
+        if row['severity'] == 'Critical':
+            notification_event('CRITICAL_VULNERABILITY', row['id'], 'Critical')
         return self.public(row)
 
     def list_all(self, filters):
@@ -117,6 +120,8 @@ class VulnerabilityService:
             self.get(record_id)
             raise ApiError(409, 'Vulnerability changed concurrently; retrieve it and retry')
         audit_event('VULNERABILITY_UPDATED', f"Updated vulnerability {record_id}: {', '.join(sorted(clean))}")
+        if previous['severity'] != 'Critical' and row['severity'] == 'Critical':
+            notification_event('CRITICAL_VULNERABILITY', record_id, 'Critical')
         return self.public(row)
 
     def delete(self, record_id):
