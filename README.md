@@ -1,0 +1,183 @@
+# Security Incident Detection and Response Management Backend
+
+Backend APIs for managing users, assets, security incidents, threat intelligence, audit records, and security reports. The project uses Flask, SQLite, and bearer-token authentication.
+
+## Services
+
+| Application | Default URL | Responsibility |
+|---|---|---|
+| Identity application | `http://127.0.0.1:5000` | Users, sessions, assets, and incidents |
+| Threat Intelligence | `http://127.0.0.1:5001` | Threat indicator creation, search, updates, and deletion |
+| Security Audit Logging | `http://127.0.0.1:5002` | Immutable audit records, searches, user history, and trusted event ingestion |
+| Security Reports | `http://127.0.0.1:5003` | Live aggregation through the other services' APIs |
+
+The identity, threat, and audit applications use the same SQLite file by default. Each application owns its tables. The threat, audit, and report applications authenticate through the identity API, and reports retrieve source data through HTTP APIs. Reports have no database table.
+
+The existing user, asset, and incident routes use `/users`, `/assets`, and `/incidents`. Threat, audit, report, and identity integration routes include `/RitaAbouFares`, as required by the assignment's route ownership convention. See the [API documentation](docs/security-services/api.md) for methods, permissions, request bodies, and errors.
+
+## Requirements
+
+- Python 3.10 or newer
+- Git
+- PowerShell for the commands below
+- Postman for manual API verification, if required
+
+## Installation
+
+Open PowerShell in the repository root. For a new checkout, create a virtual environment and install the development dependencies using the checked-in version constraints:
+
+```powershell
+py -3 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c requirements-lock.txt
+if (-not (Test-Path -LiteralPath '.env')) {
+    Copy-Item -LiteralPath '.env.example' -Destination '.env'
+}
+```
+
+Use an installed Python 3.10+ interpreter in place of `py -3` if the Windows launcher is unavailable. Keep an existing virtual environment and local configuration when restarting an established checkout. Runtime-only installations can use `requirements.txt` with the same constraints file.
+
+## Configuration
+
+Edit the local `.env` file. Set `AUDIT_INGEST_TOKEN` to a private random value shared by the audit service and all event producers. Generate a value locally with:
+
+```powershell
+& .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Keep this value private. The template intentionally leaves it blank; a copied template alone does not configure trusted ingestion. No user password or service credential belongs in source control or exported API collections.
+
+The default local configuration includes:
+
+```dotenv
+IDENTITY_DATABASE=instance/security.db
+THREATS_DATABASE=instance/security.db
+AUDIT_DATABASE=instance/security.db
+IDENTITY_URL=http://127.0.0.1:5000/RitaAbouFares/identity
+AUDIT_URL=http://127.0.0.1:5002/RitaAbouFares/internal/logs
+INCIDENTS_API_URL=http://127.0.0.1:5000/incidents
+VULNERABILITIES_API_URL=
+HTTP_TIMEOUT=2
+```
+
+Run commands from the repository root so relative paths resolve consistently. Existing process environment variables take precedence over `.env`. If a port changes, update all matching service URLs and restart the affected processes. Leave `VULNERABILITIES_API_URL` blank until a compatible vulnerability collection API is available.
+
+## Database initialization
+
+Back up an existing database before initialization or schema changes. Stop local writers or use SQLite's backup API to obtain a consistent backup.
+
+```powershell
+& .\.venv\Scripts\python.exe -m flask --app 'app:create_app' init-db
+& .\.venv\Scripts\python.exe -m flask --app 'app.services.audit_logs:create_app' init-db
+& .\.venv\Scripts\python.exe -m flask --app 'app.services.threats:create_app' init-db
+```
+
+These initializers add missing schema and preserve existing records. They do not migrate an incompatible older schema. The identity application owns users, sessions, assets, incidents, and investigation notes; threats and audit own their respective tables. Producer outboxes use separate local files. See [database design](docs/security-services/schema.md) for constraints, relationships, and retention decisions.
+
+If no usable administrator account exists, create one interactively:
+
+```powershell
+& .\.venv\Scripts\python.exe -m flask --app 'app:create_app' create-admin
+```
+
+Use an unused username and email, and a password of at least 12 characters. Existing valid administrator accounts can log in without this step.
+
+## Running the applications
+
+Open four PowerShell terminals at the repository root. Start audit first, then identity, threats, and reports, with one command per terminal:
+
+```powershell
+& .\.venv\Scripts\python.exe run_service.py audit
+```
+
+```powershell
+& .\.venv\Scripts\python.exe run_service.py identity
+```
+
+```powershell
+& .\.venv\Scripts\python.exe run_service.py threats
+```
+
+```powershell
+& .\.venv\Scripts\python.exe run_service.py reports
+```
+
+The launcher binds to `127.0.0.1`. Use `--port <number>` to override a default listening port and update dependent URLs accordingly.
+
+## Authentication and authorization
+
+Send `POST /users/login` to the identity application with this JSON structure:
+
+```json
+{
+  "identifier": "<existing username or email>",
+  "password": "<private password>"
+}
+```
+
+Use the actual returned `access_token` in `Authorization: Bearer <access_token>` on protected requests. The project uses opaque session tokens, with an eight-hour lifetime. Roles are `Administrator`, `Security Analyst`, `Auditor`, and `Regular User`.
+
+Permissions are enforced on the server. Administrators manage threats and audit records; Analysts can read and search threats and can retrieve individual audit records or search logs; Auditors can list and retrieve threats and can read audit history. Reports allow Administrators and Auditors. Regular Users cannot access these three security services. The [API contract](docs/security-services/api.md) records the detailed matrices and assignment ambiguities.
+
+Trusted automatic audit ingestion uses `X-Service-Token`, separate from public bearer authentication. Public manual log creation remains administrator-only.
+
+## Verification
+
+Run the Python suite with:
+
+```powershell
+& .\.venv\Scripts\python.exe -B -m pytest tests -q -p no:cacheprovider
+```
+
+The suite uses isolated databases and includes live HTTP integration tests. Test fixtures and dependency stubs do not establish successful integration with an absent production service.
+
+For Postman, import:
+
+- `postman/security-services.postman_collection.json`
+- `postman/local.postman_environment.json`
+
+Supply credentials only in private local environment values. Follow the numbered folders in order so IDs and tokens come from actual responses. The expanded `security-services-evidence.postman_collection.json` adds source activity and audit verification cases. These collections create local verification records; use them against an appropriate development database. See the [Postman guide](postman/README.md).
+
+## Audit delivery recovery
+
+Each producer retains unsuccessful audit deliveries in its own durable outbox. Retry a producer's queue with its `flush-audit` command, for example:
+
+```powershell
+& .\.venv\Scripts\python.exe -m flask --app 'app:create_app' flush-audit --limit 100
+& .\.venv\Scripts\python.exe -m flask --app 'app.services.threats:create_app' flush-audit --limit 100
+```
+
+The audit and reports applications expose the same CLI through their factories. Repeated event UUIDs do not create duplicate logs. Avoid replaying events while comparing a captured audit baseline with a report. Business writes and outbox writes use separate transactions; a crash between them can lose an event.
+
+## Integration status
+
+- Incident and summary reports consume the existing incident API when its configured dependencies are available.
+- Vulnerability reporting returns an explicit `503` until a compatible vulnerability service is configured. It does not substitute zero totals for unavailable data.
+- Reports return explicit upstream errors: malformed data can produce `502`, unavailable dependencies `503`, and timeouts `504`.
+- A role-change operation is not implemented in the existing profile API. Automatic role-change auditing requires integration with a real authorized role-management operation.
+- Audit actor IDs are nullable historical references without a physical user foreign key. Audit retention and the assignment's relationship requirements need team review.
+- Public audit creation/deletion and rejected internal-ingestion authentication currently lack automatic audit events. These coverage gaps remain open.
+- Reports read services sequentially and do not guarantee a distributed snapshot during concurrent writes.
+- Existing user, asset, and incident route ownership prefixes and the combined application architecture require review against the shared assignment requirements.
+
+## Project layout
+
+```text
+app/
+  common/                 Authentication, HTTP helpers, audit integration
+  database/               Identity application connection and schema
+  services/
+    users/                Users and sessions
+    assets/               Assets
+    incidents/            Incidents and investigation notes
+    threats/              Threat Intelligence
+    audit_logs/           Security Audit Logging
+    reports/              Security Reports
+docs/security-services/   API, schema, and development documentation
+postman/                  API collections and blank environment template
+tests/                    Unit and HTTP integration tests
+run_service.py            Local service launcher
+```
+
+## Development documentation
+
+Keep local credentials, working databases, outboxes, backups, generated documentation, caches, and populated Postman exports out of new commits. Ignore rules do not remove files already tracked in Git; existing tracked database and credential-containing artifacts require a separate team review.

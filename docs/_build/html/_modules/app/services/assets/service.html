@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>app.services.assets.service &#8212; EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+   
+  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for app.services.assets.service</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Asset validation, authorization policy and CRUD operations."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ipaddress</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">app.common.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ApiError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">app.services.assets.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Asset</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">app.services.assets.repository</span><span class="w"> </span><span class="kn">import</span> <span class="n">AssetRepository</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">app.services.users.repository</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserRepository</span>
+
+<span class="n">CRITICALITY</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Low"</span><span class="p">,</span> <span class="s2">"Medium"</span><span class="p">,</span> <span class="s2">"High"</span><span class="p">,</span> <span class="s2">"Critical"</span><span class="p">}</span>
+<span class="n">STATUSES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Active"</span><span class="p">,</span> <span class="s2">"Inactive"</span><span class="p">,</span> <span class="s2">"Under Maintenance"</span><span class="p">}</span>
+<span class="c1"># The spec gives examples, not an exhaustive authoritative list.</span>
+<span class="n">TYPES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Server"</span><span class="p">,</span> <span class="s2">"Workstation"</span><span class="p">,</span> <span class="s2">"Database"</span><span class="p">,</span> <span class="s2">"Application"</span><span class="p">,</span> <span class="s2">"Network Device"</span><span class="p">,</span> <span class="s2">"Cloud Resource"</span><span class="p">}</span>
+<span class="n">SEARCH_FIELDS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"asset_type"</span><span class="p">,</span> <span class="s2">"ip_address"</span><span class="p">,</span> <span class="s2">"department"</span><span class="p">,</span> <span class="s2">"criticality"</span><span class="p">}</span>
+
+
+<div class="viewcode-block" id="AssetService">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AssetService</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Validate asset data and coordinate asset persistence.</span>
+
+<span class="sd">    :ivar repo: Repository used to persist assets.</span>
+<span class="sd">    :vartype repo: AssetRepository</span>
+<span class="sd">    :ivar users: Repository used to validate asset owners.</span>
+<span class="sd">    :vartype users: UserRepository</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">users</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Initialize the service with injectable repositories.</span>
+
+<span class="sd">        :param repo: Optional asset repository.</span>
+<span class="sd">        :type repo: AssetRepository or None</span>
+<span class="sd">        :param users: Optional user repository.</span>
+<span class="sd">        :type users: UserRepository or None</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">repo</span> <span class="o">=</span> <span class="n">repo</span> <span class="k">if</span> <span class="n">repo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">AssetRepository</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">users</span> <span class="o">=</span> <span class="n">users</span> <span class="k">if</span> <span class="n">users</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">UserRepository</span><span class="p">()</span>
+
+<div class="viewcode-block" id="AssetService.as_dict">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.as_dict">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">as_dict</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Convert an asset database row to a public dictionary.</span>
+
+<span class="sd">        :param row: Asset database row.</span>
+<span class="sd">        :type row: sqlite3.Row</span>
+<span class="sd">        :returns: Public asset fields.</span>
+<span class="sd">        :rtype: dict</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">Asset</span><span class="o">.</span><span class="n">from_row</span><span class="p">(</span><span class="n">row</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="AssetService.require_object">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.require_object">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">require_object</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Require a JSON object as the request payload.</span>
+
+<span class="sd">        :param data: Request payload to validate.</span>
+<span class="sd">        :type data: object</span>
+<span class="sd">        :raises ApiError: If the payload is not a dictionary.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"A JSON object is required"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AssetService.text">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.text">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">text</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">field</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Normalize a required text value.</span>
+
+<span class="sd">        :param value: Value to validate.</span>
+<span class="sd">        :type value: object</span>
+<span class="sd">        :param field: Field name used in error messages.</span>
+<span class="sd">        :type field: str</span>
+<span class="sd">        :returns: Stripped text value.</span>
+<span class="sd">        :rtype: str</span>
+<span class="sd">        :raises ApiError: If the value is missing or blank.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> must be a non-empty string"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="AssetService.validate_ip">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.validate_ip">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_ip</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Normalize and validate an IPv4 or IPv6 address.</span>
+
+<span class="sd">        :param value: IP address to validate.</span>
+<span class="sd">        :type value: object</span>
+<span class="sd">        :returns: Normalized IP address.</span>
+<span class="sd">        :rtype: str</span>
+<span class="sd">        :raises ApiError: If the value is not a valid IP address.</span>
+<span class="sd">        """</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">AssetService</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="s2">"ip_address"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">ipaddress</span><span class="o">.</span><span class="n">ip_address</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Invalid IP address"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="AssetService.choice">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.choice">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">choice</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">allowed</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Validate a text value against an allowed set.</span>
+
+<span class="sd">        :param value: Value to validate.</span>
+<span class="sd">        :type value: object</span>
+<span class="sd">        :param field: Field name used in error messages.</span>
+<span class="sd">        :type field: str</span>
+<span class="sd">        :param allowed: Accepted values.</span>
+<span class="sd">        :type allowed: set[str]</span>
+<span class="sd">        :returns: Validated value.</span>
+<span class="sd">        :rtype: str</span>
+<span class="sd">        :raises ApiError: If the value is not allowed.</span>
+<span class="sd">        """</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">AssetService</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">field</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">allowed</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Invalid </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">; expected one of: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">allowed</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">value</span></div>
+
+
+<div class="viewcode-block" id="AssetService.owner">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.owner">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">owner</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">owner_id</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Validate that an asset owner exists.</span>
+
+<span class="sd">        :param owner_id: Owner user primary key.</span>
+<span class="sd">        :type owner_id: object</span>
+<span class="sd">        :returns: Validated owner identifier.</span>
+<span class="sd">        :rtype: int</span>
+<span class="sd">        :raises ApiError: If the identifier is invalid or the owner is absent.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">owner_id</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="n">owner_id</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"owner_id must be a positive integer"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">users</span><span class="o">.</span><span class="n">get_by_id</span><span class="p">(</span><span class="n">owner_id</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">404</span><span class="p">,</span> <span class="s2">"Asset owner not found"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">owner_id</span></div>
+
+
+<div class="viewcode-block" id="AssetService.create">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.create">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Validate and create an asset from a request payload.</span>
+
+<span class="sd">        :param data: Asset creation payload.</span>
+<span class="sd">        :type data: dict</span>
+<span class="sd">        :returns: Created public asset mapping.</span>
+<span class="sd">        :rtype: dict</span>
+<span class="sd">        :raises ApiError: If validation or database constraints fail.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">require_object</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="n">allowed</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">AssetRepository</span><span class="o">.</span><span class="n">FIELDS</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="n">allowed</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Unknown asset fields"</span><span class="p">)</span>
+        <span class="n">required</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"asset_type"</span><span class="p">,</span> <span class="s2">"ip_address"</span><span class="p">,</span> <span class="s2">"department"</span><span class="p">,</span> <span class="s2">"owner_id"</span><span class="p">,</span> <span class="s2">"criticality"</span><span class="p">}</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">required</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Missing required fields: "</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">required</span><span class="o">-</span><span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">))))</span>
+        <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"name"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="s2">"name"</span><span class="p">),</span>
+            <span class="s2">"asset_type"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"asset_type"</span><span class="p">],</span> <span class="s2">"asset_type"</span><span class="p">,</span> <span class="n">TYPES</span><span class="p">),</span>
+            <span class="s2">"ip_address"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">validate_ip</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"ip_address"</span><span class="p">]),</span>
+            <span class="s2">"operating_system"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"operating_system"</span><span class="p">],</span> <span class="s2">"operating_system"</span><span class="p">)</span> <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"operating_system"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"department"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"department"</span><span class="p">],</span> <span class="s2">"department"</span><span class="p">),</span>
+            <span class="s2">"owner_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">owner</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"owner_id"</span><span class="p">]),</span>
+            <span class="s2">"location"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"location"</span><span class="p">],</span> <span class="s2">"location"</span><span class="p">)</span> <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"location"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="s2">"criticality"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"criticality"</span><span class="p">],</span> <span class="s2">"criticality"</span><span class="p">,</span> <span class="n">CRITICALITY</span><span class="p">),</span>
+            <span class="s2">"status"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">,</span> <span class="s2">"Active"</span><span class="p">),</span> <span class="s2">"status"</span><span class="p">,</span> <span class="n">STATUSES</span><span class="p">),</span>
+        <span class="p">}</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">record</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">IntegrityError</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">409</span><span class="p">,</span> <span class="s2">"Asset could not be created due to database constraints"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="AssetService.get">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.get">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">asset_id</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return one public asset representation.</span>
+
+<span class="sd">        :param asset_id: Asset primary key.</span>
+<span class="sd">        :type asset_id: int</span>
+<span class="sd">        :returns: Public asset mapping.</span>
+<span class="sd">        :rtype: dict</span>
+<span class="sd">        :raises ApiError: If the asset does not exist.</span>
+<span class="sd">        """</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">asset_id</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">404</span><span class="p">,</span> <span class="s2">"Asset not found"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">(</span><span class="n">row</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AssetService.all">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.all">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">all</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return all assets as public dictionaries.</span>
+
+<span class="sd">        :returns: Public asset mappings.</span>
+<span class="sd">        :rtype: list[dict]</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">list_all</span><span class="p">()]</span></div>
+
+
+<div class="viewcode-block" id="AssetService.update">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.update">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">asset_id</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Validate and apply an asset update.</span>
+
+<span class="sd">        :param asset_id: Asset primary key.</span>
+<span class="sd">        :type asset_id: int</span>
+<span class="sd">        :param data: Fields to update.</span>
+<span class="sd">        :type data: dict</span>
+<span class="sd">        :returns: Updated public asset mapping.</span>
+<span class="sd">        :rtype: dict</span>
+<span class="sd">        :raises ApiError: If validation or database constraints fail.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">asset_id</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">require_object</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">data</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">AssetRepository</span><span class="o">.</span><span class="n">UPDATABLE</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Only name, owner_id, department, criticality and status may be updated"</span><span class="p">)</span>
+        <span class="n">clean</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"owner_id"</span><span class="p">:</span>
+                <span class="n">clean</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">owner</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"criticality"</span><span class="p">:</span>
+                <span class="n">clean</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">CRITICALITY</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"status"</span><span class="p">:</span>
+                <span class="n">clean</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">STATUSES</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">clean</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">asset_id</span><span class="p">,</span> <span class="n">clean</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">IntegrityError</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">409</span><span class="p">,</span> <span class="s2">"Asset update violates database constraints"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="AssetService.delete">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.delete">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">asset_id</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Delete an asset after confirming that it exists.</span>
+
+<span class="sd">        :param asset_id: Asset primary key.</span>
+<span class="sd">        :type asset_id: int</span>
+<span class="sd">        :raises ApiError: If the asset is missing or referenced elsewhere.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">asset_id</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">asset_id</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">IntegrityError</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">409</span><span class="p">,</span> <span class="s2">"Cannot delete an asset referenced by incidents or vulnerabilities"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="AssetService.search">
+<a class="viewcode-back" href="../../../../api.html#app.services.assets.service.AssetService.search">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Validate search parameters and return matching assets.</span>
+
+<span class="sd">        :param params: Query-string search parameters.</span>
+<span class="sd">        :type params: dict</span>
+<span class="sd">        :returns: Matching public asset mappings.</span>
+<span class="sd">        :rtype: list[dict]</span>
+<span class="sd">        :raises ApiError: If a search parameter or value is invalid.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">params</span><span class="p">)</span> <span class="o">-</span> <span class="n">SEARCH_FIELDS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Unsupported asset search parameter"</span><span class="p">)</span>
+        <span class="n">filters</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"criticality"</span><span class="p">:</span>
+                <span class="n">filters</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">CRITICALITY</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"asset_type"</span><span class="p">:</span>
+                <span class="n">filters</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">TYPES</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"ip_address"</span><span class="p">:</span>
+                <span class="n">filters</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">validate_ip</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">filters</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">filters</span><span class="p">)]</span></div>
+</div>
+
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../../index.html">EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Python API</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../../index.html">Module code</a><ul>
+  <li><a href="../../../app.html">app</a><ul>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, TonyAbiHaidar RitaAbouFares MajdAboulHosn.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>

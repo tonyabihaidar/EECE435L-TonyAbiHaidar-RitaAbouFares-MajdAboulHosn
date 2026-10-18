@@ -63,4 +63,3 @@ To test threat dependency failure, finish normal comparisons first, stop only th
 Record the actual run date, request/assertion totals, failures, and blocked dependencies. Distinguish manual Postman sends, native Runner execution, Newman execution, and saved examples. Importing or parsing a collection does not execute it.
 
 Capture the method, route, relevant input, status, and readable response. Hide credentials and tokens. Clear populated credentials, captured tokens, IDs, baselines, and sensitive saved responses from submission copies. Keep the committed environment template blank.
-

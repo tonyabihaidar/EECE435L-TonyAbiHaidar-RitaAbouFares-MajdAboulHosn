@@ -4,6 +4,12 @@ This module defines the project metadata, enabled Sphinx extensions, template
 and exclusion paths, and HTML output settings used to build the documentation.
 """
 
+import sys
+from pathlib import Path
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 # Configuration file for the Sphinx documentation builder.
 #
 # For the full list of built-in configuration values, see the documentation:

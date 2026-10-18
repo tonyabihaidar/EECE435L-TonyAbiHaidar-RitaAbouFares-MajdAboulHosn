@@ -1,5 +1,8 @@
-"""Application package for the Users and Identity Management service."""
-"""Flask application factory for the first of nine services."""
+"""Application package and Flask application factory.
+
+The package exposes :func:`create_app`, which configures the database,
+error handlers, command-line commands, and service blueprints.
+"""
 from pathlib import Path
 import os
 import sqlite3
@@ -8,12 +11,14 @@ from flask import Flask, app, jsonify
 from werkzeug.security import generate_password_hash
 from app.common.errors import ApiError
 from app.database.connection import close_db, get_db, init_db
+from app.common.service_runtime import configuration, install_audit_cli, install_errors, audit_event
 
 
 def create_app(test_config=None):
     app = Flask(__name__)
     default_db = Path(__file__).resolve().parents[1] / "instance" / "security.db"
     app.config.update(DATABASE=str(default_db), JSON_SORT_KEYS=False)
+    app.config.update(configuration("identity"), MAX_CONTENT_LENGTH=1024 * 1024)
     if test_config:
         app.config.update(test_config)
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
@@ -36,9 +41,14 @@ def create_app(test_config=None):
 
     from app.services.assets.routes import bp as assets_bp
     app.register_blueprint(assets_bp)
-    
+
     from app.services.incidents.routes import bp as incidents_bp
     app.register_blueprint(incidents_bp)
+
+    from app.common.identity_integration import install_identity_integration
+    install_identity_integration(app)
+    install_audit_cli(app)
+    install_errors(app)
 
     @app.cli.command("init-db")
     def init_db_command():
@@ -52,15 +62,36 @@ def create_app(test_config=None):
     @click.option("--department", default="IT", show_default=True)
     @click.password_option(confirmation_prompt=True)
     def create_admin(username, email, full_name, department, password):
-        """Create the first admin locally; never exposed by public REST endpoints."""
+        """Create the first administrator locally.
+
+        This command is never exposed by public REST endpoints.
+
+        :param username: Login name for the administrator.
+        :type username: str
+        :param email: Email address for the administrator.
+        :type email: str
+        :param full_name: Display name for the administrator.
+        :type full_name: str
+        :param department: Organizational department.
+        :type department: str
+        :param password: Administrator password.
+        :type password: str
+        :returns: None. The command writes a confirmation message to the
+            command-line output.
+        :rtype: None
+        :raises click.ClickException: If the password is too short or the
+            username or email already exists.
+        """
         if len(password) < 12:
             raise click.ClickException("Password must contain at least 12 characters")
         try:
             db = get_db()
-            db.execute("""INSERT INTO users(full_name,username,email,password_hash,department,role,account_status)
+            cursor = db.execute("""INSERT INTO users(full_name,username,email,password_hash,department,role,account_status)
                        VALUES(?,?,?,?,?,'Administrator','Active')""",
                        (full_name,username,email,generate_password_hash(password),department))
             db.commit()
+            audit_event("USER_CREATED", f"Bootstrap administrator created: resource {cursor.lastrowid}",
+                        related_service="users", user_id=cursor.lastrowid)
         except sqlite3.IntegrityError as exc:
             raise click.ClickException("Username or email already in use") from exc
         click.echo("Administrator created")

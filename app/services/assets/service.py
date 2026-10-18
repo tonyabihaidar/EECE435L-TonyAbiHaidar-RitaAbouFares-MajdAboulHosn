@@ -14,27 +14,73 @@ SEARCH_FIELDS = {"name", "asset_type", "ip_address", "department", "criticality"
 
 
 class AssetService:
+    """Validate asset data and coordinate asset persistence.
+
+    :ivar repo: Repository used to persist assets.
+    :vartype repo: AssetRepository
+    :ivar users: Repository used to validate asset owners.
+    :vartype users: UserRepository
+    """
+
     def __init__(self, repo=None, users=None):
+        """Initialize the service with injectable repositories.
+
+        :param repo: Optional asset repository.
+        :type repo: AssetRepository or None
+        :param users: Optional user repository.
+        :type users: UserRepository or None
+        """
         self.repo = repo if repo is not None else AssetRepository()
         self.users = users if users is not None else UserRepository()
 
     @staticmethod
     def as_dict(row):
+        """Convert an asset database row to a public dictionary.
+
+        :param row: Asset database row.
+        :type row: sqlite3.Row
+        :returns: Public asset fields.
+        :rtype: dict
+        """
         return Asset.from_row(row).to_dict()
 
     @staticmethod
     def require_object(data):
+        """Require a JSON object as the request payload.
+
+        :param data: Request payload to validate.
+        :type data: object
+        :raises ApiError: If the payload is not a dictionary.
+        """
         if not isinstance(data, dict):
             raise ApiError(400, "A JSON object is required")
 
     @staticmethod
     def text(value, field):
+        """Normalize a required text value.
+
+        :param value: Value to validate.
+        :type value: object
+        :param field: Field name used in error messages.
+        :type field: str
+        :returns: Stripped text value.
+        :rtype: str
+        :raises ApiError: If the value is missing or blank.
+        """
         if not isinstance(value, str) or not value.strip():
             raise ApiError(400, f"{field} must be a non-empty string")
         return value.strip()
 
     @staticmethod
     def validate_ip(value):
+        """Normalize and validate an IPv4 or IPv6 address.
+
+        :param value: IP address to validate.
+        :type value: object
+        :returns: Normalized IP address.
+        :rtype: str
+        :raises ApiError: If the value is not a valid IP address.
+        """
         value = AssetService.text(value, "ip_address")
         try:
             return str(ipaddress.ip_address(value))
@@ -43,12 +89,32 @@ class AssetService:
 
     @staticmethod
     def choice(value, field, allowed):
+        """Validate a text value against an allowed set.
+
+        :param value: Value to validate.
+        :type value: object
+        :param field: Field name used in error messages.
+        :type field: str
+        :param allowed: Accepted values.
+        :type allowed: set[str]
+        :returns: Validated value.
+        :rtype: str
+        :raises ApiError: If the value is not allowed.
+        """
         value = AssetService.text(value, field)
         if value not in allowed:
             raise ApiError(400, f"Invalid {field}; expected one of: {', '.join(sorted(allowed))}")
         return value
 
     def owner(self, owner_id):
+        """Validate that an asset owner exists.
+
+        :param owner_id: Owner user primary key.
+        :type owner_id: object
+        :returns: Validated owner identifier.
+        :rtype: int
+        :raises ApiError: If the identifier is invalid or the owner is absent.
+        """
         if type(owner_id) is not int or owner_id < 1:
             raise ApiError(400, "owner_id must be a positive integer")
         if self.users.get_by_id(owner_id) is None:
@@ -56,6 +122,14 @@ class AssetService:
         return owner_id
 
     def create(self, data):
+        """Validate and create an asset from a request payload.
+
+        :param data: Asset creation payload.
+        :type data: dict
+        :returns: Created public asset mapping.
+        :rtype: dict
+        :raises ApiError: If validation or database constraints fail.
+        """
         self.require_object(data)
         allowed = set(AssetRepository.FIELDS)
         if set(data) - allowed:
@@ -80,15 +154,38 @@ class AssetService:
             raise ApiError(409, "Asset could not be created due to database constraints") from None
 
     def get(self, asset_id):
+        """Return one public asset representation.
+
+        :param asset_id: Asset primary key.
+        :type asset_id: int
+        :returns: Public asset mapping.
+        :rtype: dict
+        :raises ApiError: If the asset does not exist.
+        """
         row = self.repo.get(asset_id)
         if row is None:
             raise ApiError(404, "Asset not found")
         return self.as_dict(row)
 
     def all(self):
+        """Return all assets as public dictionaries.
+
+        :returns: Public asset mappings.
+        :rtype: list[dict]
+        """
         return [self.as_dict(row) for row in self.repo.list_all()]
 
     def update(self, asset_id, data):
+        """Validate and apply an asset update.
+
+        :param asset_id: Asset primary key.
+        :type asset_id: int
+        :param data: Fields to update.
+        :type data: dict
+        :returns: Updated public asset mapping.
+        :rtype: dict
+        :raises ApiError: If validation or database constraints fail.
+        """
         self.get(asset_id)
         self.require_object(data)
         if not data or set(data) - set(AssetRepository.UPDATABLE):
@@ -109,6 +206,12 @@ class AssetService:
             raise ApiError(409, "Asset update violates database constraints") from None
 
     def delete(self, asset_id):
+        """Delete an asset after confirming that it exists.
+
+        :param asset_id: Asset primary key.
+        :type asset_id: int
+        :raises ApiError: If the asset is missing or referenced elsewhere.
+        """
         self.get(asset_id)
         try:
             self.repo.delete(asset_id)
@@ -116,6 +219,14 @@ class AssetService:
             raise ApiError(409, "Cannot delete an asset referenced by incidents or vulnerabilities") from None
 
     def search(self, params):
+        """Validate search parameters and return matching assets.
+
+        :param params: Query-string search parameters.
+        :type params: dict
+        :returns: Matching public asset mappings.
+        :rtype: list[dict]
+        :raises ApiError: If a search parameter or value is invalid.
+        """
         if set(params) - SEARCH_FIELDS:
             raise ApiError(400, "Unsupported asset search parameter")
         filters = {}

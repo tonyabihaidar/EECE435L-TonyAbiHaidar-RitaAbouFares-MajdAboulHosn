@@ -1,0 +1,19 @@
+"""Launch one independent local service; read configuration from .env/env."""
+import argparse
+from importlib import import_module
+
+
+def main():
+    ports = {"identity": 5000, "threats": 5001, "audit": 5002, "reports": 5003}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("service", choices=ports)
+    parser.add_argument("--port", type=int)
+    args = parser.parse_args()
+    module = {"identity": "app", "threats": "app.services.threats",
+              "audit": "app.services.audit_logs", "reports": "app.services.reports"}[args.service]
+    app = import_module(module).create_app()
+    app.run(host="127.0.0.1", port=args.port or ports[args.service], debug=False, threaded=True)
+
+
+if __name__ == "__main__":
+    main()

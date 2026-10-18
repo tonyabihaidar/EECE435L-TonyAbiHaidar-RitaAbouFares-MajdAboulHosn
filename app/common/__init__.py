@@ -1,1 +1,1 @@
-"""Shared application utilities and error types."""
+"""Shared authentication, HTTP error, and application utility helpers."""

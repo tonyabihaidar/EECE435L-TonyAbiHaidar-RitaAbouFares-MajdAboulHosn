@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>app.services.users.service &#8212; EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn  documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
+    <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+   
+  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <h1>Source code for app.services.users.service</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Business rules for Users &amp; Identity Management."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">secrets</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sqlite3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">werkzeug.security</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_password_hash</span><span class="p">,</span> <span class="n">generate_password_hash</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">app.common.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ApiError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">app.services.users.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">User</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">app.services.users.repository</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserRepository</span>
+
+<span class="n">EMAIL</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^[^\s@]+@[^\s@]+\.[^\s@]+$"</span><span class="p">)</span>
+<span class="n">ROLES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Administrator"</span><span class="p">,</span> <span class="s2">"Security Analyst"</span><span class="p">,</span> <span class="s2">"Regular User"</span><span class="p">,</span> <span class="s2">"Auditor"</span><span class="p">}</span>
+
+
+<div class="viewcode-block" id="UserService">
+<a class="viewcode-back" href="../../../../api.html#app.services.users.service.UserService">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">UserService</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Validate user operations and coordinate persistence and authentication.</span>
+
+<span class="sd">    :ivar repo: Repository used to persist users and sessions.</span>
+<span class="sd">    :vartype repo: UserRepository</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">repo</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Initialize the service with a user repository.</span>
+
+<span class="sd">        :param repo: Optional repository used for persistence.</span>
+<span class="sd">        :type repo: UserRepository or None</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">repo</span> <span class="o">=</span> <span class="n">repo</span> <span class="ow">or</span> <span class="n">UserRepository</span><span class="p">()</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_public</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Convert a database row into a password-free public user mapping.</span>
+
+<span class="sd">        :param row: Database row containing user data.</span>
+<span class="sd">        :type row: sqlite3.Row</span>
+<span class="sd">        :returns: Public user fields without the password hash.</span>
+<span class="sd">        :rtype: dict</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">User</span><span class="o">.</span><span class="n">from_row</span><span class="p">(</span><span class="n">row</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_text</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Extract and normalize a string field.</span>
+
+<span class="sd">        :param data: Mapping containing the field.</span>
+<span class="sd">        :type data: dict</span>
+<span class="sd">        :param key: Field name to extract.</span>
+<span class="sd">        :type key: str</span>
+<span class="sd">        :param required: Whether blank values are rejected.</span>
+<span class="sd">        :type required: bool</span>
+<span class="sd">        :returns: Stripped field value.</span>
+<span class="sd">        :rtype: str</span>
+<span class="sd">        :raises ApiError: If the value is not a valid string.</span>
+<span class="sd">        """</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">required</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()):</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> must be a non-empty string"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+<div class="viewcode-block" id="UserService.register">
+<a class="viewcode-back" href="../../../../api.html#app.services.users.service.UserService.register">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">actor</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Create a user account after validating access and account rules.</span>
+
+<span class="sd">        :param data: Registration payload.</span>
+<span class="sd">        :type data: dict</span>
+<span class="sd">        :param actor: Authenticated administrator, or ``None`` for public</span>
+<span class="sd">            regular-user registration.</span>
+<span class="sd">        :type actor: sqlite3.Row or None</span>
+<span class="sd">        :returns: The new public user profile.</span>
+<span class="sd">        :rtype: dict</span>
+<span class="sd">        :raises ApiError: If validation, authorization, or uniqueness checks</span>
+<span class="sd">            fail.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"JSON object required"</span><span class="p">)</span>
+        <span class="n">full_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_text</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"full_name"</span><span class="p">)</span>
+        <span class="n">username</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_text</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"username"</span><span class="p">)</span>
+        <span class="n">email</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_text</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"email"</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="n">password</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_text</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"password"</span><span class="p">)</span>
+        <span class="n">department</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_text</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"department"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">EMAIL</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">email</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Invalid email format"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">username</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">username</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">50</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Username must contain 3 to 50 characters"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">password</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">12</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Password must have at least 12 characters"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">actor</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"role"</span><span class="p">,</span> <span class="s2">"Regular User"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"Regular User"</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">403</span><span class="p">,</span> <span class="s2">"Only administrators can assign privileged roles"</span><span class="p">)</span>
+            <span class="n">role</span> <span class="o">=</span> <span class="s2">"Regular User"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">actor</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"Administrator"</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">403</span><span class="p">,</span> <span class="s2">"Only administrators can register other accounts"</span><span class="p">)</span>
+            <span class="n">role</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"role"</span><span class="p">,</span> <span class="s2">"Regular User"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">role</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ROLES</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Invalid role"</span><span class="p">)</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"account_status"</span><span class="p">,</span> <span class="s2">"Active"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">actor</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">status</span> <span class="o">!=</span> <span class="s2">"Active"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">403</span><span class="p">,</span> <span class="s2">"Only administrators can set account status"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"Active"</span><span class="p">,</span> <span class="s2">"Inactive"</span><span class="p">,</span> <span class="s2">"Suspended"</span><span class="p">}:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Invalid account status"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">full_name</span><span class="o">=</span><span class="n">full_name</span><span class="p">,</span> <span class="n">username</span><span class="o">=</span><span class="n">username</span><span class="p">,</span> <span class="n">email</span><span class="o">=</span><span class="n">email</span><span class="p">,</span>
+                <span class="n">password_hash</span><span class="o">=</span><span class="n">generate_password_hash</span><span class="p">(</span><span class="n">password</span><span class="p">),</span> <span class="n">department</span><span class="o">=</span><span class="n">department</span><span class="p">,</span>
+                <span class="n">role</span><span class="o">=</span><span class="n">role</span><span class="p">,</span> <span class="n">account_status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+        <span class="k">except</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">IntegrityError</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">409</span><span class="p">,</span> <span class="s2">"Username or email already exists"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_public</span><span class="p">(</span><span class="n">row</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="UserService.login">
+<a class="viewcode-back" href="../../../../api.html#app.services.users.service.UserService.login">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">login</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Authenticate a user and create an eight-hour bearer session.</span>
+
+<span class="sd">        :param data: Login payload containing ``identifier`` and ``password``.</span>
+<span class="sd">        :type data: dict</span>
+<span class="sd">        :returns: Bearer token, expiration, and public user profile.</span>
+<span class="sd">        :rtype: dict</span>
+<span class="sd">        :raises ApiError: If credentials or account status are invalid.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"JSON object required"</span><span class="p">)</span>
+        <span class="n">identifier</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"identifier"</span><span class="p">)</span>
+        <span class="n">password</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"password"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">identifier</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">password</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">identifier</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">password</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"identifier and password are required"</span><span class="p">)</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">get_by_email</span><span class="p">(</span><span class="n">identifier</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="k">if</span> <span class="s2">"@"</span> <span class="ow">in</span> <span class="n">identifier</span> <span class="k">else</span>
+               <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">get_by_username</span><span class="p">(</span><span class="n">identifier</span><span class="o">.</span><span class="n">strip</span><span class="p">()))</span>
+        <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">check_password_hash</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"password_hash"</span><span class="p">],</span> <span class="n">password</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">401</span><span class="p">,</span> <span class="s2">"Invalid credentials"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"account_status"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"Active"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">403</span><span class="p">,</span> <span class="s2">"Account is not active"</span><span class="p">)</span>
+        <span class="n">token</span> <span class="o">=</span> <span class="n">secrets</span><span class="o">.</span><span class="n">token_urlsafe</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span>
+        <span class="n">expiration</span> <span class="o">=</span> <span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">8</span><span class="p">))</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">create_session</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="n">token</span><span class="p">,</span> <span class="n">expiration</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">record_login</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"id"</span><span class="p">])</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"access_token"</span><span class="p">:</span> <span class="n">token</span><span class="p">,</span> <span class="s2">"token_type"</span><span class="p">:</span> <span class="s2">"Bearer"</span><span class="p">,</span> <span class="s2">"expires_at"</span><span class="p">:</span> <span class="n">expiration</span><span class="p">,</span>
+                <span class="s2">"user"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_public</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">get_by_id</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]))}</span></div>
+
+
+<div class="viewcode-block" id="UserService.list_users">
+<a class="viewcode-back" href="../../../../api.html#app.services.users.service.UserService.list_users">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">list_users</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return all users in public representation.</span>
+
+<span class="sd">        :returns: Public profiles for all users.</span>
+<span class="sd">        :rtype: list[dict]</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_public</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">list_all</span><span class="p">()]</span></div>
+
+
+<div class="viewcode-block" id="UserService.get_user">
+<a class="viewcode-back" href="../../../../api.html#app.services.users.service.UserService.get_user">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_user</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">username</span><span class="p">,</span> <span class="n">actor</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return a user profile subject to access permissions.</span>
+
+<span class="sd">        :param username: User login name.</span>
+<span class="sd">        :type username: str</span>
+<span class="sd">        :param actor: Authenticated requesting user.</span>
+<span class="sd">        :type actor: sqlite3.Row</span>
+<span class="sd">        :returns: Public user profile.</span>
+<span class="sd">        :rtype: dict</span>
+<span class="sd">        :raises ApiError: If the user is missing or access is denied.</span>
+<span class="sd">        """</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">get_by_username</span><span class="p">(</span><span class="n">username</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">404</span><span class="p">,</span> <span class="s2">"User not found"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">actor</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Regular User"</span> <span class="ow">and</span> <span class="n">actor</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">403</span><span class="p">,</span> <span class="s2">"Cannot view another user's profile"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_public</span><span class="p">(</span><span class="n">row</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="UserService.update_user">
+<a class="viewcode-back" href="../../../../api.html#app.services.users.service.UserService.update_user">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">update_user</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="n">changes</span><span class="p">,</span> <span class="n">actor</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Update permitted profile fields for an authorized user.</span>
+
+<span class="sd">        :param user_id: User primary key to update.</span>
+<span class="sd">        :type user_id: int</span>
+<span class="sd">        :param changes: New values for permitted profile fields.</span>
+<span class="sd">        :type changes: dict</span>
+<span class="sd">        :param actor: Authenticated requesting user.</span>
+<span class="sd">        :type actor: sqlite3.Row</span>
+<span class="sd">        :returns: Updated public user profile.</span>
+<span class="sd">        :rtype: dict</span>
+<span class="sd">        :raises ApiError: If validation, authorization, or uniqueness checks</span>
+<span class="sd">            fail.</span>
+<span class="sd">        """</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">get_by_id</span><span class="p">(</span><span class="n">user_id</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">404</span><span class="p">,</span> <span class="s2">"User not found"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">actor</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"Administrator"</span> <span class="ow">and</span> <span class="n">actor</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">user_id</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">403</span><span class="p">,</span> <span class="s2">"Cannot update another user's profile"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">changes</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">changes</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Non-empty JSON object required"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">changes</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"full_name"</span><span class="p">,</span> <span class="s2">"email"</span><span class="p">,</span> <span class="s2">"department"</span><span class="p">}:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Only full_name, email and department can be updated"</span><span class="p">)</span>
+        <span class="n">clean</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_text</span><span class="p">(</span><span class="n">changes</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">changes</span><span class="p">}</span>
+        <span class="k">if</span> <span class="s2">"email"</span> <span class="ow">in</span> <span class="n">clean</span><span class="p">:</span>
+            <span class="n">clean</span><span class="p">[</span><span class="s2">"email"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"email"</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">EMAIL</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">clean</span><span class="p">[</span><span class="s2">"email"</span><span class="p">]):</span>
+                <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Invalid email format"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span> <span class="n">clean</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">IntegrityError</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">409</span><span class="p">,</span> <span class="s2">"Email already exists"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_public</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="UserService.delete_user">
+<a class="viewcode-back" href="../../../../api.html#app.services.users.service.UserService.delete_user">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">delete_user</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="n">actor</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Delete a user unless it is the current administrator's account.</span>
+
+<span class="sd">        :param user_id: User primary key to delete.</span>
+<span class="sd">        :type user_id: int</span>
+<span class="sd">        :param actor: Authenticated requesting user.</span>
+<span class="sd">        :type actor: sqlite3.Row</span>
+<span class="sd">        :raises ApiError: If the user is missing, self-deletion is attempted,</span>
+<span class="sd">            or related records prevent deletion.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">get_by_id</span><span class="p">(</span><span class="n">user_id</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">404</span><span class="p">,</span> <span class="s2">"User not found"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">user_id</span> <span class="o">==</span> <span class="n">actor</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">400</span><span class="p">,</span> <span class="s2">"Administrator cannot delete own account"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">user_id</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">IntegrityError</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ApiError</span><span class="p">(</span><span class="mi">409</span><span class="p">,</span> <span class="s2">"Cannot delete user referenced by other records"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span></div>
+</div>
+
+</pre></div>
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="../../../../index.html">EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="../../../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../api.html">Python API</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="../../../../index.html">Documentation overview</a><ul>
+  <li><a href="../../../index.html">Module code</a><ul>
+  <li><a href="../../../app.html">app</a><ul>
+  </ul></li>
+  </ul></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2026, TonyAbiHaidar RitaAbouFares MajdAboulHosn.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+    </div>
+
+    
+
+    
+  </body>
+</html>
