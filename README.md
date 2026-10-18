@@ -6,14 +6,16 @@ Backend APIs for managing users, assets, security incidents, threat intelligence
 
 | Application | Default URL | Responsibility |
 |---|---|---|
-| Identity application | `http://127.0.0.1:5000` | Users, sessions, assets, and incidents |
+| Users / Identity | `http://127.0.0.1:5000` | Users, login, and bearer-session validation for every other service |
 | Threat Intelligence | `http://127.0.0.1:5001` | Threat indicator creation, search, updates, and deletion |
 | Security Audit Logging | `http://127.0.0.1:5002` | Immutable audit records, searches, user history, and trusted event ingestion |
 | Security Reports | `http://127.0.0.1:5003` | Live aggregation through the other services' APIs |
+| Asset Management | `http://127.0.0.1:5007` | Assets (`/assets`) and the internal asset lookup used by incidents |
+| Incident Management | `http://127.0.0.1:5008` | Incidents, assignment, status, and investigation notes (`/incidents`) |
 
-The identity, threat, and audit applications use the same SQLite file by default. Each application owns its tables. The threat, audit, and report applications authenticate through the identity API, and reports retrieve source data through HTTP APIs. Reports have no database table.
+The identity, assets, incidents, threat, and audit applications use the same SQLite file by default. Each application owns its tables. Every service except identity authenticates through the identity API and never reads the users or sessions tables. Incidents validates reporters and analysts through the identity API and affected assets through the assets API (`GET /assets/internal/{id}`, protected by the shared `X-Service-Token`, because Regular Users may report incidents but may not read assets). Reports retrieve source data through HTTP APIs and have no database table.
 
-The existing user, asset, and incident routes use `/users`, `/assets`, and `/incidents`. Threat, audit, report, and identity integration routes include `/RitaAbouFares`, as required by the assignment's route ownership convention. See the [API documentation](docs/security-services/api.md) for methods, permissions, request bodies, and errors.
+The user, asset, and incident routes use `/users`, `/assets`, and `/incidents`, each served by its own application. Threat, audit, report, and identity integration routes include `/RitaAbouFares`, as required by the assignment's route ownership convention. See the [API documentation](docs/security-services/api.md) for methods, permissions, request bodies, and errors.
 
 ## Requirements
 
@@ -54,7 +56,8 @@ THREATS_DATABASE=instance/security.db
 AUDIT_DATABASE=instance/security.db
 IDENTITY_URL=http://127.0.0.1:5000/RitaAbouFares/identity
 AUDIT_URL=http://127.0.0.1:5002/RitaAbouFares/internal/logs
-INCIDENTS_API_URL=http://127.0.0.1:5000/incidents
+ASSETS_API_URL=http://127.0.0.1:5007/assets
+INCIDENTS_API_URL=http://127.0.0.1:5008/incidents
 VULNERABILITIES_API_URL=
 HTTP_TIMEOUT=2
 ```
@@ -83,7 +86,7 @@ Use an unused username and email, and a password of at least 12 characters. Exis
 
 ## Running the applications
 
-Open four PowerShell terminals at the repository root. Start audit first, then identity, threats, and reports, with one command per terminal:
+Open six PowerShell terminals at the repository root. Start audit first, then identity, then the others (assets before incidents), with one command per terminal:
 
 ```powershell
 & .\.venv\Scripts\python.exe run_service.py audit
@@ -99,6 +102,14 @@ Open four PowerShell terminals at the repository root. Start audit first, then i
 
 ```powershell
 & .\.venv\Scripts\python.exe run_service.py reports
+```
+
+```powershell
+& .\.venv\Scripts\python.exe run_service.py assets
+```
+
+```powershell
+& .\.venv\Scripts\python.exe run_service.py incidents
 ```
 
 The launcher binds to `127.0.0.1`. Use `--port <number>` to override a default listening port and update dependent URLs accordingly.
@@ -157,7 +168,7 @@ The audit and reports applications expose the same CLI through their factories. 
 - Audit actor IDs are nullable historical references without a physical user foreign key. Audit retention and the assignment's relationship requirements need team review.
 - Public audit creation/deletion and rejected internal-ingestion authentication currently lack automatic audit events. These coverage gaps remain open.
 - Reports read services sequentially and do not guarantee a distributed snapshot during concurrent writes.
-- Existing user, asset, and incident route ownership prefixes and the combined application architecture require review against the shared assignment requirements.
+- Users, assets, and incidents now run as separate applications on ports 5000, 5007, and 5008. Existing user, asset, and incident route ownership prefixes still require review against the shared assignment requirements.
 
 ## Project layout
 
@@ -166,9 +177,9 @@ app/
   common/                 Authentication, HTTP helpers, audit integration
   database/               Identity application connection and schema
   services/
-    users/                Users and sessions
-    assets/               Assets
-    incidents/            Incidents and investigation notes
+    users/                Users and sessions (served by the identity application)
+    assets/               Assets (own application, port 5007)
+    incidents/            Incidents and investigation notes (own application, port 5008)
     threats/              Threat Intelligence
     audit_logs/           Security Audit Logging
     reports/              Security Reports

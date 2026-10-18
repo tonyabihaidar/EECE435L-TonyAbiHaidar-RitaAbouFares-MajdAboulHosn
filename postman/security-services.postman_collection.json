@@ -2395,7 +2395,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{identity_base}}/assets",
+            "url": "{{assets_base}}/assets",
             "description": "Capture every actual asset for report comparison"
           },
           "event": [

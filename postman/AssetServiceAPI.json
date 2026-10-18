@@ -22,9 +22,9 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/users/login",
+          "raw": "{{usersUrl}}/users/login",
           "host": [
-            "{{baseUrl}}"
+            "{{usersUrl}}"
           ],
           "path": [
             "users",
@@ -229,9 +229,9 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/users/login",
+          "raw": "{{usersUrl}}/users/login",
           "host": [
-            "{{baseUrl}}"
+            "{{usersUrl}}"
           ],
           "path": [
             "users",
@@ -302,9 +302,9 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/users/register",
+          "raw": "{{usersUrl}}/users/register",
           "host": [
-            "{{baseUrl}}"
+            "{{usersUrl}}"
           ],
           "path": [
             "users",
@@ -332,9 +332,9 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/users/login",
+          "raw": "{{usersUrl}}/users/login",
           "host": [
-            "{{baseUrl}}"
+            "{{usersUrl}}"
           ],
           "path": [
             "users",
@@ -432,9 +432,9 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/users/register",
+          "raw": "{{usersUrl}}/users/register",
           "host": [
-            "{{baseUrl}}"
+            "{{usersUrl}}"
           ],
           "path": [
             "users",
@@ -462,9 +462,9 @@
           }
         },
         "url": {
-          "raw": "{{baseUrl}}/users/login",
+          "raw": "{{usersUrl}}/users/login",
           "host": [
-            "{{baseUrl}}"
+            "{{usersUrl}}"
           ],
           "path": [
             "users",
@@ -812,6 +812,16 @@
         }
       },
       "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5007"
+    },
+    {
+      "key": "usersUrl",
+      "value": "http://127.0.0.1:5000"
     }
   ]
 }
