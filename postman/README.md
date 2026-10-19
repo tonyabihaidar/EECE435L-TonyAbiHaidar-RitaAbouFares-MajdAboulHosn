@@ -32,7 +32,7 @@ Fill only private local environment values:
 | `admin_password` | Administrator password |
 | `test_password` | Verification-account password of at least 12 characters |
 | `identity_base`, `threats_base`, `audit_base`, `reports_base` | Service origins, without route paths |
-| `incidents_collection_url` | Actual incident collection URL; default `http://127.0.0.1:5000/incidents` |
+| `incidents_collection_url` | Actual incident collection URL; default `http://127.0.0.1:5008/TonyAbiHaidar/incidents` |
 | `expected_summary_status`, `expected_incidents_status` | `200` when the real incident dependency is available |
 | `expected_vulnerabilities_status` | `503` until the real vulnerability service is integrated |
 
@@ -73,3 +73,10 @@ To test threat dependency failure, finish normal comparisons first, stop only th
 Record the actual run date, request/assertion totals, failures, and blocked dependencies. Distinguish manual Postman sends, native Runner execution, Newman execution, and saved examples. Importing or parsing a collection does not execute it.
 
 Capture the method, route, relevant input, status, and readable response. Hide credentials and tokens. Clear populated credentials, captured tokens, IDs, baselines, and sensitive saved responses from submission copies. Keep the committed environment template blank.
+
+## Users, Assets and Incidents collections (Tony Abi Haidar)
+
+- `UserServiceAPI.json` (Users, port 5000), `AssetServiceAPI.json` (Assets, port 5007) and `IncidentServiceAPI.json` (Incidents, port 5008). Every request has a description (purpose and expected status) and a test asserting that status; error cases also assert the standard error body.
+- Users and Assets are self-contained: run them top to bottom (Collection Runner or `newman run postman/UserServiceAPI.json -e postman/local.postman_environment.json`). They log in with `admin_identifier` / `admin_password`, create their own throw-away users (names contain a per-run id) and store tokens in collection variables. Set `admin_identifier`, `admin_password` and `test_password` in the environment; no passwords are stored in the files.
+- Incidents needs fixtures on a fresh database; create them with `python scripts/seed_incident_fixtures.py --admin-password <admin> --password <test password>` and then run the collection once (lifecycle requests are stateful).
+- Verified with Newman against the running services: Users 65 assertions, Assets 55, Incidents 68, all passing.

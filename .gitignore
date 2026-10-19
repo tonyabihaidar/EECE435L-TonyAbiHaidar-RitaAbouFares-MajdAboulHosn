@@ -10,6 +10,7 @@ __pycache__/
 .coverage
 .coverage.*
 htmlcov/
+docs/_build/
 
 # Local configuration. Keep the blank template under version control.
 /.env

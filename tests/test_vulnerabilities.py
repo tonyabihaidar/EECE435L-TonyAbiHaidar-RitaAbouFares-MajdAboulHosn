@@ -131,7 +131,7 @@ def test_create_persists_normalizes_and_verifies_asset_over_http(setup):
     item = create(client, cve_id=' cve-2021-44228 ')
     assert item['cve_id'] == 'CVE-2021-44228'
     assert item['status'] == 'Open' and item['resolved_at'] is None
-    assert upstream.call_args.args == ('GET', 'http://127.0.0.1:5000/assets/1')
+    assert upstream.call_args.args == ('GET', 'http://127.0.0.1:5007/TonyAbiHaidar/assets/1')
     assert upstream.call_args.kwargs['token'] == 'admin'
     with app.app_context():
         assert dict(get_db().execute('SELECT * FROM vulnerabilities').fetchone()) == item

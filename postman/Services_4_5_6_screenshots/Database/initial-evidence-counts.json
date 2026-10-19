@@ -1,0 +1,11 @@
+{
+  "captured_at": "2026-10-16T09:57:01.578421+00:00",
+  "tables": {
+    "users": 8,
+    "assets": 2,
+    "incidents": 5,
+    "threats": 1,
+    "logs": 12
+  },
+  "note": "Actual current database records. Captured before complete Postman evidence run; not final report statistics."
+}

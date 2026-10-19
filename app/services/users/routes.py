@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request, g
 from app.common.auth import optional_identity, require_roles
 from app.services.users.service import UserService
 
-bp = Blueprint("users", __name__, url_prefix="/users")
+bp = Blueprint("users", __name__, url_prefix="/TonyAbiHaidar/users")
 
 
 @bp.post("/register")

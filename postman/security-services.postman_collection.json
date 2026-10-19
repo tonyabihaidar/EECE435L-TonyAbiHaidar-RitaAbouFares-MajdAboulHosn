@@ -148,7 +148,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "Uses your existing administrator account. All credential environment values start blank. Resets the run tag and captured IDs/tokens for this run; never prints secrets.",
             "auth": {
               "type": "noauth"
@@ -206,7 +206,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{identity_base}}/users/register",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/register",
             "description": "Administrator creates a unique local verification account. It remains local after the run so audit history keeps its actor reference. Review and delete manually if desired.",
             "body": {
               "mode": "raw",
@@ -247,7 +247,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "Login Security Analyst fixture",
             "auth": {
               "type": "noauth"
@@ -290,7 +290,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{identity_base}}/users/register",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/register",
             "description": "Administrator creates a unique local verification account. It remains local after the run so audit history keeps its actor reference. Review and delete manually if desired.",
             "body": {
               "mode": "raw",
@@ -331,7 +331,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "Login Auditor fixture",
             "auth": {
               "type": "noauth"
@@ -374,7 +374,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{identity_base}}/users/register",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/register",
             "description": "Administrator creates a unique local verification account. It remains local after the run so audit history keeps its actor reference. Review and delete manually if desired.",
             "body": {
               "mode": "raw",
@@ -415,7 +415,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "Login Regular User fixture",
             "auth": {
               "type": "noauth"
@@ -458,7 +458,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{identity_base}}/users/register",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/register",
             "description": "The creation action belongs to the administrator. This new identity never logs in or modifies records, so its own audit history should be empty.",
             "body": {
               "mode": "raw",
@@ -492,7 +492,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{identity_base}}/users",
+            "url": "{{identity_base}}/TonyAbiHaidar/users",
             "description": "Stores the actual users for later summary comparison and derives max(actual user ID)+1 only as a candidate. The next request verifies that candidate is absent; no assumed resource ID is used."
           },
           "event": [
@@ -1691,7 +1691,7 @@
                 "type": "text"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "The unique unknown username cannot authenticate. Automatic audit should record LOGIN_FAILURE with user_id:null rather than inventing an identity.",
             "auth": {
               "type": "noauth"
@@ -2395,7 +2395,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{identity_base}}/assets",
+            "url": "{{assets_base}}/TonyAbiHaidar/assets",
             "description": "Capture every actual asset for report comparison"
           },
           "event": [

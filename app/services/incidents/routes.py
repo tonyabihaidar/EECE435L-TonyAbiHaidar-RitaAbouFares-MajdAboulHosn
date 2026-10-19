@@ -1,9 +1,9 @@
 """Six incident API routes required by Sprint I."""
 from flask import Blueprint, jsonify, request, g
-from app.common.auth import require_roles
+from app.common.service_runtime import require_roles
 from app.services.incidents.service import IncidentService
 
-bp = Blueprint("incidents", __name__, url_prefix="/incidents")
+bp = Blueprint("incidents", __name__, url_prefix="/TonyAbiHaidar/incidents")
 
 
 @bp.post("")

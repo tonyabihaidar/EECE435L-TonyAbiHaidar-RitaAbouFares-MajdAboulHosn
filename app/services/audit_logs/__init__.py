@@ -7,11 +7,49 @@ from app.common.service_runtime import new_app
 from app.database.connection import get_db
 
 
+def _read(name):
+    return Path(__file__).with_name(name).read_text(encoding="utf-8")
+
+
 def init_db():
-    """Add audit tables to this service's database without deleting existing data."""
-    schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
+    """Add audit tables to this service's database without deleting existing data.
+
+    When the identity ``users`` table is in the same database, ``logs.user_id`` becomes a real
+    foreign key (``ON DELETE SET NULL``); an older ``logs`` table without it is rebuilt in place,
+    keeping every row (actor ids of accounts that no longer exist become NULL). A standalone audit
+    database has no ``users`` table and keeps the logical, nullable reference.
+    """
     db = get_db()
-    db.executescript(schema)
+    has_users = db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").fetchone()
+    if not has_users:
+        db.executescript(_read("schema.sql"))
+        db.commit()
+        return
+    has_logs = db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'logs'").fetchone()
+    if has_logs and not db.execute("PRAGMA foreign_key_list(logs)").fetchall():
+        db.execute("PRAGMA foreign_keys = OFF")
+        db.executescript("""
+            BEGIN;
+            DROP TRIGGER IF EXISTS logs_no_update;
+            ALTER TABLE logs RENAME TO logs_unlinked;
+            DROP INDEX IF EXISTS idx_logs_user;
+            DROP INDEX IF EXISTS idx_logs_timestamp;
+            DROP INDEX IF EXISTS idx_logs_action;
+            COMMIT;
+        """)
+        db.executescript(_read("schema_linked.sql"))
+        db.executescript("""
+            BEGIN;
+            INSERT INTO logs(id, user_id, action, description, timestamp, severity, related_service, event_id)
+                SELECT id, CASE WHEN user_id IN (SELECT id FROM users) THEN user_id END,
+                       action, description, timestamp, severity, related_service, event_id
+                FROM logs_unlinked;
+            DROP TABLE logs_unlinked;
+            COMMIT;
+        """)
+        db.execute("PRAGMA foreign_keys = ON")
+    else:
+        db.executescript(_read("schema_linked.sql"))
     db.commit()
 
 

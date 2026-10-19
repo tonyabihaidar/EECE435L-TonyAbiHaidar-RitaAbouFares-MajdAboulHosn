@@ -1,9 +1,9 @@
 """Six Asset Management endpoints and the course's role rules."""
 from flask import Blueprint, jsonify, request
-from app.common.auth import require_roles
+from app.common.service_runtime import require_roles, require_service_token
 from app.services.assets.service import AssetService
 
-bp = Blueprint("assets", __name__, url_prefix="/assets")
+bp = Blueprint("assets", __name__, url_prefix="/TonyAbiHaidar/assets")
 
 
 @bp.post("")
@@ -38,6 +38,19 @@ def search_assets():
     :rtype: flask.Response
     """
     return jsonify(AssetService().search(request.args.to_dict()))
+
+
+@bp.get("/internal/<int:asset_id>")
+@require_service_token
+def internal_get_asset(asset_id):
+    """Existence lookup for other services, authenticated by the shared service token.
+
+    :param asset_id: Asset primary key from the URL.
+    :type asset_id: int
+    :returns: Asset JSON response.
+    :rtype: flask.Response
+    """
+    return jsonify(AssetService().get(asset_id))
 
 
 @bp.get("/<int:asset_id>")

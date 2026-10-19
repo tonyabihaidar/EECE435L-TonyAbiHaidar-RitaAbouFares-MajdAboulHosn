@@ -16,7 +16,7 @@ from test_http_integration import call, system
 
 @pytest.mark.parametrize('system',['shared'],indirect=True)
 def test_service8_real_events_ownership_and_regressions(system):
-    identity,audit,threats,reports=system['apps']
+    identity,audit,threats,reports,assets,incidents=system['apps']
     key=secrets.token_urlsafe(32); identity_key=secrets.token_urlsafe(32)
     settings={'TESTING':True,'DATABASE':identity.config['DATABASE'],'AUDIT_ENABLED':True,
         'AUDIT_URL':identity.config['AUDIT_URL'],'AUDIT_INGEST_TOKEN':system['secret'],
@@ -25,7 +25,7 @@ def test_service8_real_events_ownership_and_regressions(system):
         'NOTIFICATION_IDENTITY_URL':system['identity']+'/MajdAboulHosn/internal','HTTP_TIMEOUT':1}
     notifications=notifications_factory(settings|{'AUDIT_OUTBOX':str(system['folder']/'n-audit.db')})
     vulnerabilities=vulnerabilities_factory(settings|{'AUDIT_OUTBOX':str(system['folder']/'v-audit.db'),
-        'SERVICE_URLS':{'assets':system['identity']+'/assets'}})
+        'SERVICE_URLS':{'assets':system['assets']+'/TonyAbiHaidar/assets'}})
     servers=[]; threads=[]
     for app in (notifications,vulnerabilities):
         result=app.test_cli_runner().invoke(args=['init-db'])
@@ -37,7 +37,7 @@ def test_service8_real_events_ownership_and_regressions(system):
     vbase=f'http://127.0.0.1:{servers[1].server_port}'
     path='/MajdAboulHosn/notifications'
     event_url=nbase+'/MajdAboulHosn/internal/notification-events'
-    for index,app in enumerate((identity,threats,vulnerabilities)):
+    for index,app in enumerate((identity,incidents,threats,vulnerabilities)):
         app.config.update(NOTIFICATIONS_ENABLED=True,NOTIFICATION_EVENTS_URL=event_url,
             NOTIFICATION_INGEST_TOKEN=key,NOTIFICATION_IDENTITY_TOKEN=identity_key,
             NOTIFICATION_OUTBOX=str(system['folder']/f'producer-{index}.db'))
@@ -50,11 +50,11 @@ def test_service8_real_events_ownership_and_regressions(system):
         assert call(nbase,'/MajdAboulHosn/internal/notification-events',admin,{},'POST')[0]==401
         assert call(system['identity'],'/RitaAbouFares/identity/users/'+str(analyst_id),analyst)[0]==403
         password=secrets.token_urlsafe(20);username='notification_'+uuid4().hex[:12]
-        status,user=call(system['identity'],'/users/register',admin,
+        status,user=call(system['identity'],'/TonyAbiHaidar/users/register',admin,
             dict(full_name='Notification test',username=username,email=username+'@example.test',password=password,
                  department='Lab',role='Regular User'),'POST')
         assert status==201
-        status,login=call(system['identity'],'/users/login',body=dict(identifier=username,password=password),method='POST')
+        status,login=call(system['identity'],'/TonyAbiHaidar/users/login',body=dict(identifier=username,password=password),method='POST')
         assert status==200
         user_token=login['access_token']
         status,history=call(nbase,path+'/user/'+str(user['id']),user_token)
@@ -75,14 +75,14 @@ def test_service8_real_events_ownership_and_regressions(system):
         assert call(nbase,path+'/search',regular)[0]==403
         assert call(nbase,path+'/search?user_id='+str(regular_id),analyst)[0]==403
         # Existing source operations create the remaining four types.
-        status,asset=call(system['identity'],'/assets',admin,dict(name='Notification lab asset',asset_type='Server',
+        status,asset=call(system['assets'],'/TonyAbiHaidar/assets',admin,dict(name='Notification lab asset',asset_type='Server',
             ip_address='192.0.2.80',department='Lab',owner_id=system['ids']['Administrator'],criticality='High'),'POST')
         assert status==201
-        status,incident=call(system['identity'],'/incidents',admin,dict(title='Critical lab incident',description='HTTP test',
+        status,incident=call(system['incidents'],'/TonyAbiHaidar/incidents',admin,dict(title='Critical lab incident',description='HTTP test',
             category='Malware',severity='Critical',asset_id=asset['id']),'POST')
         assert status==201
-        assignment='/incidents/'+str(incident['id'])+'/assign'
-        assert call(system['identity'],assignment,admin,{'analyst_id':analyst_id},'PUT')[0]==200
+        assignment='/TonyAbiHaidar/incidents/'+str(incident['id'])+'/assign'
+        assert call(system['incidents'],assignment,admin,{'analyst_id':analyst_id},'PUT')[0]==200
         threat_body=dict(threat_type='Domain',threat_value=uuid4().hex+'.example',description='Lab indicator',severity='High',source='HTTP test')
         status,threat=call(system['threats'],'/RitaAbouFares/threats',admin,threat_body,'POST')
         assert status==201
@@ -108,14 +108,14 @@ def test_service8_real_events_ownership_and_regressions(system):
         status,report=call(system['reports'],'/RitaAbouFares/reports/vulnerabilities',auditor)
         assert status==200 and report['total_vulnerabilities']==1 and report['vulnerabilities_by_status']['Closed']==1
         # Notification outage never fails the successful assignment. Replay only once.
-        identity.config['NOTIFICATION_EVENTS_URL']='http://127.0.0.1:1/unavailable'
-        assert call(system['identity'],assignment,admin,{'analyst_id':analyst_id},'PUT')[0]==200
-        with closing(sqlite3.connect(identity.config['NOTIFICATION_OUTBOX'])) as db:
+        incidents.config['NOTIFICATION_EVENTS_URL']='http://127.0.0.1:1/unavailable'
+        assert call(system['incidents'],assignment,admin,{'analyst_id':analyst_id},'PUT')[0]==200
+        with closing(sqlite3.connect(incidents.config['NOTIFICATION_OUTBOX'])) as db:
             queued=db.execute('SELECT payload FROM notification_outbox').fetchall()
         assert len(queued)==1
         event=json.loads(queued[0][0])
-        identity.config['NOTIFICATION_EVENTS_URL']=event_url
-        assert identity.test_cli_runner().invoke(args=['flush-notifications']).exit_code==0
+        incidents.config['NOTIFICATION_EVENTS_URL']=event_url
+        assert incidents.test_cli_runner().invoke(args=['flush-notifications']).exit_code==0
         assert call(nbase,'/MajdAboulHosn/internal/notification-events',body=event,method='POST',headers={'X-Service-Token':key})[0]==200
         with closing(sqlite3.connect(identity.config['DATABASE'])) as db:
             assert db.execute('SELECT COUNT(*) FROM notifications WHERE event_id=?',(event['event_id'],)).fetchone()[0]==1
@@ -127,7 +127,7 @@ def test_service8_real_events_ownership_and_regressions(system):
         assert status==200
         assert {'NOTIFICATION_CREATED','NOTIFICATION_READ','NOTIFICATION_DELETED','NOTIFICATION_EVENT_CREATED','ACCESS_DENIED'} <= {r['action'] for r in logs['items']}
     finally:
-        for app in (identity,threats,vulnerabilities):
+        for app in (identity,incidents,threats,vulnerabilities):
             app.config['NOTIFICATIONS_ENABLED']=False
         for server in servers:
             server.shutdown();server.server_close()
