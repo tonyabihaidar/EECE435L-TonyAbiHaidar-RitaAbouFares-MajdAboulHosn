@@ -10,6 +10,9 @@ Backend APIs for managing users, assets, security incidents, threat intelligence
 | Threat Intelligence | `http://127.0.0.1:5001` | Threat indicator creation, search, updates, and deletion |
 | Security Audit Logging | `http://127.0.0.1:5002` | Immutable audit records, searches, user history, and trusted event ingestion |
 | Security Reports | `http://127.0.0.1:5003` | Live aggregation through the other services' APIs |
+| Vulnerability Management (Majd Aboul Hosn) | `http://127.0.0.1:5004` | Asset-linked findings, remediation lifecycle, search and report source |
+| Notification Management (Majd Aboul Hosn) | `http://127.0.0.1:5005` | Private user notifications, read tracking and authenticated event ingestion |
+| Playbook Management (Majd Aboul Hosn) | `http://127.0.0.1:5006` | Ordered response actions, workflow tracking and retained execution history |
 | Asset Management | `http://127.0.0.1:5007` | Assets (`/TonyAbiHaidar/assets`) and the internal asset lookup used by incidents |
 | Incident Management | `http://127.0.0.1:5008` | Incidents, assignment, status, and investigation notes (`/TonyAbiHaidar/incidents`) |
 
@@ -56,13 +59,13 @@ THREATS_DATABASE=instance/security.db
 AUDIT_DATABASE=instance/security.db
 IDENTITY_URL=http://127.0.0.1:5000/RitaAbouFares/identity
 AUDIT_URL=http://127.0.0.1:5002/RitaAbouFares/internal/logs
+VULNERABILITIES_API_URL=http://127.0.0.1:5004/MajdAboulHosn/vulnerabilities
 ASSETS_API_URL=http://127.0.0.1:5007/TonyAbiHaidar/assets
 INCIDENTS_API_URL=http://127.0.0.1:5008/TonyAbiHaidar/incidents
-VULNERABILITIES_API_URL=
 HTTP_TIMEOUT=2
 ```
 
-Run commands from the repository root so relative paths resolve consistently. Existing process environment variables take precedence over `.env`. If a port changes, update all matching service URLs and restart the affected processes. Leave `VULNERABILITIES_API_URL` blank until a compatible vulnerability collection API is available.
+Run commands from the repository root so relative paths resolve consistently. Existing process environment variables take precedence over `.env`. If a port changes, update all matching service URLs and restart the affected processes. Existing `.env` files need the Service 7 URL added explicitly; a blank value still means unavailable.
 
 ## Database initialization
 
@@ -164,7 +167,7 @@ The audit and reports applications expose the same CLI through their factories. 
 ## Integration status
 
 - Incident and summary reports consume the existing incident API when its configured dependencies are available.
-- Vulnerability reporting returns an explicit `503` until a compatible vulnerability service is configured. It does not substitute zero totals for unavailable data.
+- Vulnerability reporting consumes Service 7 when its URL is configured and the service is running. A blank/unavailable dependency still returns an explicit error rather than invented zero totals.
 - Reports return explicit upstream errors: malformed data can produce `502`, unavailable dependencies `503`, and timeouts `504`.
 - Administrators assign, update and remove roles with `PUT /TonyAbiHaidar/users/{id}` (`role`, `account_status`); each change is audited as `ROLE_CHANGED`.
 - `logs.user_id` is a physical foreign key to `users(id)` (`ON DELETE SET NULL`) whenever both tables share a database; see the [database design](docs/security-services/database.md).
@@ -194,4 +197,16 @@ run_service.py            Local service launcher
 
 ## Development documentation
 
-Keep local credentials, working databases, outboxes, backups, generated documentation, caches, and populated Postman exports out of new commits. Ignore rules do not remove files already tracked in Git; existing tracked database and credential-containing artifacts require a separate team review.
+### Majd Aboul Hosn Service 7
+
+Service 7 uses `/MajdAboulHosn/vulnerabilities` and launches with `python -B run_service.py vulnerabilities`.
+Its database must share the identity database so its physical asset foreign key can be enforced;
+asset validation and authentication still use HTTP. Initialize identity first, then Service 7 with
+`python -B -m flask --app app.services.vulnerabilities:create_app init-db`.
+Existing audit databases require the explicit, backed-up `migrate-service7` command to expand
+their CHECK constraint. Fresh audit initialization already supports the new service name.
+
+See the [API contract](docs/majd-services/api.md), [schema](docs/majd-services/schema.md),
+and [implementation walkthrough](docs/majd-services/implementation.md). Request bodies and
+execution order are supplied in the Service 7 Postman collection.
+No automated test result is a substitute for manual Postman evidence.

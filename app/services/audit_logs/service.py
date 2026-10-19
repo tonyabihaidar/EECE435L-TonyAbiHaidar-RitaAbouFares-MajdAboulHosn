@@ -9,7 +9,7 @@ from app.services.audit_logs.models import AuditLog
 from app.services.audit_logs.repository import AuditLogRepository
 
 SEVERITIES = {"Information", "Warning", "Error", "Critical"}
-RELATED_SERVICES = {"users", "assets", "incidents", "threats", "reports", "audit"}
+RELATED_SERVICES = {"users", "assets", "incidents", "threats", "reports", "audit", "vulnerabilities"}
 PUBLIC_FIELDS = {"user_id", "action", "description", "severity", "related_service"}
 INTERNAL_FIELDS = PUBLIC_FIELDS | {"event_id", "timestamp"}
 SEARCH_FIELDS = {"user_id", "date", "from", "to", "action", "severity", "related_service"}

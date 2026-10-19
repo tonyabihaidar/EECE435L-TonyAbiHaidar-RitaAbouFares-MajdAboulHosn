@@ -1,0 +1,1565 @@
+{
+  "info": {
+    "name": "Majd Aboul Hosn - Service 7 evidence",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run requests manually in order. Pause at screenshot checkpoints. No Service 8 or 9 implementation. Credentials and generated IDs belong only in private environment values. Examples are labelled lab inputs, not discovered security incidents."
+  },
+  "item": [
+    {
+      "name": "00 Setup - run individually, keep credentials private",
+      "item": [
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{admin_identifier}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const r=pm.response.json(); pm.environment.set('admin_token',r.access_token); pm.environment.set('admin_id',r.user.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login analyst",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{analyst_identifier}}\",\n  \"password\": \"{{analyst_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const r=pm.response.json(); pm.environment.set('analyst_token',r.access_token); pm.environment.set('analyst_id',r.user.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login auditor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{auditor_identifier}}\",\n  \"password\": \"{{auditor_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const r=pm.response.json(); pm.environment.set('auditor_token',r.access_token); pm.environment.set('auditor_id',r.user.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login regular",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{regular_identifier}}\",\n  \"password\": \"{{regular_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const r=pm.response.json(); pm.environment.set('regular_token',r.access_token); pm.environment.set('regular_id',r.user.id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Failed login (capture without password visible)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{admin_identifier}}\",\n  \"password\": \"deliberately-incorrect-lab-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List existing assets - select a real asset ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{assets_base}}/TonyAbiHaidar/assets",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OPTIONAL create a dedicated lab asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assets_base}}/TonyAbiHaidar/assets",
+            "description": "Optional: owner_id must be an existing user ID. Skip if using an existing asset. This creates a labelled lab asset; it does not scan a host.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Majd Service 7 evidence asset\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"192.0.2.70\",\n  \"department\": \"Lab\",\n  \"owner_id\": {{owner_id}},\n  \"criticality\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.environment.set('asset_id', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Create - capture responses and database BEFORE updates",
+      "item": [
+        {
+          "name": "Create primary vulnerability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Majd Service 7 lab finding\",\n  \"description\": \"Deliberately entered lab record for API verification; not a scan result.\",\n  \"cve_id\": \"CVE-2021-44228\",\n  \"cvss_score\": 10,\n  \"severity\": \"Critical\",\n  \"asset_id\": {{asset_id}},\n  \"discovery_source\": \"Manual lab verification\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.environment.set('vulnerability_id', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create second vulnerability",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Majd second lab finding\",\n  \"description\": \"Deliberately entered lab record for API verification; not a scan result.\",\n  \"cve_id\": \"CVE-2020-1234\",\n  \"cvss_score\": 5,\n  \"severity\": \"Medium\",\n  \"asset_id\": {{asset_id}},\n  \"discovery_source\": \"Manual lab verification\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.environment.set('second_vulnerability_id', pm.response.json().id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid CVSS",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Majd Service 7 lab finding\",\n  \"description\": \"Deliberately entered lab record for API verification; not a scan result.\",\n  \"cve_id\": \"CVE-2021-44228\",\n  \"cvss_score\": 11,\n  \"severity\": \"Critical\",\n  \"asset_id\": {{asset_id}},\n  \"discovery_source\": \"Manual lab verification\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject missing title",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Deliberately entered lab record for API verification; not a scan result.\",\n  \"cve_id\": \"CVE-2021-44228\",\n  \"cvss_score\": 10,\n  \"severity\": \"Critical\",\n  \"asset_id\": {{asset_id}},\n  \"discovery_source\": \"Manual lab verification\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject Analyst creation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Majd Service 7 lab finding\",\n  \"description\": \"Deliberately entered lab record for API verification; not a scan result.\",\n  \"cve_id\": \"CVE-2021-44228\",\n  \"cvss_score\": 10,\n  \"severity\": \"Critical\",\n  \"asset_id\": {{asset_id}},\n  \"discovery_source\": \"Manual lab verification\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Retrieve - capture before lifecycle changes",
+      "item": [
+        {
+          "name": "Retrieve all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve page one",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities?page_size=1",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve existing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditor_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing authentication",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid authentication",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{invalid_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Regular User forbidden",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{regular_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Update - PAUSE for before and after screenshots",
+      "item": [
+        {
+          "name": "BEFORE update",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject Open to Closed",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update description CVSS and severity",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Reviewed lab finding for screenshot evidence\",\n  \"cvss_score\": 9.8,\n  \"severity\": \"Critical\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AFTER update",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject Auditor update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditor_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Not permitted\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lifecycle Under Investigation - capture before continuing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Under Investigation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lifecycle In Progress - capture before continuing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"In Progress\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lifecycle Resolved - capture before continuing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Resolved\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lifecycle Closed - capture before continuing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject backward transition",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Open\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Search - after lifecycle",
+      "item": [
+        {
+          "name": "Search CVE",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/search?cve_id=CVE-2021-44228",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditor_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search severity",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/search?severity=Critical",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search asset",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/search?asset_id={{asset_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/search?status=Closed",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Combined search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/search?cve_id=CVE-2021-44228&severity=Critical&asset_id={{asset_id}}&status=Closed",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty results - second lab record remains Open",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/search?cve_id=CVE-2020-1234&status=Closed",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid status filter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/search?status=Mitigated",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Integration - capture BEFORE deletion",
+      "item": [
+        {
+          "name": "Vulnerability report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reports_base}}/RitaAbouFares/reports/vulnerabilities",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditor_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Service 7 audit history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{audit_base}}/RitaAbouFares/logs/search?related_service=vulnerabilities&page_size=500",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 DELETE LAST - stop until all earlier evidence saved",
+      "item": [
+        {
+          "name": "Unauthorized deletion - record must remain",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{second_vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify record remains after denied deletion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{second_vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete second lab record - capture first",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{second_vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve now nonexistent ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{second_vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Repeated deletion",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{vulnerabilities_base}}/MajdAboulHosn/vulnerabilities/{{second_vulnerability_id}}",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify deletion audit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{audit_base}}/RitaAbouFares/logs/search?related_service=vulnerabilities&action=VULNERABILITY_DELETED",
+            "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
