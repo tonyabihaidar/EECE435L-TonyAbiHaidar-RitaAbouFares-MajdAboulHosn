@@ -8,7 +8,8 @@ import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TABLES = ["users", "sessions", "assets", "incidents", "investigation_notes", "threats", "logs"]
+TABLES = ["users", "sessions", "assets", "incidents", "investigation_notes", "threats", "logs", "vulnerabilities",
+          "notification_events", "notifications", "playbooks", "response_actions", "response_action_history"]
 
 
 def main():

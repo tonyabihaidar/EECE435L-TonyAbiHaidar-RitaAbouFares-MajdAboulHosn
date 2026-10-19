@@ -175,13 +175,21 @@ def test_bad_search_queries(setup,query):
     assert setup[1].get(BASE+'/search?'+query,headers=auth()).status_code==400
 
 
+def test_deleting_the_recipient_cascades_to_their_notifications(setup):
+    app,client,_,_=setup
+    row=create(client)
+    with app.app_context():
+        db=get_db()
+        assert db.execute('SELECT COUNT(*) FROM notifications WHERE user_id=2').fetchone()[0]>=1
+        db.execute('DELETE FROM users WHERE id=2')
+        db.commit()
+        assert db.execute('SELECT COUNT(*) FROM notifications WHERE user_id=2').fetchone()[0]==0
+    assert row['user_id']==2
+
+
 def test_missing_records_delete_foreign_key_and_bad_json(setup):
     app,client,_,audits=setup
     row=create(client)
-    with app.app_context():
-        with pytest.raises(sqlite3.IntegrityError):
-            get_db().execute('DELETE FROM users WHERE id=2')
-        get_db().rollback()
     path=BASE+'/'+str(row['id'])
     assert client.delete(path,headers=auth('analyst')).status_code==403
     assert client.delete(path,headers=auth()).status_code==200
@@ -256,3 +264,32 @@ def test_uninitialized_database(tmp_path):
         'IDENTITY_RESOLVER':lambda _:dict(id=1,role='Administrator')})
     assert app.test_cli_runner().invoke(args=['init-db']).exit_code!=0
     assert app.test_client().get(BASE+'/search',headers=auth()).status_code==503
+
+
+def test_deleting_a_user_removes_their_notifications_and_legacy_tables_are_upgraded(tmp_path):
+    """notifications.user_id is ON DELETE CASCADE; init-db rebuilds an older RESTRICT table keeping rows."""
+    database = tmp_path / 'shared.db'
+    app = create_app({'TESTING': True, 'DATABASE': str(database), 'AUDIT_OUTBOX': str(tmp_path / 'o.db')})
+    with sqlite3.connect(database) as db:
+        db.execute('CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT)')
+        db.execute("INSERT INTO users(username) VALUES ('a'), ('b')")
+        db.executescript("""
+            CREATE TABLE notification_events (event_id TEXT PRIMARY KEY, payload TEXT NOT NULL,
+                recipient_count INTEGER NOT NULL, received_at TEXT NOT NULL);
+            CREATE TABLE notifications (id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+                title TEXT NOT NULL, message TEXT NOT NULL, notification_type TEXT NOT NULL, severity TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'Unread', created_at TEXT NOT NULL, read_at TEXT,
+                event_id TEXT REFERENCES notification_events(event_id) ON DELETE RESTRICT, UNIQUE(event_id,user_id));
+            INSERT INTO notifications(user_id,title,message,notification_type,severity,created_at)
+                VALUES (1,'t','m','Security Alert','High','2026-01-01T00:00:00.000000Z'),
+                       (2,'t','m','Security Alert','High','2026-01-01T00:00:00.000000Z');
+        """)
+    assert app.test_cli_runner().invoke(args=['init-db']).exit_code == 0
+    with sqlite3.connect(database) as db:
+        db.execute('PRAGMA foreign_keys = ON')
+        assert [row[6] for row in db.execute('PRAGMA foreign_key_list(notifications)') if row[3] == 'user_id'] == ['CASCADE']
+        assert db.execute('SELECT COUNT(*) FROM notifications').fetchone()[0] == 2
+        db.execute('DELETE FROM users WHERE id = 1')
+        assert db.execute('SELECT user_id FROM notifications').fetchall() == [(2,)]
+    assert app.test_cli_runner().invoke(args=['init-db']).exit_code == 0

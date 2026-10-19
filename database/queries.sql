@@ -25,9 +25,26 @@ FROM logs l LEFT JOIN users u ON u.id = l.user_id ORDER BY l.id;
 -- 6. Role changes recorded by the audit service
 SELECT id, timestamp, user_id, description FROM logs WHERE action = 'ROLE_CHANGED';
 
--- 7. Foreign keys of every table
+-- 7. Vulnerabilities with the affected asset (vulnerabilities.asset_id -> assets.id)
+SELECT v.id, v.title, v.cve_id, v.severity, v.status, a.name AS asset
+FROM vulnerabilities v JOIN assets a ON a.id = v.asset_id ORDER BY v.id;
+
+-- 8. Notifications with the receiving user (notifications.user_id -> users.id)
+SELECT n.id, u.username AS recipient, n.notification_type, n.severity, n.status, n.title
+FROM notifications n JOIN users u ON u.id = n.user_id ORDER BY n.id;
+
+-- 9. Playbooks, their ordered response actions and assignees
+SELECT p.id AS playbook_id, p.name, c.step_number, c.action_description, c.status, u.username AS assignee
+FROM playbooks p JOIN response_actions c ON c.playbook_id = p.id
+LEFT JOIN users u ON u.id = c.assigned_user_id ORDER BY p.id, c.step_number;
+
+-- 10. Retained response-action history (append-only)
+SELECT h.id, h.action_id, h.status, cb.username AS changed_by, h.changed_at
+FROM response_action_history h LEFT JOIN users cb ON cb.id = h.changed_by ORDER BY h.id;
+
+-- 11. Foreign keys of every table
 SELECT m.name AS "table", f."from" AS column, f."table" AS references_table, f."to" AS references_column, f.on_delete
 FROM sqlite_master m, pragma_foreign_key_list(m.name) f WHERE m.type = 'table' ORDER BY m.name;
 
--- 8. Integrity check: must return no rows
+-- 12. Integrity check: must return no rows
 PRAGMA foreign_key_check;
