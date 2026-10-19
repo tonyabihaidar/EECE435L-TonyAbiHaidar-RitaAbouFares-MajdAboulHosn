@@ -5,6 +5,7 @@ import sqlite3
 import pytest
 
 from app.services.audit_logs.migrations import migrate_vulnerabilities
+from app.services.audit_logs.migrations import migrate_notifications
 
 
 def legacy(tmp_path):
@@ -56,3 +57,21 @@ def test_migration_rolls_back_on_schema_conflict(tmp_path):
             migrate_vulnerabilities(db, tmp_path/'backup.db')
         assert db.execute('SELECT id,description FROM logs').fetchall() == [(7,'Original')]
         assert db.execute("SELECT name FROM sqlite_master WHERE name='logs_no_update'").fetchone()
+
+
+def test_service8_upgrade_from_service7_preserves_rows(tmp_path):
+    with legacy(tmp_path) as db:
+        # Build the actual Service 7-era CHECK without notifications.
+        db.execute('DROP TRIGGER logs_no_update')
+        db.execute('DROP TABLE logs')
+        db.executescript(Path('app/services/audit_logs/schema.sql').read_text().replace(", 'notifications'",'').replace(", 'playbooks'",''))
+        db.execute("INSERT INTO logs VALUES(8,NULL,'VULNERABILITY_CREATED','Preserve','2026-01-01T00:00:00Z','Information','vulnerabilities','s7')")
+        db.commit()
+        assert migrate_notifications(db,tmp_path/'s8-backup.db')
+        assert db.execute('SELECT id,description FROM logs').fetchall()==[(8,'Preserve')]
+        db.execute("INSERT INTO logs VALUES(9,NULL,'NOTIFICATION_CREATED','New','2026-01-01T00:00:00Z','Information','notifications','s8')")
+        db.commit()
+        assert not migrate_notifications(db,tmp_path/'unused-s8.db')
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE logs SET description='Forbidden'")
+        db.rollback()

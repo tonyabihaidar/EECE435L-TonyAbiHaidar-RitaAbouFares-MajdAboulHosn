@@ -74,4 +74,15 @@ def create_app(test_config=None):
             raise click.ClickException(str(exc)) from exc
         click.echo("Audit migration complete; backup preserved" if changed else "Audit schema already supports Service 7")
 
+    @app.cli.command("migrate-service8")
+    @click.option("--backup", required=True, type=click.Path(dir_okay=False))
+    def migrate_service8(backup):
+        """Stop writers; back up and enable vulnerability/notification audit events."""
+        from app.services.audit_logs.migrations import migrate_notifications
+        try:
+            changed = migrate_notifications(get_db(), backup)
+        except (ValueError, OSError) as exc:
+            raise click.ClickException(str(exc)) from exc
+        click.echo("Audit migration complete; backup preserved" if changed else "Audit schema already supports Service 8")
+
     return app

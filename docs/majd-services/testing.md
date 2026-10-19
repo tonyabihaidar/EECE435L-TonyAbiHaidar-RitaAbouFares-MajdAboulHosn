@@ -1,4 +1,4 @@
-# Service 7 regression testing
+# Service 8 regression testing
 
 Run `python -B -m pytest tests -q -p no:cacheprovider` from the repository root.
 Tests use temporary databases. Manual Postman evidence is separate.

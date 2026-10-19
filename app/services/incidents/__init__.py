@@ -15,6 +15,8 @@ def create_app(test_config=None):
     from app.services.incidents.routes import bp
 
     app.register_blueprint(bp)
+    from app.common.majd_identity_integration import install_source_notification_events
+    install_source_notification_events(app)
     install_success_audit(app, {
         "incidents.create_incident": "INCIDENT_CREATED",
         "incidents.assign_incident": "INCIDENT_ASSIGNED",

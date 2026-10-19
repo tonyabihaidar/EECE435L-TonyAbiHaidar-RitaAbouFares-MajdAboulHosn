@@ -21,6 +21,8 @@ def create_app(test_config=None):
     app.config.update(configuration("identity"), MAX_CONTENT_LENGTH=1024 * 1024)
     if test_config:
         app.config.update(test_config)
+        if test_config.get("TESTING") and "NOTIFICATIONS_ENABLED" not in test_config:
+            app.config["NOTIFICATIONS_ENABLED"] = False
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
 
@@ -41,6 +43,10 @@ def create_app(test_config=None):
 
     from app.common.identity_integration import install_identity_integration
     install_identity_integration(app)
+    from app.common.majd_identity_integration import install_majd_identity_integration
+    from app.common.notification_delivery import install_notification_delivery
+    install_majd_identity_integration(app)
+    install_notification_delivery(app)
     install_audit_cli(app)
     install_errors(app)
 

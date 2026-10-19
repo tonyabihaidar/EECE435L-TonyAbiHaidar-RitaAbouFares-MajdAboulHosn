@@ -86,3 +86,18 @@ Vulnerability service (Majd Aboul Hosn)
 
 .. automodule:: app.services.vulnerabilities.routes
    :members:
+
+Notification service (Majd Aboul Hosn)
+------------------------------------
+
+.. automodule:: app.services.notifications.models
+   :members:
+
+.. automodule:: app.services.notifications.repository
+   :members:
+
+.. automodule:: app.services.notifications.service
+   :members:
+
+.. automodule:: app.services.notifications.routes
+   :members:

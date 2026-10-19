@@ -1,0 +1,804 @@
+{
+  "info": {
+    "name": "Majd Aboul Hosn - Service 8 Essential Evidence",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Six public notification APIs and one real incident-assignment demonstration. Run individual requests, not the full Runner. Reuse Service 7 authentication evidence. No Service 9. Follow docs/majd-services/service8.md."
+  },
+  "item": [
+    {
+      "name": "00 Setup - private values and actual IDs",
+      "item": [
+        {
+          "name": "Login admin - reuse existing accounts; no new screenshot",
+          "request": {
+            "method": "POST",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{admin_identifier}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const r=pm.response.json();pm.environment.set('admin_token',r.access_token);pm.environment.set('admin_id',r.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login analyst - reuse existing accounts; no new screenshot",
+          "request": {
+            "method": "POST",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{analyst_identifier}}\",\n  \"password\": \"{{analyst_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const r=pm.response.json();pm.environment.set('analyst_token',r.access_token);pm.environment.set('analyst_id',r.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login auditor - reuse existing accounts; no new screenshot",
+          "request": {
+            "method": "POST",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{auditor_identifier}}\",\n  \"password\": \"{{auditor_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const r=pm.response.json();pm.environment.set('auditor_token',r.access_token);pm.environment.set('auditor_id',r.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login regular - reuse existing accounts; no new screenshot",
+          "request": {
+            "method": "POST",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{regular_identifier}}\",\n  \"password\": \"{{regular_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const r=pm.response.json();pm.environment.set('regular_token',r.access_token);pm.environment.set('regular_id',r.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Select existing asset ID - no screenshot",
+          "request": {
+            "method": "GET",
+            "url": "{{assets_base}}/TonyAbiHaidar/assets",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Create two records",
+      "item": [
+        {
+          "name": "CAPTURE Create primary notification",
+          "request": {
+            "method": "POST",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{analyst_id}},\n  \"title\": \"Majd Service 8 lab notification\",\n  \"message\": \"Manual lab security alert for notification API evidence.\",\n  \"notification_type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set('notification_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create second notification - include in database image only",
+          "request": {
+            "method": "POST",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{analyst_id}},\n  \"title\": \"Majd second notification\",\n  \"message\": \"Manual lab security alert for notification API evidence.\",\n  \"notification_type\": \"Vulnerability Alert\",\n  \"severity\": \"Critical\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set('second_notification_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Invalid type rejection",
+          "request": {
+            "method": "POST",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{analyst_id}},\n  \"title\": \"Majd Service 8 lab notification\",\n  \"message\": \"Manual lab security alert for notification API evidence.\",\n  \"notification_type\": \"Unknown\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Retrieve and ownership",
+      "item": [
+        {
+          "name": "CAPTURE Retrieve user notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/user/{{analyst_id}}",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Existing user with empty history",
+          "request": {
+            "method": "GET",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/user/{{empty_user_id}}",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Detail and BEFORE read",
+          "request": {
+            "method": "GET",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/{{notification_id}}",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Other user cannot retrieve this notification",
+          "request": {
+            "method": "GET",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/{{notification_id}}",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{regular_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Read tracking and search",
+      "item": [
+        {
+          "name": "CAPTURE Mark own notification read",
+          "request": {
+            "method": "PUT",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/{{notification_id}}/read",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Search user and type",
+          "request": {
+            "method": "GET",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/search?user_id={{analyst_id}}&notification_type=Security%20Alert",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditor_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Search severity and status",
+          "request": {
+            "method": "GET",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/search?severity=High&status=Read",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Real event integration",
+      "item": [
+        {
+          "name": "Create dedicated lab incident - no screenshot needed",
+          "request": {
+            "method": "POST",
+            "url": "{{incidents_base}}/TonyAbiHaidar/incidents",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Majd Service 8 assignment evidence\",\n  \"description\": \"Dedicated lab incident for notification integration\",\n  \"category\": \"Malware\",\n  \"severity\": \"High\",\n  \"asset_id\": {{asset_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.environment.set('incident_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Assign lab incident",
+          "request": {
+            "method": "PUT",
+            "url": "{{incidents_base}}/TonyAbiHaidar/incidents/{{incident_id}}/assign",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"analyst_id\": {{analyst_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Generated assignment notification",
+          "request": {
+            "method": "GET",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/search?user_id={{analyst_id}}&notification_type=Incident%20Assignment",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Delete LAST after read evidence",
+      "item": [
+        {
+          "name": "CAPTURE Unauthorized deletion",
+          "request": {
+            "method": "DELETE",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/{{second_notification_id}}",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analyst_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Administrator deletion",
+          "request": {
+            "method": "DELETE",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/{{second_notification_id}}",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Invalid ID using deleted record",
+          "request": {
+            "method": "GET",
+            "url": "{{notifications_base}}/MajdAboulHosn/notifications/{{second_notification_id}}",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CAPTURE Audit evidence for Service 8",
+          "request": {
+            "method": "GET",
+            "url": "{{audit_base}}/RitaAbouFares/logs/search?related_service=notifications&page_size=500",
+            "header": [],
+            "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

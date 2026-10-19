@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS logs (
     severity TEXT NOT NULL
         CHECK (severity IN ('Information', 'Warning', 'Error', 'Critical')),
     related_service TEXT NOT NULL
-        CHECK (related_service IN ('users', 'assets', 'incidents', 'threats', 'reports', 'audit', 'vulnerabilities')),
+        CHECK (related_service IN ('users', 'assets', 'incidents', 'threats', 'reports', 'audit', 'vulnerabilities', 'notifications')),
     event_id TEXT NOT NULL UNIQUE
 );
 CREATE INDEX IF NOT EXISTS idx_logs_user ON logs(user_id);
