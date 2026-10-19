@@ -1,10 +1,25 @@
 # Security Services API Verification
 
-## Services 7 and 8
+## Services 7?9
 
-Import `majd-service7.postman_collection.json` and its matching environment.
-Import `majd-service8.postman_collection.json` and its matching environment.
-Use existing accounts and private local credentials. Send requests individually in order; preserve actual evidence before status changes or deletion. Login and creation scripts save actual tokens and IDs.
+Import the collection and matching environment for the service being tested:
+
+| Service | Collection | Environment | API documentation |
+|---|---|---|---|
+| 7 | `majd-service7.postman_collection.json` | `majd-service7.postman_environment.json` | [Vulnerabilities](../docs/majd-services/api.md) |
+| 8 | `majd-service8.postman_collection.json` | `majd-service8.postman_environment.json` | [Notifications](../docs/majd-services/service8.md) |
+| 9 | `majd-service9.postman_collection.json` | `majd-service9.postman_environment.json` | [Playbooks](../docs/majd-services/service9.md) |
+
+Select the matching environment and supply existing account credentials privately. Login and
+creation scripts capture actual tokens and IDs. Templates contain blank credentials.
+Send requests individually in folder order; save before/after evidence before advancing status
+or deleting newly created test records. Do not delete existing teammate records.
+
+The collections include success and negative cases. Screenshot labels are organizational aids,
+not a professor-specified screenshot count. Submit actual request/response and database evidence
+covering the assignment, with student name and operation captions. Never include secrets.
+Service 9 deletion retains history. The Service 7 collection also exercises report/audit integration;
+Service 8 includes a real incident-assignment notification scenario.
 
 For the existing Rita collection, set private `expected_vulnerabilities_status=200` and
 `vulnerabilities_collection_url=http://127.0.0.1:5004/MajdAboulHosn/vulnerabilities` after configuring
