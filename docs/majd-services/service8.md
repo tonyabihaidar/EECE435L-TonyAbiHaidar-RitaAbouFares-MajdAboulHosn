@@ -89,7 +89,7 @@ crash-window limitations. No notification-to-notification hooks or recursive ale
 
 ## Necessary cross-service modifications
 
-- app factory registers minimal internal identity routes and successful identity/incident hooks.
+- Identity factory registers minimal internal identity routes and successful account hooks; the separate Incidents factory installs incident hooks.
   Incident service/repository/routes remain unchanged.
 - Threat/Vulnerability services add post-success Critical hooks; ordinary response contracts remain.
 - Shared runtime loads notification configuration and installs retry CLI/header handling. TESTING
@@ -99,3 +99,5 @@ crash-window limitations. No notification-to-notification hooks or recursive ale
 - Launcher adds notifications:5005; .env.example contains blank keys and disabled opt-in.
 
 See ../../postman/majd-service8.postman_collection.json for request bodies and execution order.
+
+Incident notification delivery runs on port 5008; use its flush-notifications CLI for incident retries. Identity remains on 5000 and assets on 5007. Public routes use /TonyAbiHaidar/users, /TonyAbiHaidar/assets and /TonyAbiHaidar/incidents.

@@ -141,3 +141,5 @@ and all required evidence before deleting the newly created lab playbook. Never 
 records for destructive test requests. See [testing](testing.md) for automated verification.
 
 See [testing and attribution](testing.md).
+
+Identity login now uses /TonyAbiHaidar/users/login on port 5000. Assets and Incidents run separately on ports 5007 and 5008. Existing private environment URL settings must match these routes when running the integrated main branch.

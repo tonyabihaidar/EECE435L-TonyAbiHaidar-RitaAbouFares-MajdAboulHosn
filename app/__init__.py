@@ -41,12 +41,6 @@ def create_app(test_config=None):
     from app.services.users.routes import bp
     app.register_blueprint(bp)
 
-    from app.services.assets.routes import bp as assets_bp
-    app.register_blueprint(assets_bp)
-
-    from app.services.incidents.routes import bp as incidents_bp
-    app.register_blueprint(incidents_bp)
-
     from app.common.identity_integration import install_identity_integration
     install_identity_integration(app)
     from app.common.majd_identity_integration import install_majd_identity_integration

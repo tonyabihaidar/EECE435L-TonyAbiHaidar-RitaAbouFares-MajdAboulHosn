@@ -15,7 +15,7 @@ from test_http_integration import call, system
 
 @pytest.mark.parametrize('system',['shared'],indirect=True)
 def test_playbooks_real_http_identity_audit_retention_and_services7_8(system):
-    identity,_,_,reports=system['apps']
+    identity,_,_,reports,_,_=system['apps']
     identity_key=secrets.token_urlsafe(32)
     identity.config['NOTIFICATION_IDENTITY_TOKEN']=identity_key
     common={'TESTING':True,'DATABASE':identity.config['DATABASE'],'AUDIT_ENABLED':True,
@@ -25,7 +25,7 @@ def test_playbooks_real_http_identity_audit_retention_and_services7_8(system):
     playbooks=playbooks_factory(common|{'AUDIT_OUTBOX':str(system['folder']/'p-audit.db')})
     notifications=notifications_factory(common|{'AUDIT_OUTBOX':str(system['folder']/'n-audit.db')})
     vulnerabilities=vulnerabilities_factory(common|{'AUDIT_OUTBOX':str(system['folder']/'v-audit.db'),
-        'SERVICE_URLS':{'assets':system['identity']+'/assets'}})
+        'SERVICE_URLS':{'assets':system['assets']+'/TonyAbiHaidar/assets'}})
     servers=[];threads=[]
     for app in (playbooks,notifications,vulnerabilities):
         args=['init-db']+(['--backup',str(system['folder']/'before-playbooks.db')] if app is playbooks else [])
@@ -40,7 +40,7 @@ def test_playbooks_real_http_identity_audit_retention_and_services7_8(system):
     analyst_id=system['ids']['Security Analyst'];p='/MajdAboulHosn/playbooks'
     try:
         # Set up real Service 7 and 8 data through their APIs, never through cross-service SQL.
-        status,asset=call(system['identity'],'/assets',admin,dict(name='Playbook integration lab',asset_type='Server',
+        status,asset=call(system['assets'],'/TonyAbiHaidar/assets',admin,dict(name='Playbook integration lab',asset_type='Server',
             ip_address='192.0.2.90',department='Lab',owner_id=system['ids']['Administrator'],criticality='High'),'POST')
         assert status==201
         vpath='/MajdAboulHosn/vulnerabilities'

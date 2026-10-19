@@ -31,7 +31,11 @@ def alert_recipients():
 
 def install_majd_identity_integration(app):
     app.register_blueprint(bp)
+    install_source_notification_events(app)
 
+
+def install_source_notification_events(app):
+    """Install successful account/incident hooks in their owning process."""
     @app.after_request
     def source_events(response):
         if not 200 <= response.status_code < 300:

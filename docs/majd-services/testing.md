@@ -1,4 +1,4 @@
-# Services 7?9 testing record
+# Services 7-9 testing record
 
 Run from the repository root:
 
@@ -6,7 +6,7 @@ Run from the repository root:
 python -B -m pytest tests -q -p no:cacheprovider
 ```
 
-Latest complete regression run: **464 passed in 51.44 seconds**. Tests use temporary
+Latest complete regression run: **468 passed in 64.59 seconds**, on 19 October 2026. Tests use temporary
 databases; this result is not evidence of manual Postman execution.
 
 Coverage includes authentication, role permissions, validation, persistence, safe migrations,
@@ -25,4 +25,6 @@ snapshot. Playbook deletion intentionally retains action history. See the servic
 for detailed behavior and the root README for other integration issues.
 
 AI assisted repository analysis, implementation, automated tests and documentation for Services
-7?9. Student review, understanding and actual manual demonstration remain necessary.
+7-9. Student review, understanding and actual manual demonstration remain necessary.
+
+The merge verification includes the current main architecture: separate Assets (5007) and Incidents (5008), name-prefixed Tony routes, linked audit user foreign keys, and incident notifications emitted/retried by the Incidents process. Service 8 integration passed 362 tests before its merge.

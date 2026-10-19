@@ -1,0 +1,23 @@
+{
+  "started_at": "2026-10-16T10:12:44.662Z",
+  "ended_at": "2026-10-16T10:13:13.559Z",
+  "phases": [
+    {
+      "phase": "complete-101-request-run",
+      "requests": {
+        "total": 141,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 321,
+        "pending": 0,
+        "failed": 0
+      },
+      "failures": []
+    }
+  ],
+  "top_level_requests": 101,
+  "http_requests": 141,
+  "failures": 0
+}

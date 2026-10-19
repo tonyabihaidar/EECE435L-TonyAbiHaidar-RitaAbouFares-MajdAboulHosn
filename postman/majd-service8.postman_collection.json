@@ -12,7 +12,7 @@
           "name": "Login admin - reuse existing accounts; no new screenshot",
           "request": {
             "method": "POST",
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "header": [
               {
                 "key": "Content-Type",
@@ -50,7 +50,7 @@
           "name": "Login analyst - reuse existing accounts; no new screenshot",
           "request": {
             "method": "POST",
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "header": [
               {
                 "key": "Content-Type",
@@ -88,7 +88,7 @@
           "name": "Login auditor - reuse existing accounts; no new screenshot",
           "request": {
             "method": "POST",
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "header": [
               {
                 "key": "Content-Type",
@@ -126,7 +126,7 @@
           "name": "Login regular - reuse existing accounts; no new screenshot",
           "request": {
             "method": "POST",
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "header": [
               {
                 "key": "Content-Type",
@@ -164,7 +164,7 @@
           "name": "Select existing asset ID - no screenshot",
           "request": {
             "method": "GET",
-            "url": "{{identity_base}}/assets",
+            "url": "{{assets_base}}/TonyAbiHaidar/assets",
             "header": [],
             "description": "Run individually in the Service 8 essential screenshot guide order. Capture only requests marked CAPTURE. Expected results are not execution evidence.",
             "auth": {
@@ -558,7 +558,7 @@
           "name": "Create dedicated lab incident - no screenshot needed",
           "request": {
             "method": "POST",
-            "url": "{{identity_base}}/incidents",
+            "url": "{{incidents_base}}/TonyAbiHaidar/incidents",
             "header": [
               {
                 "key": "Content-Type",
@@ -603,7 +603,7 @@
           "name": "CAPTURE Assign lab incident",
           "request": {
             "method": "PUT",
-            "url": "{{identity_base}}/incidents/{{incident_id}}/assign",
+            "url": "{{incidents_base}}/TonyAbiHaidar/incidents/{{incident_id}}/assign",
             "header": [
               {
                 "key": "Content-Type",

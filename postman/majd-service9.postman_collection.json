@@ -12,7 +12,7 @@
           "name": "Login admin - existing account, no screenshot",
           "request": {
             "method": "POST",
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "header": [
               {
                 "key": "Content-Type",
@@ -50,7 +50,7 @@
           "name": "Login analyst - existing account, no screenshot",
           "request": {
             "method": "POST",
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "header": [
               {
                 "key": "Content-Type",
@@ -88,7 +88,7 @@
           "name": "Login auditor - existing account, no screenshot",
           "request": {
             "method": "POST",
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "header": [
               {
                 "key": "Content-Type",
@@ -126,7 +126,7 @@
           "name": "Login regular - existing account, no screenshot",
           "request": {
             "method": "POST",
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "header": [
               {
                 "key": "Content-Type",

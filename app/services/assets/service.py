@@ -4,7 +4,7 @@ import sqlite3
 from app.common.errors import ApiError
 from app.services.assets.models import Asset
 from app.services.assets.repository import AssetRepository
-from app.services.users.repository import UserRepository
+from app.common.service_runtime import ServiceClient
 
 CRITICALITY = {"Low", "Medium", "High", "Critical"}
 STATUSES = {"Active", "Inactive", "Under Maintenance"}
@@ -18,8 +18,8 @@ class AssetService:
 
     :ivar repo: Repository used to persist assets.
     :vartype repo: AssetRepository
-    :ivar users: Repository used to validate asset owners.
-    :vartype users: UserRepository
+    :ivar users: Client used to validate asset owners through the identity service.
+    :vartype users: ServiceClient or None
     """
 
     def __init__(self, repo=None, users=None):
@@ -27,11 +27,11 @@ class AssetService:
 
         :param repo: Optional asset repository.
         :type repo: AssetRepository or None
-        :param users: Optional user repository.
-        :type users: UserRepository or None
+        :param users: Optional identity client (defaults to one built from the request).
+        :type users: ServiceClient or None
         """
         self.repo = repo if repo is not None else AssetRepository()
-        self.users = users if users is not None else UserRepository()
+        self.users = users
 
     @staticmethod
     def as_dict(row):
@@ -117,7 +117,8 @@ class AssetService:
         """
         if type(owner_id) is not int or owner_id < 1:
             raise ApiError(400, "owner_id must be a positive integer")
-        if self.users.get_by_id(owner_id) is None:
+        client = self.users if self.users is not None else ServiceClient()
+        if not client.user_exists(owner_id):
             raise ApiError(404, "Asset owner not found")
         return owner_id
 

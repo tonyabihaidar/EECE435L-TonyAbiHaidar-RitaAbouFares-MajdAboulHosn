@@ -1,8 +1,7 @@
 """Validation, role checks, and incident lifecycle rules."""
 import sqlite3
 from app.common.errors import ApiError
-from app.services.users.repository import UserRepository
-from app.services.assets.repository import AssetRepository
+from app.common.service_runtime import ServiceClient
 from app.services.incidents.models import Incident, InvestigationNote
 from app.services.incidents.repository import IncidentRepository
 
@@ -21,25 +20,25 @@ class IncidentService:
 
     :ivar repo: Repository used to persist incidents and notes.
     :vartype repo: IncidentRepository
-    :ivar users: Repository used to validate users and analysts.
-    :vartype users: UserRepository
-    :ivar assets: Repository used to validate affected assets.
-    :vartype assets: AssetRepository
+    :ivar client: Optional HTTP client for the identity and assets services; when
+        omitted, one is built from the current request's bearer token.
+    :vartype client: ServiceClient or None
     """
 
-    def __init__(self, repo=None, users=None, assets=None):
-        """Initialize the service with injectable repositories.
+    def __init__(self, repo=None, client=None):
+        """Initialize the service with an injectable repository and service client.
 
         :param repo: Optional incident repository.
         :type repo: IncidentRepository or None
-        :param users: Optional user repository.
-        :type users: UserRepository or None
-        :param assets: Optional asset repository.
-        :type assets: AssetRepository or None
+        :param client: Optional identity/assets client.
+        :type client: ServiceClient or None
         """
         self.repo = repo if repo is not None else IncidentRepository()
-        self.users = users if users is not None else UserRepository()
-        self.assets = assets if assets is not None else AssetRepository()
+        self.client = client
+
+    def _client(self):
+        """Return the injected client, or one bound to the current request's token."""
+        return self.client if self.client is not None else ServiceClient()
 
     @staticmethod
     def _object(data):
@@ -156,10 +155,12 @@ class IncidentService:
         reporter_id = self._id(data.get("reporter_id", actor["id"]), "reporter_id")
         if actor["role"] == "Regular User" and reporter_id != actor["id"]:
             raise ApiError(403, "Cannot report for another user")
-        if self.users.get_by_id(reporter_id) is None:
+        # The token already proves the actor exists; only an administrator can name
+        # someone else, and that lookup is made through the identity service.
+        if reporter_id != actor["id"] and not self._client().user_exists(reporter_id):
             raise ApiError(404, "Reporter not found")
         asset_id = self._id(data.get("asset_id"), "asset_id")
-        if self.assets.get(asset_id) is None:
+        if self._client().asset(asset_id) is None:
             raise ApiError(404, "Affected asset not found")
         record = dict(title=title,description=description,category=category,
                       severity=severity,reporter_id=reporter_id,asset_id=asset_id)
@@ -207,7 +208,7 @@ class IncidentService:
             raise ApiError(400, "Provide analyst_id only")
         self._existing(incident_id)
         analyst_id = self._id(data["analyst_id"], "analyst_id")
-        analyst = self.users.get_by_id(analyst_id)
+        analyst = self._client().user(analyst_id)
         if analyst is None:
             raise ApiError(404, "Analyst not found")
         if analyst["role"] != "Security Analyst" or analyst["account_status"] != "Active":

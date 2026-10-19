@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "c0641eaa-f5f2-4dc6-8ab0-20c93af664cf",
     "name": "Incidents",
-    "description": "All incident tests aligned to the supplied Flask implementation. Set tokens and existing IDs. Run lifecycle tests deliberately: destructive/stateful tests require fresh incidents. Expected status assertions included; verify database separately. HTTP status may vary if you changed your implementation.",
+    "description": "Tony Abi Haidar - Service 3: Incidents API (default http://127.0.0.1:5008, routes under /TonyAbiHaidar/incidents). Prerequisites (seed once on a fresh database, ids matter): admin (id 1, from create-admin), then register in this order with the test_password: johnsmith (Regular User, id 2), secuanna (Security Analyst, id 3), audilama (Auditor, id 4), other_emp (Regular User, id 5), other_analyst (Security Analyst, id 6), create one asset (id 1) owned by user 2 through the Assets API, create 4 incidents (ids 1-4, reporter 2, asset 1), assign incidents 1, 3 and 4 to analyst 3, and walk incident 3 to Closed (Under Investigation, Mitigated, Resolved, Closed). Run the folders in order with Newman or the Collection Runner on a fresh database; lifecycle tests are stateful. Environment: admin_password, test_password. Each request's description gives its purpose and expected status; each has a test asserting it.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "58768557",
     "_collection_link": "https://go.postman.co/collection/58768557-c0641eaa-f5f2-4dc6-8ab0-20c93af664cf?source=collection_link"
@@ -37,7 +37,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"AdminAdmin123\"\n}",
+              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"{{admin_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -45,11 +45,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/users/login",
+              "raw": "{{usersUrl}}/TonyAbiHaidar/users/login",
               "host": [
-                "{{baseUrl}}"
+                "{{usersUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "users",
                 "login"
               ]
@@ -84,7 +85,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"secuanna\",\n  \"password\": \"SecurePassword123!\"\n}",
+              "raw": "{\n  \"identifier\": \"secuanna\",\n  \"password\": \"{{test_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -92,11 +93,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/users/login",
+              "raw": "{{usersUrl}}/TonyAbiHaidar/users/login",
               "host": [
-                "{{baseUrl}}"
+                "{{usersUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "users",
                 "login"
               ]
@@ -131,7 +133,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"johnsmith\",\n  \"password\": \"SecurePassword123!\"\n}",
+              "raw": "{\n  \"identifier\": \"johnsmith\",\n  \"password\": \"{{test_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -139,11 +141,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/users/login",
+              "raw": "{{usersUrl}}/TonyAbiHaidar/users/login",
               "host": [
-                "{{baseUrl}}"
+                "{{usersUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "users",
                 "login"
               ]
@@ -178,7 +181,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"audilama\",\n  \"password\": \"SecurePassword123!\"\n}",
+              "raw": "{\n  \"identifier\": \"audilama\",\n  \"password\": \"{{test_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -186,11 +189,108 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/users/login",
+              "raw": "{{usersUrl}}/TonyAbiHaidar/users/login",
               "host": [
-                "{{baseUrl}}"
+                "{{usersUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
+                "users",
+                "login"
+              ]
+            },
+            "description": "Replace username/password with your existing test account before sending. Saves token as collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Login Other Regular User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login successful\", () => pm.response.to.have.status(200));\nif (pm.response.code === 200) { const d = pm.response.json(); if (d.access_token) pm.collectionVariables.set(\"otherEmployeeToken\", d.access_token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"other_emp\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{usersUrl}}/TonyAbiHaidar/users/login",
+              "host": [
+                "{{usersUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "login"
+              ]
+            },
+            "description": "Replace username/password with your existing test account before sending. Saves token as collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Login Other Analyst",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login successful\", () => pm.response.to.have.status(200));\nif (pm.response.code === 200) { const d = pm.response.json(); if (d.access_token) pm.collectionVariables.set(\"otherAnalystToken\", d.access_token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"other_analyst\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{usersUrl}}/TonyAbiHaidar/users/login",
+              "host": [
+                "{{usersUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
                 "users",
                 "login"
               ]
@@ -246,11 +346,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -299,11 +400,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -352,11 +454,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -405,11 +508,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -450,7 +554,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Phishing Attack\",\n  \"description\": \"Employee clicked a suspicious email link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"reporter_id\": 3,\n  \"asset_id\": {{assetId}}\n}",
+              "raw": "{\n  \"title\": \"Phishing Attack\",\n  \"description\": \"Employee clicked a suspicious email link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"reporter_id\": {{employeeId}},\n  \"asset_id\": {{assetId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -458,11 +562,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -511,11 +616,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -564,11 +670,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -617,11 +724,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -670,11 +778,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -715,7 +824,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Phishing Attack\",\n  \"description\": \"Employee clicked a suspicious email link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"reporter_id\": \"{{missingId}}\",\n  \"asset_id\": \"{{assetId}}\"\n}",
+              "raw": "{\n  \"title\": \"Phishing Attack\",\n  \"description\": \"Employee clicked a suspicious email link\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"reporter_id\": {{missingId}},\n  \"asset_id\": {{assetId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -723,11 +832,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -776,11 +886,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -821,11 +932,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -860,11 +972,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -899,11 +1012,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -938,11 +1052,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -970,11 +1085,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents"
               ]
             },
@@ -1015,11 +1131,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}"
               ]
@@ -1055,11 +1172,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}"
               ]
@@ -1095,13 +1213,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
-                "{{incidentId}}"
+                "{{noteIncidentId}}"
               ]
             },
             "description": "\nExpected HTTP: 200. Requires seeded roles and valid collection-variable IDs; see README."
@@ -1135,11 +1254,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}"
               ]
@@ -1175,11 +1295,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}"
               ]
@@ -1215,11 +1336,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}"
               ]
@@ -1255,11 +1377,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{missingId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{missingId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{missingId}}"
               ]
@@ -1295,11 +1418,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/not-a-number",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/not-a-number",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "not-a-number"
               ]
@@ -1328,11 +1452,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}"
               ]
@@ -1368,11 +1493,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}"
               ]
@@ -1428,11 +1554,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "assign"
@@ -1483,11 +1610,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "assign"
@@ -1538,11 +1666,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "assign"
@@ -1593,11 +1722,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "assign"
@@ -1640,7 +1770,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"analyst_id\": \"{{missingId}}\"\n}",
+              "raw": "{\n  \"analyst_id\": {{missingId}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1648,11 +1778,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "assign"
@@ -1703,11 +1834,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{missingId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{missingId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{missingId}}",
                 "assign"
@@ -1758,11 +1890,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "assign"
@@ -1813,11 +1946,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "assign"
@@ -1868,11 +2002,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "assign"
@@ -1916,11 +2051,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/assign",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/assign",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "assign"
@@ -1977,11 +2113,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "status"
@@ -2032,11 +2169,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "status"
@@ -2087,11 +2225,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "status"
@@ -2142,11 +2281,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{incidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{incidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{incidentId}}",
                 "status"
@@ -2197,11 +2337,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{freshIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{freshIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{freshIncidentId}}",
                 "status"
@@ -2252,11 +2393,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{freshIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{freshIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{freshIncidentId}}",
                 "status"
@@ -2307,11 +2449,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{closedIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{closedIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{closedIncidentId}}",
                 "status"
@@ -2362,11 +2505,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{freshIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{freshIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{freshIncidentId}}",
                 "status"
@@ -2417,11 +2561,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{missingId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{missingId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{missingId}}",
                 "status"
@@ -2472,11 +2617,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "status"
@@ -2527,11 +2673,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{freshIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{freshIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{freshIncidentId}}",
                 "status"
@@ -2582,11 +2729,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{freshIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{freshIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{freshIncidentId}}",
                 "status"
@@ -2637,11 +2785,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{freshIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{freshIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{freshIncidentId}}",
                 "status"
@@ -2692,11 +2841,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{freshIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{freshIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{freshIncidentId}}",
                 "status"
@@ -2740,11 +2890,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{freshIncidentId}}/status",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{freshIncidentId}}/status",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{freshIncidentId}}",
                 "status"
@@ -2801,11 +2952,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "notes"
@@ -2856,11 +3008,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "notes"
@@ -2911,11 +3064,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "notes"
@@ -2952,11 +3106,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}"
               ]
@@ -3006,11 +3161,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "notes"
@@ -3061,11 +3217,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "notes"
@@ -3116,11 +3273,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{missingId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{missingId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{missingId}}",
                 "notes"
@@ -3171,11 +3329,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "notes"
@@ -3226,11 +3385,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "notes"
@@ -3281,11 +3441,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "notes"
@@ -3329,11 +3490,12 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/incidents/{{noteIncidentId}}/notes",
+              "raw": "{{baseUrl}}/TonyAbiHaidar/incidents/{{noteIncidentId}}/notes",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "TonyAbiHaidar",
                 "incidents",
                 "{{noteIncidentId}}",
                 "notes"
@@ -3350,6 +3512,10 @@
   "variable": [
     {
       "key": "baseUrl",
+      "value": "http://127.0.0.1:5008"
+    },
+    {
+      "key": "usersUrl",
       "value": "http://127.0.0.1:5000"
     },
     {
@@ -3423,6 +3589,16 @@
     {
       "key": "missingId",
       "value": "999999"
+    },
+    {
+      "key": "admin_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_password",
+      "value": "",
+      "type": "string"
     }
   ]
 }
