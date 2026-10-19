@@ -92,9 +92,9 @@ def configuration(service):
         "HTTP_TIMEOUT": float(os.getenv("HTTP_TIMEOUT", "2")),
         "HTTP_MAX_BYTES": 8 * 1024 * 1024,
         "SERVICE_URLS": {
-            "users": os.getenv("USERS_API_URL", "http://127.0.0.1:5000/users"),
-            "assets": os.getenv("ASSETS_API_URL", "http://127.0.0.1:5000/assets"),
-            "incidents": os.getenv("INCIDENTS_API_URL", "http://127.0.0.1:5000/incidents"),
+            "users": os.getenv("USERS_API_URL", "http://127.0.0.1:5000/TonyAbiHaidar/users"),
+            "assets": os.getenv("ASSETS_API_URL", "http://127.0.0.1:5007/TonyAbiHaidar/assets"),
+            "incidents": os.getenv("INCIDENTS_API_URL", "http://127.0.0.1:5008/TonyAbiHaidar/incidents"),
             "threats": os.getenv("THREATS_API_URL", "http://127.0.0.1:5001/RitaAbouFares/threats"),
             "logs": os.getenv("LOGS_API_URL", "http://127.0.0.1:5002/RitaAbouFares/logs"),
             "vulnerabilities": os.getenv("VULNERABILITIES_API_URL", ""),
@@ -197,17 +197,46 @@ class ServiceClient:
     def __init__(self, token=None):
         self.token = token if token is not None else (bearer_token() if has_request_context() else None)
 
-    def user_exists(self, user_id):
+    def user(self, user_id):
+        """Return the identity service's id/role/account_status record, or None if absent."""
         url = current_app.config["IDENTITY_URL"].rstrip("/") + "/users/" + str(user_id)
         try:
             result = request_json("GET", url, token=self.token, service="identity")
         except ApiError as exc:
             if exc.status == 404:
-                return False
+                return None
             raise
         if not isinstance(result, dict) or type(result.get("id")) is not int or result["id"] != user_id:
             raise ApiError(502, "Identity service returned an invalid user lookup")
-        return True
+        return result
+
+    def user_exists(self, user_id):
+        return self.user(user_id) is not None
+
+    def asset(self, asset_id):
+        """Look up an asset through the assets service's trusted internal route.
+
+        Incident reporters are often Regular Users, who may not read /assets/{id},
+        so this uses the shared service credential instead of the caller's token.
+        """
+        base = current_app.config["SERVICE_URLS"].get("assets")
+        secret = current_app.config.get("AUDIT_INGEST_TOKEN", "")
+        if not base:
+            raise ApiError(503, "assets dependency is not configured")
+        if not secret:
+            raise ApiError(503, "Service credential is not configured")
+        url = base.rstrip("/") + "/internal/" + str(asset_id)
+        try:
+            result = request_json("GET", url, headers={"X-Service-Token": secret}, service="assets")
+        except ApiError as exc:
+            if exc.status == 404:
+                return None
+            if exc.status in {401, 403}:
+                raise ApiError(502, "assets service rejected the service credential") from None
+            raise
+        if not isinstance(result, dict) or type(result.get("id")) is not int or result["id"] != asset_id:
+            raise ApiError(502, "Assets service returned an invalid asset lookup")
+        return result
 
     def collection(self, service):
         url = current_app.config["SERVICE_URLS"].get(service)
@@ -275,6 +304,7 @@ def require_roles(*roles):
                 if exc.status in {401, 403}:
                     route = request.url_rule.rule if request.url_rule else "protected endpoint"
                     audit_event("ACCESS_DENIED", f"Denied {request.method} {route}", severity="Warning")
+                    g.access_denied_audited = True
                 raise
             return fn(*args, **kwargs)
         return wrapper
@@ -374,6 +404,26 @@ def audit_event(action, description, related_service=None, user_id=None, severit
         current_app.logger.warning("Audit delivery delayed; event remains in the local outbox")
         if has_request_context():
             g.audit_delivery = "queued"
+
+
+def install_success_audit(app, events):
+    """Audit successful operations (``events`` maps endpoint -> action) and any
+    401/403 not already audited by :func:`require_roles`, for a standalone service."""
+    @app.after_request
+    def audit_operation(response):
+        endpoint = request.endpoint or ""
+        if 200 <= response.status_code < 300:
+            action = events.get(endpoint)
+            if action:
+                body = response.get_json(silent=True)
+                body = body if isinstance(body, dict) else {}
+                view_args = request.view_args or {}
+                target = view_args.get("incident_id") or body.get("id") or view_args.get("asset_id")
+                audit_event(action, f"{action}: resource {target}")
+        elif response.status_code in {401, 403} and endpoint and not getattr(g, "access_denied_audited", False):
+            route = request.url_rule.rule if request.url_rule else "protected endpoint"
+            audit_event("ACCESS_DENIED", f"Denied {request.method} {route}", severity="Warning")
+        return response
 
 
 def install_audit_cli(app):

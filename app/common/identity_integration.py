@@ -30,6 +30,7 @@ def lookup_user(user_id):
 
 
 def install_identity_integration(app):
+    """Users/identity app only: assets and incidents audit themselves in their own apps."""
     app.register_blueprint(bp)
 
     @app.before_request
@@ -66,20 +67,13 @@ def install_identity_integration(app):
         elif response.status_code in {401, 403}:
             route = request.url_rule.rule if request.url_rule else "protected endpoint"
             audit_event("ACCESS_DENIED", f"Denied {request.method} {route}",
-                        related_service=endpoint.split(".", 1)[0] if endpoint.startswith(("assets.", "incidents.")) else "users",
+                        related_service="users",
                         severity="Warning")
         elif 200 <= response.status_code < 300:
             events = {
                 "users.register": ("USER_CREATED", "users"),
                 "users.update_user": ("USER_UPDATED", "users"),
                 "users.delete_user": ("USER_DELETED", "users"),
-                "assets.create_asset": ("ASSET_CREATED", "assets"),
-                "assets.update_asset": ("ASSET_UPDATED", "assets"),
-                "assets.delete_asset": ("ASSET_DELETED", "assets"),
-                "incidents.create_incident": ("INCIDENT_CREATED", "incidents"),
-                "incidents.assign_incident": ("INCIDENT_ASSIGNED", "incidents"),
-                "incidents.update_incident_status": ("INCIDENT_STATUS_CHANGED", "incidents"),
-                "incidents.add_investigation_note": ("INCIDENT_NOTE_ADDED", "incidents"),
             }
             event = events.get(endpoint)
             if event:

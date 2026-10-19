@@ -13,12 +13,12 @@ from test_http_integration import call, system  # Reuse teammate's isolated syst
 
 @pytest.mark.parametrize('system', ['shared'], indirect=True)
 def test_service7_real_http_lifecycle_roles_reports_audit_and_outage(system):
-    identity_app, _, _, reports = system['apps']
+    identity_app, _, _, reports, _, _ = system['apps']
     app = create_app({'TESTING': True, 'DATABASE': identity_app.config['DATABASE'],
         'IDENTITY_URL': identity_app.config['IDENTITY_URL'], 'AUDIT_URL': identity_app.config['AUDIT_URL'],
         'AUDIT_INGEST_TOKEN':system['secret'], 'AUDIT_ENABLED':True,
         'AUDIT_OUTBOX':str(system['folder']/'vulnerabilities-outbox.db'),
-        'SERVICE_URLS':{'assets':system['identity']+'/assets'}, 'HTTP_TIMEOUT':1})
+        'SERVICE_URLS':{'assets':system['assets']+'/TonyAbiHaidar/assets'}, 'HTTP_TIMEOUT':1})
     result = app.test_cli_runner().invoke(args=['init-db'])
     assert result.exit_code == 0, result.output
     server = make_server('127.0.0.1', 0, app, threaded=True)
@@ -33,7 +33,7 @@ def test_service7_real_http_lifecycle_roles_reports_audit_and_outage(system):
     auditor = system['tokens']['Auditor']
     regular = system['tokens']['Regular User']
     try:
-        status, asset = call(system['identity'], '/assets', admin,
+        status, asset = call(system['assets'], '/TonyAbiHaidar/assets', admin,
             {'name':'Service 7 integration asset','asset_type':'Server','ip_address':'192.0.2.70',
              'department':'Lab','owner_id':system['ids']['Administrator'],'criticality':'High'}, 'POST')
         assert status == 201
@@ -75,7 +75,7 @@ def test_service7_real_http_lifecycle_roles_reports_audit_and_outage(system):
             assert report['vulnerabilities_by_status'] == {s:Counter(r[2] for r in rows)[s] for s in ('Open','Under Investigation','In Progress','Resolved','Closed')}
             assert [r['id'] for r in report['critical_vulnerabilities']] == [ids[0]]
             assert report['critical_vulnerability_count'] == 1
-        assert call(system['identity'], '/assets/'+str(asset['id']), admin, method='DELETE')[0] == 409
+        assert call(system['assets'], '/TonyAbiHaidar/assets/'+str(asset['id']), admin, method='DELETE')[0] == 409
         # Upstream outage never invents successful creation or a zero report.
         saved_assets = app.config['SERVICE_URLS']['assets']
         app.config['SERVICE_URLS']['assets'] = ''

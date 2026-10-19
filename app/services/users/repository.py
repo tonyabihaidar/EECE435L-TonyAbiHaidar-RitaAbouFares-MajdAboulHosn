@@ -87,7 +87,7 @@ class UserRepository:
         """
         if not changes:
             return self.get_by_id(user_id)
-        allowed = {"full_name", "email", "department"}
+        allowed = {"full_name", "email", "department", "role", "account_status"}
         assert set(changes) <= allowed
         sql = ", ".join(f"{key}=?" for key in changes)
         self.db.execute(f"UPDATE users SET {sql} WHERE id=?", (*changes.values(), user_id))

@@ -1,495 +1,1857 @@
 {
   "info": {
-    "_postman_id": "f5b53d95-40e9-4d11-bcf4-f2c44d4f8d28",
-    "name": "EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "58768557",
-    "_collection_link": "https://go.postman.co/collection/58768557-f5b53d95-40e9-4d11-bcf4-f2c44d4f8d28?source=collection_link"
+    "_postman_id": "acf9080a-2aea-5c7d-9cb5-8e61da2ec28c",
+    "name": "EECE435L-TonyAbiHaidar - Users API",
+    "description": "Tony Abi Haidar - Service 1: Users / Identity API (default http://127.0.0.1:5000). Routes live under /TonyAbiHaidar/users. Run the whole collection top to bottom (Collection Runner / Newman) with the local environment: it logs in the bootstrap administrator, creates its own throw-away users (names contain a per-run id) and stores every token in collection variables. Set admin_identifier, admin_password and test_password in the environment (never commit real passwords). Every request has a description with its purpose and expected status code, and a test asserting it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Register User",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "\r\n{\r\n  \"full_name\": \"John Smith\",\r\n  \"username\": \"johnsmith\",\r\n  \"email\": \"john@example.com\",\r\n  \"password\": \"SecurePassword123!\",\r\n  \"department\": \"IT\",\r\n  \"role\": \"Regular User\"\r\n}\r\n  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/register",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "register"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Register duplicate username",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"full_name\": \"Johnas Dup\",\r\n  \"username\": \"johnsmith\",\r\n  \"email\": \"johnasd@example.com\",\r\n  \"password\": \"SecurePassword123!\",\r\n  \"department\": \"IT\",\r\n  \"role\": \"Regular User\"\r\n}  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/register",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "register"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Register invalid email",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "\r\n{\r\n  \"full_name\": \"John Ballout\",\r\n  \"username\": \"johnballout\",\r\n  \"email\": \"john@example\",\r\n  \"password\": \"SecurePassword123!\",\r\n  \"department\": \"IT\",\r\n  \"role\": \"Regular User\"\r\n}\r\n  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/register",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "register"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Regular user attempts to register as Administrator",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "\r\n{\r\n  \"full_name\": \"John Ballout\",\r\n  \"username\": \"johnballout\",\r\n  \"email\": \"john@example.com\",\r\n  \"password\": \"SecurePassword123!\",\r\n  \"department\": \"IT\",\r\n  \"role\": \"Administrator\"\r\n}\r\n  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/register",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "register"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "LOGIN",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "\r\n{\r\n  \"identifier\": \"johnsmith\",\r\n  \"password\": \"SecurePassword123!\"\r\n}\r\n  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "login"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "LOGIN Invalid Password",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "\r\n{\r\n  \"identifier\": \"johnsmith\",\r\n  \"password\": \"SecurePassword!\"\r\n}\r\n  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "login"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "LOGIN Missing Credentials",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "\r\n{\r\n  \"identifier\": \"\",\r\n  \"password\": \"SecurePassword123!\"\r\n}\r\n  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "login"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "LOGIN to Administrator",
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "\r\n{\r\n  \"identifier\": \"admin\",\r\n  \"password\": \"AdminAdmin123\"\r\n}\r\n  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "login"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Get All Users As Administrator",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "0 Setup",
+      "description": "Authenticates the bootstrap administrator.",
+      "item": [
+        {
+          "name": "Setup: log in as the bootstrap administrator",
+          "event": [
             {
-              "key": "token",
-              "value": "EkIelZhZrIXn1gkfddvdMBKzbnlCO0CnrXeOT20HzZ0",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns a bearer token and an Administrator profile\", function () { const j = pm.response.json(); pm.expect(j.token_type).to.eql(\"Bearer\"); pm.expect(j.user.role).to.eql(\"Administrator\"); });",
+                  "pm.collectionVariables.set(\"admin_token\", pm.response.json().access_token);",
+                  "pm.collectionVariables.set(\"admin_id\", pm.response.json().user.id);"
+                ]
+              }
             }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/users",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "users"
-          ]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "login"
+              ]
+            },
+            "description": "Logs in with admin_identifier/admin_password from the environment and stores admin_token and admin_id for the other requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{admin_identifier}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "Get All Users As Regular User",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "1 Registration",
+      "description": "POST /TonyAbiHaidar/users/register",
+      "item": [
+        {
+          "name": "Register a Regular User",
+          "event": [
             {
-              "key": "token",
-              "value": "ltsk7usT86ZB0CgggF-rVMOCB-Yoi64UcE9qQna1GaI",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Profile is returned without password data\", function () { const j = pm.response.json(); pm.expect(j.role).to.eql(\"Regular User\"); pm.expect(j).to.not.have.property(\"password\"); pm.expect(j).to.not.have.property(\"password_hash\"); });",
+                  "pm.collectionVariables.set(\"user_id\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"username\", pm.response.json().username);"
+                ]
+              }
             }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/users",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "users"
-          ]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "register"
+              ]
+            },
+            "description": "Creates a new account. Public registration always yields the Regular User role. Password is hashed (never returned). Expected HTTP 201 with the public profile.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman User\",\n  \"username\": \"pm{{run_id}}\",\n  \"email\": \"pm{{run_id}}@example.com\",\n  \"password\": \"{{test_password}}\",\n  \"department\": \"IT\",\n  \"role\": \"Regular User\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register with a duplicate username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "register"
+              ]
+            },
+            "description": "Registration is rejected when the username (or email) already exists. Expected HTTP 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Duplicate\",\n  \"username\": \"pm{{run_id}}\",\n  \"email\": \"pm{{run_id}}@example.com\",\n  \"password\": \"{{test_password}}\",\n  \"department\": \"IT\",\n  \"role\": \"Regular User\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register with an invalid email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "register"
+              ]
+            },
+            "description": "Validation: email must be well formed. Expected HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Bad\",\n  \"username\": \"pm{{run_id}}bad\",\n  \"email\": \"not-an-email\",\n  \"password\": \"{{test_password}}\",\n  \"department\": \"IT\",\n  \"role\": \"Regular User\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register with a weak password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "register"
+              ]
+            },
+            "description": "Validation: password must be at least 12 characters. Expected HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Weak\",\n  \"username\": \"pm{{run_id}}weak\",\n  \"email\": \"pm{{run_id}}weak@example.com\",\n  \"password\": \"short\",\n  \"department\": \"IT\",\n  \"role\": \"Regular User\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Anonymous caller registers as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "register"
+              ]
+            },
+            "description": "Privilege escalation attempt: only an authenticated Administrator may create privileged accounts. Expected HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Escalate\",\n  \"username\": \"pm{{run_id}}esc\",\n  \"email\": \"pm{{run_id}}esc@example.com\",\n  \"password\": \"{{test_password}}\",\n  \"department\": \"IT\",\n  \"role\": \"Administrator\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Administrator registers a Security Analyst",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Role is Security Analyst\", function () { pm.expect(pm.response.json().role).to.eql(\"Security Analyst\"); });",
+                  "pm.collectionVariables.set(\"analyst_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "register"
+              ]
+            },
+            "description": "An Administrator may create accounts with any role. Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Analyst\",\n  \"username\": \"pm{{run_id}}an\",\n  \"email\": \"pm{{run_id}}an@example.com\",\n  \"password\": \"{{test_password}}\",\n  \"department\": \"IT\",\n  \"role\": \"Security Analyst\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Administrator registers an Auditor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Role is Auditor\", function () { pm.expect(pm.response.json().role).to.eql(\"Auditor\"); });",
+                  "pm.collectionVariables.set(\"auditor_id\", pm.response.json().id);",
+                  "pm.collectionVariables.set(\"auditor_username\", pm.response.json().username);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "register"
+              ]
+            },
+            "description": "An Administrator may create an Auditor. Expected HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Auditor\",\n  \"username\": \"pm{{run_id}}au\",\n  \"email\": \"pm{{run_id}}au@example.com\",\n  \"password\": \"{{test_password}}\",\n  \"department\": \"IT\",\n  \"role\": \"Auditor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "Retrieve an existing user",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "2 Login",
+      "description": "POST /TonyAbiHaidar/users/login",
+      "item": [
+        {
+          "name": "Login as the Regular User",
+          "event": [
             {
-              "key": "token",
-              "value": "EkIelZhZrIXn1gkfddvdMBKzbnlCO0CnrXeOT20HzZ0",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Token returned\", function () { pm.expect(pm.response.json().access_token).to.be.a(\"string\").and.not.empty; });",
+                  "pm.collectionVariables.set(\"user_token\", pm.response.json().access_token);"
+                ]
+              }
             }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/users/johnsmith",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "users",
-            "johnsmith"
-          ]
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "login"
+              ]
+            },
+            "description": "Authenticates with username or email plus password and returns an 8-hour opaque bearer token. Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"pm{{run_id}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login as the Auditor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"auditor_token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "login"
+              ]
+            },
+            "description": "Logs in the Auditor created above. Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"pm{{run_id}}au\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login with an invalid password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "login"
+              ]
+            },
+            "description": "Wrong credentials are rejected without revealing which field was wrong; a LOGIN_FAILURE audit event is recorded. Expected HTTP 401.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"pm{{run_id}}\",\n  \"password\": \"WrongPassword!999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login with missing credentials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "login"
+              ]
+            },
+            "description": "Both identifier and password are required. Expected HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"pm{{run_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "Retrieve a nonexistent username",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "3 Read users",
+      "description": "GET /TonyAbiHaidar/users and /TonyAbiHaidar/users/<username>",
+      "item": [
+        {
+          "name": "List all users as Administrator",
+          "event": [
             {
-              "key": "token",
-              "value": "EkIelZhZrIXn1gkfddvdMBKzbnlCO0CnrXeOT20HzZ0",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns an array\", function () { pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty; });"
+                ]
+              }
             }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/users/kora",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "users",
-            "kora"
-          ]
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users"
+              ]
+            },
+            "description": "Returns public profiles for every user. Allowed roles: Administrator, Auditor. Expected HTTP 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List all users as Auditor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users"
+              ]
+            },
+            "description": "Auditors have read access to the user list. Expected HTTP 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditor_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List all users as Regular User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users"
+              ]
+            },
+            "description": "Regular Users may not list accounts. Expected HTTP 403 (and an ACCESS_DENIED audit event).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List all users without a token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users"
+              ]
+            },
+            "description": "Missing bearer token. Expected HTTP 401.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve a user by username as Administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Username matches\", function () { pm.expect(pm.response.json().username).to.eql(pm.collectionVariables.get(\"username\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{username}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{username}}"
+              ]
+            },
+            "description": "Returns one public profile. Expected HTTP 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve own profile as Regular User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{username}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{username}}"
+              ]
+            },
+            "description": "A Regular User may read only their own profile. Expected HTTP 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve a nonexistent username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/doesnotexist{{run_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "doesnotexist{{run_id}}"
+              ]
+            },
+            "description": "Unknown username. Expected HTTP 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regular User reads another user's profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{auditor_username}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{auditor_username}}"
+              ]
+            },
+            "description": "Regular Users cannot read other accounts. Expected HTTP 403.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "Regular User accesses another user's profile",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "4 Update profile",
+      "description": "PUT /TonyAbiHaidar/users/<id>",
+      "item": [
+        {
+          "name": "Update own profile as Regular User",
+          "event": [
             {
-              "key": "token",
-              "value": "EkIelZhZrIXn1gkfddvdMBKzbnlCO0CnrXeOT20HzZ0",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Fields updated\", function () { const j = pm.response.json(); pm.expect(j.full_name).to.eql(\"Postman User Renamed\"); pm.expect(j.department).to.eql(\"Finance\"); });"
+                ]
+              }
             }
-          ]
-        },
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/users/admin",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "users",
-            "admin"
-          ]
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{user_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Any user may change their own full_name, email and department. Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman User Renamed\",\n  \"department\": \"Finance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regular User updates another user's profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{auditor_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{auditor_id}}"
+              ]
+            },
+            "description": "Users cannot edit other accounts. Expected HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"Hacked\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regular User tries to give themselves the Administrator role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{user_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Only administrators may change role or account status. Expected HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Administrator\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update with an unsupported field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{user_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Only full_name, email, department, role and account_status can be updated. Expected HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "Update user",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "5 Role and status management (Administrator)",
+      "description": "Admin assigns/updates/removes roles and suspends accounts; each change is audited (ROLE_CHANGED).",
+      "item": [
+        {
+          "name": "Administrator assigns the Security Analyst role",
+          "event": [
             {
-              "key": "token",
-              "value": "EkIelZhZrIXn1gkfddvdMBKzbnlCO0CnrXeOT20HzZ0",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Role is now Security Analyst\", function () { pm.expect(pm.response.json().role).to.eql(\"Security Analyst\"); });"
+                ]
+              }
             }
-          ]
-        },
-        "method": "PUT",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "\r\n{\r\n  \"full_name\": \"John Michael Smith\",\r\n  \"email\": \"john.michael@example.com\",\r\n  \"department\": \"Cybersecurity\"\r\n}\r\n  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/1",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "users",
-            "1"
-          ]
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{user_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Role change (assign/update). Administrator only. Takes effect on the next request and is recorded as a ROLE_CHANGED audit event. Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Security Analyst\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Administrator removes the role (back to Regular User)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Role is Regular User again\", function () { pm.expect(pm.response.json().role).to.eql(\"Regular User\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{user_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Role removal = reset to the least-privileged role, Regular User. Recorded as ROLE_CHANGED. Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Regular User\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign an invalid role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{user_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Role must be one of Administrator, Security Analyst, Auditor, Regular User. Expected HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Superuser\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Administrator changes their own role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{admin_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{admin_id}}"
+              ]
+            },
+            "description": "Safeguard: an administrator cannot change their own role or status, so the system always keeps an administrator. Expected HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Auditor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Role change for a nonexistent user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "999999"
+              ]
+            },
+            "description": "Unknown user id. Expected HTTP 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Auditor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Administrator suspends the account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Status is Suspended\", function () { pm.expect(pm.response.json().account_status).to.eql(\"Suspended\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{user_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "account_status can be Active, Inactive or Suspended (Administrator only). Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_status\": \"Suspended\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Suspended user cannot log in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "login"
+              ]
+            },
+            "description": "Suspended accounts are blocked at login. Expected HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"pm{{run_id}}\",\n  \"password\": \"{{test_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Administrator reactivates the account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{user_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Restores access. Expected HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_status\": \"Active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "Regular User tries to update another profile",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "6 Delete users",
+      "description": "DELETE /TonyAbiHaidar/users/<id>",
+      "item": [
+        {
+          "name": "Regular User deletes a user",
+          "event": [
             {
-              "key": "token",
-              "value": "Q2L9Hx2dtUVIAmG8gHmD3IrxE3xrneGbRAvZ9wAjssQ",
-              "type": "string"
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
             }
-          ]
-        },
-        "method": "PUT",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "\r\n{\r\n  \"full_name\": \"Ballout Jamil Hamza\",\r\n  \"email\": \"ballout.jamil@example.com\",\r\n  \"department\": \"Cybersecurity\"\r\n}\r\n  ",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/users/4",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "users",
-            "4"
-          ]
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{auditor_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{auditor_id}}"
+              ]
+            },
+            "description": "Only Administrators can delete accounts. Expected HTTP 403.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Administrator deletes the Auditor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/{{auditor_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "{{auditor_id}}"
+              ]
+            },
+            "description": "Removes the account. Expected HTTP 200.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Administrator deletes a nonexistent user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Error body uses the standard format\", function () { const j = pm.response.json(); pm.expect(j.status).to.eql(\"error\"); pm.expect(j.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/TonyAbiHaidar/users/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "TonyAbiHaidar",
+                "users",
+                "999999"
+              ]
+            },
+            "description": "Expected HTTP 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get(\"run_id\")) { pm.collectionVariables.set(\"run_id\", String(Date.now()).slice(-8)); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
     },
     {
-      "name": "Delete user as Regular User",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "ltsk7usT86ZB0CgggF-rVMOCB-Yoi64UcE9qQna1GaI",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/users/2",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "2"
-          ]
-        }
-      },
-      "response": []
+      "key": "admin_identifier",
+      "value": "admin",
+      "type": "string"
     },
     {
-      "name": "Delete another user as Administrator",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "EkIelZhZrIXn1gkfddvdMBKzbnlCO0CnrXeOT20HzZ0",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/users/1",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "users",
-            "1"
-          ]
-        }
-      },
-      "response": []
+      "key": "admin_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "run_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auditor_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "analyst_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auditor_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auditor_username",
+      "value": "",
+      "type": "string"
     }
   ]
 }

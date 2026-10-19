@@ -18,7 +18,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
             "auth": {
               "type": "noauth"
@@ -56,7 +56,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
             "auth": {
               "type": "noauth"
@@ -94,7 +94,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
             "auth": {
               "type": "noauth"
@@ -132,7 +132,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
             "auth": {
               "type": "noauth"
@@ -170,7 +170,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{identity_base}}/users/login",
+            "url": "{{identity_base}}/TonyAbiHaidar/users/login",
             "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
             "auth": {
               "type": "noauth"
@@ -202,7 +202,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{identity_base}}/assets",
+            "url": "{{assets_base}}/TonyAbiHaidar/assets",
             "description": "Capture the actual response as instructed in docs/majd-services/api.md. Expected responses are assertions, not execution evidence.",
             "auth": {
               "type": "bearer",
@@ -237,7 +237,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{identity_base}}/assets",
+            "url": "{{assets_base}}/TonyAbiHaidar/assets",
             "description": "Optional: owner_id must be an existing user ID. Skip if using an existing asset. This creates a labelled lab asset; it does not scan a host.",
             "auth": {
               "type": "bearer",
