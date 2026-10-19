@@ -37,7 +37,7 @@ Errors follow {status:error,message:...}: 400 validation;401 invalid/missing aut
 
 ## Persistence and delivery
 
-notifications contains id(PK), user_id(FK users, RESTRICT), title,message,notification_type,severity,
+notifications contains id(PK), user_id(FK users, ON DELETE CASCADE: deleting an account removes its notifications; existing databases are upgraded in place by init-db), title,message,notification_type,severity,
 status,created_at,read_at and nullable event_id(FK notification_events, RESTRICT). CHECK constraints
 enforce values and coherent status/read dates. UNIQUE(event_id,user_id) prevents duplicates per
 recipient. Indexes support user/creation order, type, severity and status. User deletion remains

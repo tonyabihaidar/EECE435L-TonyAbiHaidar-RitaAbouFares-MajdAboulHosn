@@ -29,11 +29,11 @@ The collections cover the 18 public endpoints for Threat Intelligence, Security 
 
 ## Collections
 
-- `security-services.postman_collection.json`: 76 requests for core endpoint verification.
-- `security-services-evidence.postman_collection.json`: 101 requests, including the core collection and supplemental threat types, source operations, automatic audit events, date boundaries, pagination, and report comparisons.
+- `UserServiceAPI.json`, `AssetServiceAPI.json`, `IncidentServiceAPI.json` (Tony Abi Haidar): Services 1-3, run with `local.postman_environment.json`.
+- `security-services.postman_collection.json`: core endpoint verification for Services 4-6 (Rita Abou Fares).
 - `local.postman_environment.json`: local environment template with blank credentials.
 
-Import one collection and the environment, select **Security Services — Local**, and follow the numbered folders in order. The expanded collection already contains the core requests; running both is unnecessary for one verification sequence.
+Import a collection and the environment, select **Security Services — Local**, and follow the numbered folders in order.
 
 ## Prerequisites
 
@@ -49,17 +49,8 @@ Fill only private local environment values:
 | `identity_base`, `threats_base`, `audit_base`, `reports_base` | Service origins, without route paths |
 | `incidents_collection_url` | Actual incident collection URL; default `http://127.0.0.1:5008/TonyAbiHaidar/incidents` |
 | `expected_summary_status`, `expected_incidents_status` | `200` when the real incident dependency is available |
-| `expected_vulnerabilities_status` | `503` until the real vulnerability service is integrated |
+| `expected_vulnerabilities_status` | `200` now that the Vulnerability service (Majd Aboul Hosn, port 5004) is integrated; use `503` only when deliberately testing a missing dependency |
 
-For the expanded collection, add `evidence_file_sha256` privately before each complete run. Generate a fresh benign local file and calculate its actual SHA-256:
-
-```powershell
-$EvidenceFile = Join-Path $env:TEMP ('security-lab-' + [guid]::NewGuid().ToString() + '.txt')
-Set-Content -LiteralPath $EvidenceFile -Value ('Benign evidence ' + [DateTimeOffset]::UtcNow.ToString('o'))
-(Get-FileHash -LiteralPath $EvidenceFile -Algorithm SHA256).Hash.ToLowerInvariant()
-```
-
-The hash represents benign lab input, not a claim of malicious content. Reusing an already stored indicator correctly returns `409`, so it cannot demonstrate another successful creation.
 
 ## Execution order
 
@@ -67,7 +58,6 @@ The hash represents benign lab input, not a claim of malicious content. Reusing 
 2. Threat requests create, read, search, and update the returned indicator and test error cases.
 3. Audit requests create a manual record and test reads, searches, user histories, automatic events, permissions, and immutability.
 4. Report permission checks generate their own audit events. Finish them before collecting calculation baselines.
-5. In the expanded collection, run the supplemental source operations and audit/date checks in order.
 6. Capture all actual data baselines, then generate reports without intervening writes, failed logins, denied requests, or audit replay.
 7. Cleanup deletes only the returned primary threat and manual log and checks missing-resource responses.
 
@@ -79,7 +69,7 @@ Expected error responses can pass assertions. Auditor threat search is denied un
 
 Audit `date=YYYY-MM-DD` selects a UTC day. Offset-aware `from` is inclusive and `to` exclusive. Threat reports use a seven-day UTC recent window. All report comparisons follow available pagination and use actual baseline records.
 
-Unavailable dependencies must return explicit errors rather than invented zero totals. The vulnerability `503` verifies missing-dependency handling and does not establish successful vulnerability aggregation. After real integration, configure the vulnerability URL and change the expected status to `200`.
+Unavailable dependencies must return explicit errors rather than invented zero totals. The vulnerability `503` verifies missing-dependency handling and does not establish successful vulnerability aggregation. The shared environment is already configured for real integration (`vulnerabilities_collection_url` points at port 5004 and the expected status is `200`).
 
 To test threat dependency failure, finish normal comparisons first, stop only the threat process, set `expected_threat_dependency_status=503`, and send the dedicated dependency-check request. Restart threats and restore `200` afterwards. Timeouts (`504`) and malformed upstream data (`502`) require a real controlled condition; the collection cannot manufacture those conditions by changing an expected status.
 

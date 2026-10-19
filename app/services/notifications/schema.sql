@@ -5,9 +5,10 @@ CREATE TABLE IF NOT EXISTS notification_events (
     recipient_count INTEGER NOT NULL CHECK(recipient_count >= 0),
     received_at TEXT NOT NULL
 );
+-- Notifications are personal to a user: deleting an account removes them (receipts and audit logs remain).
 CREATE TABLE IF NOT EXISTS notifications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title TEXT NOT NULL CHECK(length(trim(title)) BETWEEN 1 AND 255),
     message TEXT NOT NULL CHECK(length(trim(message)) BETWEEN 1 AND 4096),
     notification_type TEXT NOT NULL CHECK(notification_type IN
