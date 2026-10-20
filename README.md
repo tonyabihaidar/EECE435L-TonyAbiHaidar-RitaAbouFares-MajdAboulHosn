@@ -1,80 +1,72 @@
-# Security Incident Detection and Response Management System (Backend)
+# Security Incident Detection and Response Management System
 
-Sprint 1 backend for EECE435L Software Tools Lab (AUB). Nine independent Flask REST services share one SQLite database, authenticate with bearer tokens, and write security-relevant events to an immutable audit log.
+**EECE435L — Software Tools Lab | Sprint 1 | American University of Beirut**
 
-| Team member | Services |
-|---|---|
-| Tony Abi Haidar | 1 Users, 2 Assets, 3 Incidents |
-| Rita Abou Fares | 4 Threat Intelligence, 5 Security Audit Logging, 6 Security Reports |
-| Majd Aboul Hosn | 7 Vulnerability Management, 8 Notification Management, 9 Playbook Management |
+This is a backend application for keeping track of cybersecurity incidents in an organization. Instead of storing reports in scattered emails or spreadsheets, employees can report incidents, security staff can investigate them, and administrators can manage the related people and systems. The application also tracks threats, vulnerabilities, actions taken, and security activity.
 
-## Services
+The project focuses on **REST APIs**, not a graphical website. You interact with the system using **Postman** (or another HTTP client).
 
-Every route contains its owner's full name, as the assignment requires.
+## What we wanted to achieve
 
-| # | Service | Default URL | Route prefix | Run command |
-|---|---|---|---|---|
-| 1 | Users / Identity | `http://127.0.0.1:5000` | `/TonyAbiHaidar/users` | `run_service.py identity` |
-| 2 | Assets | `http://127.0.0.1:5007` | `/TonyAbiHaidar/assets` | `run_service.py assets` |
-| 3 | Incidents (and investigation notes) | `http://127.0.0.1:5008` | `/TonyAbiHaidar/incidents` | `run_service.py incidents` |
-| 4 | Threat Intelligence | `http://127.0.0.1:5001` | `/RitaAbouFares/threats` | `run_service.py threats` |
-| 5 | Security Audit Logging | `http://127.0.0.1:5002` | `/RitaAbouFares/logs` | `run_service.py audit` |
-| 6 | Security Reports | `http://127.0.0.1:5003` | `/RitaAbouFares/reports` | `run_service.py reports` |
-| 7 | Vulnerability Management | `http://127.0.0.1:5004` | `/MajdAboulHosn/vulnerabilities` | `run_service.py vulnerabilities` |
-| 8 | Notification Management | `http://127.0.0.1:5005` | `/MajdAboulHosn/notifications` | `run_service.py notifications` |
-| 9 | Playbook Management | `http://127.0.0.1:5006` | `/MajdAboulHosn/playbooks` | `run_service.py playbooks` |
+- Give employees a straightforward way to report security problems.
+- Help security teams record, investigate, and follow incidents from opening to closure.
+- Keep an inventory of company assets and their security risks.
+- Restrict actions based on a person's role and keep an audit trail of important events.
+- Provide reports, notifications, and response playbooks to support day-to-day security work.
 
-Each service runs as its own process. Every service except identity authenticates callers through the identity API and never reads the `users` or `sessions` tables directly. Incidents validates reporters and analysts through the identity API and affected assets through the assets API (`GET /TonyAbiHaidar/assets/internal/{id}`, protected by the shared `X-Service-Token`, because Regular Users may report incidents but may not read assets). Reports and the vulnerability, notification and playbook services also use HTTP APIs for cross-service data. Reports have no table.
+## The team and work distribution
 
-API documentation:
+Each member was responsible for designing, implementing, documenting, and testing three services. We then integrated the services into one application ecosystem.
 
-- [Users, Assets and Incidents](docs/security-services/users-assets-incidents-api.md) (Tony Abi Haidar)
-- [Threats, Audit Logs and Reports](docs/security-services/api.md) (Rita Abou Fares)
-- [Vulnerabilities](docs/majd-services/api.md), [Notifications](docs/majd-services/service8.md), [Playbooks](docs/majd-services/service9.md) (Majd Aboul Hosn)
+| Team member | Services and responsibilities |
+| --- | --- |
+| **Tony Abi Haidar** | **1. Users and Identity** — accounts, login, and roles; **2. Assets** — asset inventory and search; **3. Incidents** — incident reporting, assignment, status updates, and investigation notes. |
+| **Rita Abou Fares** | **4. Threat Intelligence** — known malicious indicators; **5. Security Audit Logging** — security activity history; **6. Security Reports** — summary and detailed reports. |
+| **Majd Aboul Hosn** | **7. Vulnerabilities** — security weaknesses and remediation status; **8. Notifications** — alerts and user notifications; **9. Playbooks** — predefined response procedures and actions. |
 
-## Requirements
+## How the system works
 
-- Python 3.10 or newer
-- Git
-- PowerShell for the commands below
-- Postman (Newman optional) for API verification
+The nine services run separately on different local ports, but use the same SQLite database by default. Services communicate through HTTP APIs when they need information from another service. Users first authenticate through the Identity service and then send their access token to protected endpoints. Permissions depend on whether they are an **Administrator**, **Security Analyst**, **Auditor**, or **Regular User**.
 
-## Installation
+An example workflow is: an employee reports a suspicious email → a security administrator assigns an analyst → the analyst adds investigation notes and advances the incident through its allowed statuses → the system records relevant security actions in the audit log. Notifications can also be enabled.
 
-Open PowerShell in the repository root:
+## Services and addresses
+
+| # | Service | Port | API prefix | Launch name |
+| --- | --- | --- | --- | --- |
+| 1 | Users and Identity | 5000 | `/TonyAbiHaidar/users` | `identity` |
+| 2 | Assets | 5007 | `/TonyAbiHaidar/assets` | `assets` |
+| 3 | Incidents | 5008 | `/TonyAbiHaidar/incidents` | `incidents` |
+| 4 | Threat Intelligence | 5001 | `/RitaAbouFares/threats` | `threats` |
+| 5 | Audit Logging | 5002 | `/RitaAbouFares/logs` | `audit` |
+| 6 | Reports | 5003 | `/RitaAbouFares/reports` | `reports` |
+| 7 | Vulnerabilities | 5004 | `/MajdAboulHosn/vulnerabilities` | `vulnerabilities` |
+| 8 | Notifications | 5005 | `/MajdAboulHosn/notifications` | `notifications` |
+| 9 | Playbooks | 5006 | `/MajdAboulHosn/playbooks` | `playbooks` |
+
+All addresses start with `http://127.0.0.1:` followed by the port shown above. For example, Users login is `POST http://127.0.0.1:5000/TonyAbiHaidar/users/login`.
+
+## How to install and run it (Windows PowerShell)
+
+You need **Python 3.10 or newer** and **Postman**. Run these commands from the project folder.
+
+**1. Set up Python and install packages:**
 
 ```powershell
 py -3 -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c requirements-lock.txt
-if (-not (Test-Path -LiteralPath '.env')) {
-    Copy-Item -LiteralPath '.env.example' -Destination '.env'
-}
+Copy-Item .env.example .env
 ```
 
-Use an installed Python 3.10+ interpreter in place of `py -3` if the Windows launcher is unavailable. Runtime-only installations can use `requirements.txt` with the same constraints file.
-
-## Configuration
-
-Edit the local `.env` (never commit it). Generate private random values with:
+If `.env` already exists, keep it rather than overwriting it. Open `.env` and set private, randomly generated values for service-to-service authentication, especially `AUDIT_INGEST_TOKEN`, `NOTIFICATION_INGEST_TOKEN`, and `NOTIFICATION_IDENTITY_TOKEN`. You can generate a random value with:
 
 ```powershell
 & .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-| Setting | Purpose |
-|---|---|
-| `AUDIT_INGEST_TOKEN` | Shared key that lets every service deliver audit events (`X-Service-Token`). Required for automatic audit logging. |
-| `NOTIFICATION_INGEST_TOKEN`, `NOTIFICATION_IDENTITY_TOKEN` | Two different private keys for Service 8 (event ingestion and restricted user lookup). Do not reuse the audit key. |
-| `NOTIFICATIONS_ENABLED` | `false` by default; set to `true` after initializing Service 8 and setting both keys to turn on automatic notifications. |
-| `*_DATABASE` | SQLite file per service; all default to `instance/security.db` so foreign keys can be enforced. |
-| `*_URL`, `*_API_URL` | Where each service finds the others (defaults use ports 5000-5008 as in the table above). |
-| `*_OUTBOX` | Local retry queues for audit and notification deliveries (separate files per producer). |
+Use different values for these tokens. Keep `.env` private and out of GitHub. Notifications are **off by default**; set `NOTIFICATIONS_ENABLED=true` once their required keys and service are configured.
 
-`.env.example` lists every variable with its default. No password or service key belongs in source control or exported API collections. Run commands from the repository root; process environment variables take precedence over `.env`. If a port changes, update every matching URL and restart the affected processes.
-
-## Database initialization
-
-Back up an existing database first. Initialize in this order (identity first, because other services create foreign keys to `users`; audit before Service 7-9 migrations):
+**2. Create the database tables (on a new database):**
 
 ```powershell
 & .\.venv\Scripts\python.exe -m flask --app 'app:create_app' init-db
@@ -88,27 +80,15 @@ New-Item -ItemType Directory -Force -Path backups | Out-Null
 & .\.venv\Scripts\python.exe -m flask --app 'app.services.playbooks:create_app' init-db --backup '.\backups\pre-service9.db'
 ```
 
-The initializers add missing schema and keep existing records. Existing audit databases created before Services 7-9 need the backed-up migrations `migrate-service7`, `migrate-service8` and `migrate-service9` on the audit application (see the [Majd service docs](docs/majd-services/schema.md)); a fresh audit database already supports all nine service names. `init-db` for notifications upgrades an older `notifications` table so deleting a user also deletes that user's notifications.
-
-If no usable administrator exists, create one interactively:
+For an *existing* database, make a backup and review the migration instructions in [`docs/majd-services/schema.md`](docs/majd-services/schema.md) before changing its tables. To create a first administrator safely, run:
 
 ```powershell
 & .\.venv\Scripts\python.exe -m flask --app 'app:create_app' create-admin
 ```
 
-### Database deliverables
+Follow the interactive prompts. Never share the password.
 
-`database/schema.sql` (13 tables, primary and foreign keys, CHECK constraints, indexes, audit triggers), `database/sample_data.sql` and `database/queries.sql` are the SQL deliverables. Build a throw-away database from them and verify every foreign key with:
-
-```powershell
-& .\.venv\Scripts\python.exe scripts\load_database.py --db instance\demo.db --sample --force
-```
-
-The [database design](docs/security-services/database.md) contains the ER diagram, table list, relationships and design decisions; the [persistence notes](docs/security-services/schema.md) cover audit and outbox details.
-
-## Running the applications
-
-Open one PowerShell terminal per service at the repository root. Start audit and identity first, then the rest:
+**3. Start each service in a separate PowerShell window** (all opened in the project folder). Start Audit and Identity first, then the others:
 
 ```powershell
 & .\.venv\Scripts\python.exe run_service.py audit
@@ -122,72 +102,47 @@ Open one PowerShell terminal per service at the repository root. Start audit and
 & .\.venv\Scripts\python.exe run_service.py playbooks
 ```
 
-The launcher binds to `127.0.0.1`; use `--port <number>` to override a port and update dependent URLs.
+**Important:** These are **nine separate commands**, not a single script to paste into one terminal. Each running service occupies its terminal until you stop it. You can use `--port NUMBER` to change a port, but must also update any corresponding service URLs in `.env`.
 
-## Authentication and authorization
+## How to use the APIs in Postman
 
-Send `POST /TonyAbiHaidar/users/login` to the identity application:
+1. Import the appropriate **collection JSON file** from `postman/` and the matching environment JSON file. Collections for all nine services are provided.
+2. Register a regular account or use an account created by the administrator. To log in, send `POST http://127.0.0.1:5000/TonyAbiHaidar/users/login` with JSON:
 
-```json
-{
-  "identifier": "<existing username or email>",
-  "password": "<private password>"
-}
-```
+   ```json
+   { "identifier": "your_username", "password": "your_password" }
+   ```
 
-Use the returned `access_token` as `Authorization: Bearer <access_token>`. Tokens are opaque sessions with an eight-hour lifetime. Roles are `Administrator`, `Security Analyst`, `Auditor` and `Regular User`; permissions are enforced on the server and the per-service matrices are in the API documents linked above. In short:
+3. Copy the `access_token` in the response. On protected requests, choose **Authorization → Bearer Token** in Postman and paste it (equivalent to `Authorization: Bearer YOUR_TOKEN`). Tokens normally expire after eight hours.
+4. Try operations allowed for the account's role. For instance, administrators can add assets, regular users can report incidents, and analysts can update assigned incident investigations. You should receive a permission error if your role is not allowed.
+5. See `postman/README.md` for which collection goes with which service and how to run the test scenarios. Imported example requests can modify the database; use development data.
 
-- Administrators manage users, assets, threats, vulnerabilities and playbooks and may assign, change and remove roles with `PUT /TonyAbiHaidar/users/{id}` (`role`, `account_status`); each change is audited as `ROLE_CHANGED`.
-- Security Analysts work incidents, investigation notes, threats, vulnerabilities and playbook actions; Auditors have read access to audit logs, threats and reports; Regular Users report incidents and manage their own notifications.
-- Trusted service-to-service calls use `X-Service-Token`, separate from bearer authentication.
+**Example — report an incident** (as an Administrator or Regular User): send `POST` to `http://127.0.0.1:5008/TonyAbiHaidar/incidents` with a bearer token and the required incident fields specified in [`docs/security-services/users-assets-incidents-api.md`](docs/security-services/users-assets-incidents-api.md). The response includes the new incident's information. A later authorized request can assign it, add investigation notes, and advance its status in order: **Open → Under Investigation → Mitigated → Resolved → Closed**.
 
-## Audit logging and notifications
+For exact request fields, sample responses, permitted roles, and errors, use the [API reference for Services 1–3](docs/security-services/users-assets-incidents-api.md), [Services 4–6](docs/security-services/api.md), and [Services 7–9](docs/majd-services/api.md).
 
-- Users, assets, incidents, threats, reports, vulnerabilities and playbooks write audit events (login, user changes, role changes, incident updates, deletions and so on). `logs.user_id` is a foreign key to `users(id)` (`ON DELETE SET NULL`), so deleting an account never deletes its audit history. Audit records cannot be updated or deleted.
-- Service 8 creates notifications for new accounts, incident assignment and Critical incidents, threats and vulnerabilities once `NOTIFICATIONS_ENABLED=true`. Notifications belong to a user and are removed with that user.
-- A failed delivery never fails the business operation; it is kept in the producer's outbox and retried with the producer's CLI:
+## Database, security, and testing
 
-```powershell
-& .\.venv\Scripts\python.exe -m flask --app 'app:create_app' flush-audit --limit 100
-& .\.venv\Scripts\python.exe -m flask --app 'app.services.threats:create_app' flush-audit --limit 100
-& .\.venv\Scripts\python.exe -m flask --app 'app.services.incidents:create_app' flush-notifications --limit 100
-```
+- **Database:** SQLite; table creation, sample data, and example queries are in `database/`. The [database design guide](docs/security-services/database.md) includes the ER diagram, keys, and relationships. For a disposable sample database, use `python scripts/load_database.py --db instance/demo.db --sample --force`.
+- **Security:** Passwords are stored as hashes; protected APIs require an access token; permissions are checked by role; input is validated; unauthorized requests and important actions can be audited. Audit records are designed to be non-editable.
+- **Notifications:** Can be enabled with the configuration described above. Failed audit/notification delivery may be queued for retry; the [original technical documentation](docs/security-services/schema.md) explains the outbox limitation.
+- **Automated tests:** Run `& .\.venv\Scripts\python.exe -B -m pytest tests -q -p no:cacheprovider` after installing dependencies.
+- **Manual tests:** Use Postman collections and save actual request/response screenshots, including both successful and rejected requests, as required by the assignment.
+- **Sphinx documentation:** Sources are in `docs/`. To build HTML documentation, install Sphinx if needed and use `sphinx-build -b html docs docs/_build/html`.
 
-Repeated event ids never create duplicate logs. Business writes and outbox writes use separate transactions, so a crash between them can lose an event.
-
-## Verification
-
-Automated tests (isolated databases, including live HTTP integration tests):
-
-```powershell
-& .\.venv\Scripts\python.exe -B -m pytest tests -q -p no:cacheprovider
-```
-
-Postman: import a collection and its environment from `postman/`, fill credentials only in private local values, and run the folders in order so IDs and tokens come from real responses.
-
-| Services | Collections |
-|---|---|
-| 1, 2, 3 (Tony) | `UserServiceAPI.json`, `AssetServiceAPI.json`, `IncidentServiceAPI.json` with `local.postman_environment.json` |
-| 4, 5, 6 (Rita) | `security-services.postman_collection.json` with `local.postman_environment.json` |
-| 7, 8, 9 (Majd) | `majd-service7/8/9.postman_collection.json` with the matching `majd-service*.postman_environment.json` |
-
-Set `expected_vulnerabilities_status=200` and the Service 7 URL in the local environment now that Service 7 exists. See the [Postman guide](postman/README.md). The collections create records in the target database, so use a development database. Automated results are not a substitute for the manual Postman evidence required by the assignment.
-
-## Project layout
+## Where to find everything
 
 ```text
-app/
-  common/                 Authentication, HTTP helpers, audit and notification integration
-  database/               Identity application connection and schema
-  services/
-    users/ assets/ incidents/                    Tony Abi Haidar
-    threats/ audit_logs/ reports/                Rita Abou Fares
-    vulnerabilities/ notifications/ playbooks/   Majd Aboul Hosn
-database/                 schema.sql, sample_data.sql, queries.sql
-docs/security-services/   API contracts, database design, ER diagram
-docs/majd-services/       Services 7-9 API, schema, implementation, testing
-postman/                  Collections and environments
-scripts/                  load_database.py and helpers
-tests/                    Unit and HTTP integration tests
-run_service.py            Launcher for each service
+app/                       Flask services and shared helpers
+  services/                Code for all nine services
+  common/                  Authentication and service communication
+  database/                Database access used by Identity
+database/                  Schema, sample records, example queries
+docs/                      API guides, database/architecture notes, Sphinx docs
+postman/                   Postman collections, environments, screenshots
+scripts/                   Database helper scripts
+tests/                     Automated tests
+run_service.py             Starts any of the nine services
+requirements*.txt          Python dependencies
+.env.example               Example local configuration
 ```
