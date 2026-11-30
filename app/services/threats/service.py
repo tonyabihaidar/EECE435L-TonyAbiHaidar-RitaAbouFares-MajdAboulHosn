@@ -72,7 +72,8 @@ class ThreatService:
 
     @staticmethod
     def _public(row):
-        return Threat.from_row(row).to_dict()
+        # Select only public fields, without allocating an intermediate dataclass.
+        return {field: row[field] for field in Threat.__dataclass_fields__}
 
     def create(self, data):
         json_object(data, allowed=CREATE_FIELDS, required=CREATE_FIELDS)
