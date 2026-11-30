@@ -2,7 +2,10 @@
 pipeline {
     agent any
     options { disableConcurrentBuilds() }
-    parameters { booleanParam(name: 'DEPLOY_LOCAL', defaultValue: false, description: 'Deploy to the prepared local demonstration environment') }
+    parameters {
+        booleanParam(name: 'DEPLOY_LOCAL', defaultValue: false, description: 'Deploy to the prepared local demonstration environment')
+        choice(name: 'DEPLOY_TARGET', choices: ['docker', 'directory'], description: 'Docker deployment or verified installation and HTTP smoke checks')
+    }
     stages {
         stage('Setup') {
             steps {
@@ -33,7 +36,7 @@ pipeline {
         }
         stage('Deploy') {
             when { expression { params.DEPLOY_LOCAL } }
-            steps { script { runPython('scripts/deploy_local.py') } }
+            steps { script { runPython(params.DEPLOY_TARGET == 'directory' ? 'scripts/deploy_ci.py' : 'scripts/deploy_local.py') } }
         }
     }
     post {
