@@ -1,4 +1,3 @@
-"""Vulnerability service package reserved for vulnerability management."""
 """Majd Aboul Hosn's independent Vulnerability Management application."""
 from pathlib import Path
 
@@ -12,6 +11,8 @@ def create_app(test_config=None):
     app = new_app("vulnerabilities", test_config)
     from app.services.vulnerabilities.routes import bp
     app.register_blueprint(bp)
+    from app.common.majd_errors import install_majd_error_handling
+    install_majd_error_handling(app, '/MajdAboulHosn/vulnerabilities')
 
     @app.cli.command("init-db")
     def init_db_command():

@@ -10,6 +10,8 @@ def create_app(test_config=None):
     app = new_app('playbooks', test_config)
     from app.services.playbooks.routes import bp
     app.register_blueprint(bp)
+    from app.common.majd_errors import install_majd_error_handling
+    install_majd_error_handling(app, '/MajdAboulHosn/playbooks')
 
     @app.cli.command('init-db')
     @click.option('--backup', required=True, type=click.Path(dir_okay=False))
