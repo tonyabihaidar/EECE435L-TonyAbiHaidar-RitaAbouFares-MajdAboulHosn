@@ -1,0 +1,49 @@
+// Lab 10 pipeline for Rita's services. Credentials remain on the local agent.
+pipeline {
+    agent any
+    options { disableConcurrentBuilds() }
+    parameters { booleanParam(name: 'DEPLOY_LOCAL', defaultValue: false, description: 'Deploy to the prepared local demonstration environment') }
+    stages {
+        stage('Setup') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh 'python3 -m venv .venv && .venv/bin/python -m pip install -r requirements-dev.txt -c requirements-sprint2-lock.txt'
+                    } else {
+                        bat 'py -3.12 -m venv .venv && .venv\\Scripts\\python -m pip install -r requirements-dev.txt -c requirements-sprint2-lock.txt'
+                    }
+                }
+            }
+        }
+        stage('Lint') {
+            steps { script { runPython('-m flake8 app/common app/services/threats app/services/audit_logs app/services/reports --select=F631,F7,F82 --show-source') } }
+        }
+        stage('Test') {
+            steps { script { runPython('-m pytest tests -q --junitxml=evidence/raw/jenkins-tests.xml') } }
+        }
+        stage('Coverage') {
+            steps { script { runPython('-m pytest tests -q --cov=app.services.threats --cov=app.services.audit_logs --cov=app.services.reports --cov=app.common.service_runtime --cov=app.common.monitoring --cov-branch --cov-fail-under=85 --cov-report=xml:evidence/raw/jenkins-coverage.xml --cov-report=html:evidence/raw/jenkins-coverage') } }
+        }
+        stage('Security Scan') {
+            steps { script { runPython('-m bandit -r app/common app/services/threats app/services/audit_logs app/services/reports -x .pybuilder,target -ll -f json -o evidence/raw/jenkins-bandit.json') } }
+        }
+        stage('Package') {
+            steps { script { for (service in ['threats', 'audit', 'reports']) { runPython("scripts/service_build.py ${service} package") } } }
+        }
+        stage('Deploy') {
+            when { expression { params.DEPLOY_LOCAL } }
+            steps { script { runPython('scripts/deploy_local.py') } }
+        }
+    }
+    post {
+        always {
+            junit allowEmptyResults: true, testResults: 'evidence/raw/jenkins-tests.xml'
+            archiveArtifacts allowEmptyArchive: true, artifacts: 'evidence/raw/jenkins-*.xml,evidence/raw/jenkins-bandit.json,app/services/*/target/security-*.zip'
+        }
+    }
+}
+
+def runPython(String arguments) {
+    if (isUnix()) { sh ".venv/bin/python ${arguments}" }
+    else { bat ".venv\\Scripts\\python ${arguments}" }
+}

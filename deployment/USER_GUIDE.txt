@@ -1,0 +1,30 @@
+Rita Abou Fares Security Services
+Sprint II installation guide
+
+The MSI installs a per-user Windows package. The DEB installs files under
+/opt/rita-security and a launcher under /usr/bin. Neither starts a server or
+adds credentials automatically. Python 3.12 is recommended for the application.
+
+Verify installation without starting the server:
+    python launch.py --verify
+
+Create a virtual environment and install runtime dependencies:
+    python -m venv .venv
+    .venv/Scripts/python launch.py --install-deps       (Windows)
+    .venv/bin/python launch.py --install-deps           (Linux)
+
+Set the service DATABASE, IDENTITY_URL, AUDIT_URL and AUDIT_INGEST_TOKEN
+environment variables using the repository .env.example as a field reference.
+Initialize a new database with Flask init-db before serving requests. Reports
+reads through the configured service APIs. Keep secrets outside package files.
+
+Start the installed service using the same virtual environment:
+    .venv/Scripts/python launch.py                     (Windows)
+    .venv/bin/python launch.py                         (Linux)
+
+The runtime extracts the verified manifest payload into the current
+user's local application data directory. SHA-256 integrity checks detect
+corruption; these packages are not digitally signed or trusted publisher claims.
+
+Uninstall through Windows Installed Apps or dpkg -r rita-security-SERVICE.
+User runtime data is retained and is not removed by the package uninstaller.
