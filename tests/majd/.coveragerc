@@ -1,0 +1,10 @@
+# Coverage settings for Majd Aboul Hosn's Service 7-9 suites.
+# build.py is PyBuilder configuration and build_src/ is its staged copy,
+# so neither counts as service code.
+[run]
+omit =
+    */build.py
+    */build_src/*
+
+[report]
+show_missing = True
