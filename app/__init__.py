@@ -40,6 +40,8 @@ def create_app(test_config=None):
 
     from app.services.users.routes import bp
     app.register_blueprint(bp)
+    from app.services.users.rate_limit import install_rate_limits
+    install_rate_limits(app)
 
     from app.common.identity_integration import install_identity_integration
     install_identity_integration(app)
