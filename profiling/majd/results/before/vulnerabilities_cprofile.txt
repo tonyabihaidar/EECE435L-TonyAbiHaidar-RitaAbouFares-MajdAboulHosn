@@ -1,66 +1,66 @@
 cProfile of the vulnerabilities workload (80 requests) - before
 
 === Top 25 by cumulative time ===
-         46331069 function calls (35328477 primitive calls) in 21.086 seconds
+         46323944 function calls (35321273 primitive calls) in 21.291 seconds
 
    Ordered by: cumulative time
-   List reduced from 656 to 25 due to restriction <25>
+   List reduced from 609 to 25 due to restriction <25>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-      2/1    0.001    0.000   21.086   21.086 workloads.py:121(replay)
-       80    0.000    0.000   21.084    0.264 test.py:1163(get)
-       80    0.001    0.000   21.083    0.264 testing.py:204(open)
-       80    0.001    0.000   21.067    0.263 test.py:1062(open)
-       80    0.001    0.000   21.065    0.263 test.py:984(run_wsgi_app)
-       80    0.001    0.000   21.051    0.263 test.py:1230(run_wsgi_app)
-   160/80    0.001    0.000   21.048    0.263 app.py:1529(__call__)
-   160/80    0.001    0.000   21.047    0.263 app.py:1479(wsgi_app)
-   160/80    0.001    0.000   21.008    0.263 app.py:904(full_dispatch_request)
-   160/80    0.001    0.000   21.001    0.263 app.py:879(dispatch_request)
-       80    0.000    0.000   20.999    0.262 service_runtime.py:298(wrapper)
-       80    0.352    0.004   20.429    0.255 service.py:81(list_all)
-  1000000    0.549    0.000   16.914    0.000 service.py:46(public)
-       40    0.151    0.004   16.215    0.405 routes.py:24(list_vulnerabilities)
-  1000000    0.242    0.000   11.342    0.000 models.py:23(to_dict)
-  1000000    0.439    0.000   11.100    0.000 dataclasses.py:1387(asdict)
-12000000/1000000    5.926    0.000   10.318    0.000 dataclasses.py:1411(_asdict_inner)
-  1000000    2.988    0.000    5.023    0.000 models.py:19(from_row)
-       40    0.038    0.001    4.783    0.120 routes.py:30(search_vulnerabilities)
-  1000000    2.080    0.000    3.346    0.000 dataclasses.py:1357(fields)
-       80    0.209    0.003    3.151    0.039 repository.py:24(list_all)
-  1000000    2.035    0.000    2.035    0.000 <string>:2(__init__)
-       80    1.644    0.021    1.644    0.021 {method 'fetchall' of 'sqlite3.Cursor' objects}
-12004240/12004160    1.061    0.000    1.062    0.000 {built-in method builtins.getattr}
- 12000000    1.030    0.000    1.030    0.000 dataclasses.py:1372(<genexpr>)
+      2/1    0.001    0.000   21.291   21.291 workloads.py:124(replay)
+       80    0.000    0.000   21.289    0.266 test.py:1163(get)
+       80    0.001    0.000   21.288    0.266 testing.py:204(open)
+       80    0.001    0.000   21.272    0.266 test.py:1062(open)
+       80    0.001    0.000   21.270    0.266 test.py:984(run_wsgi_app)
+       80    0.001    0.000   21.256    0.266 test.py:1230(run_wsgi_app)
+   160/80    0.001    0.000   21.253    0.266 app.py:1529(__call__)
+   160/80    0.001    0.000   21.252    0.266 app.py:1479(wsgi_app)
+   160/80    0.001    0.000   21.213    0.265 app.py:904(full_dispatch_request)
+   160/80    0.001    0.000   21.205    0.265 app.py:879(dispatch_request)
+       80    0.000    0.000   21.203    0.265 service_runtime.py:298(wrapper)
+       80    0.355    0.004   20.614    0.258 service.py:81(list_all)
+  1000000    0.555    0.000   17.241    0.000 service.py:46(public)
+       40    0.153    0.004   16.427    0.411 routes.py:24(list_vulnerabilities)
+  1000000    0.241    0.000   11.530    0.000 models.py:23(to_dict)
+  1000000    0.431    0.000   11.289    0.000 dataclasses.py:1387(asdict)
+12000000/1000000    5.988    0.000   10.513    0.000 dataclasses.py:1411(_asdict_inner)
+  1000000    3.009    0.000    5.155    0.000 models.py:19(from_row)
+       40    0.034    0.001    4.775    0.119 routes.py:30(search_vulnerabilities)
+  1000000    2.084    0.000    3.362    0.000 dataclasses.py:1357(fields)
+       80    0.203    0.003    3.007    0.038 repository.py:24(list_all)
+  1000000    2.147    0.000    2.147    0.000 <string>:2(__init__)
+       80    1.635    0.020    1.635    0.020 {method 'fetchall' of 'sqlite3.Cursor' objects}
+12004240/12004160    1.176    0.000    1.177    0.000 {built-in method builtins.getattr}
+ 12000000    1.042    0.000    1.042    0.000 dataclasses.py:1372(<genexpr>)
 
 
 
 === Top 20 by own (total) time ===
-         46331069 function calls (35328477 primitive calls) in 21.086 seconds
+         46323944 function calls (35321273 primitive calls) in 21.291 seconds
 
    Ordered by: internal time
-   List reduced from 656 to 20 due to restriction <20>
+   List reduced from 609 to 20 due to restriction <20>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-12000000/1000000    5.926    0.000   10.318    0.000 dataclasses.py:1411(_asdict_inner)
-  1000000    2.988    0.000    5.023    0.000 models.py:19(from_row)
-  1000000    2.080    0.000    3.346    0.000 dataclasses.py:1357(fields)
-  1000000    2.035    0.000    2.035    0.000 <string>:2(__init__)
-       80    1.644    0.021    1.644    0.021 {method 'fetchall' of 'sqlite3.Cursor' objects}
-12004240/12004160    1.061    0.000    1.062    0.000 {built-in method builtins.getattr}
- 12000000    1.030    0.000    1.030    0.000 dataclasses.py:1372(<genexpr>)
-      160    0.663    0.004    0.663    0.004 {built-in method _ssl.enum_certificates}
-  1000000    0.549    0.000   16.914    0.000 service.py:46(public)
-  1000000    0.439    0.000   11.100    0.000 dataclasses.py:1387(asdict)
-       80    0.352    0.004   20.429    0.255 service.py:81(list_all)
-  1000000    0.248    0.000    0.343    0.000 dataclasses.py:1375(_is_dataclass_instance)
-  1000000    0.242    0.000   11.342    0.000 models.py:23(to_dict)
-      160    0.239    0.001    0.687    0.004 {method 'execute' of 'sqlite3.Connection' objects}
-       80    0.209    0.003    3.151    0.039 repository.py:24(list_all)
-     4720    0.187    0.000    0.187    0.000 {method 'load_verify_locations' of '_ssl._SSLContext' objects}
-  2005040    0.181    0.000    0.181    0.000 {built-in method builtins.hasattr}
-       80    0.171    0.002    0.171    0.002 {method 'connect' of '_socket.socket' objects}
-       40    0.151    0.004   16.215    0.405 routes.py:24(list_vulnerabilities)
-  1000240    0.141    0.000    0.141    0.000 {function MultiDict.values at 0x0000014F83915EE0}
+12000000/1000000    5.988    0.000   10.513    0.000 dataclasses.py:1411(_asdict_inner)
+  1000000    3.009    0.000    5.155    0.000 models.py:19(from_row)
+  1000000    2.147    0.000    2.147    0.000 <string>:2(__init__)
+  1000000    2.084    0.000    3.362    0.000 dataclasses.py:1357(fields)
+       80    1.635    0.020    1.635    0.020 {method 'fetchall' of 'sqlite3.Cursor' objects}
+12004240/12004160    1.176    0.000    1.177    0.000 {built-in method builtins.getattr}
+ 12000000    1.042    0.000    1.042    0.000 dataclasses.py:1372(<genexpr>)
+      160    0.657    0.004    0.657    0.004 {built-in method _ssl.enum_certificates}
+  1000000    0.555    0.000   17.241    0.000 service.py:46(public)
+  1000000    0.431    0.000   11.289    0.000 dataclasses.py:1387(asdict)
+       80    0.355    0.004   20.614    0.258 service.py:81(list_all)
+  1000000    0.248    0.000    0.345    0.000 dataclasses.py:1375(_is_dataclass_instance)
+  1000000    0.241    0.000   11.530    0.000 models.py:23(to_dict)
+      160    0.228    0.001    0.581    0.004 {method 'execute' of 'sqlite3.Connection' objects}
+       80    0.203    0.003    3.007    0.038 repository.py:24(list_all)
+     4720    0.188    0.000    0.188    0.000 {method 'load_verify_locations' of '_ssl._SSLContext' objects}
+  2004880    0.182    0.000    0.183    0.000 {built-in method builtins.hasattr}
+       40    0.153    0.004   16.427    0.411 routes.py:24(list_vulnerabilities)
+  1000240    0.142    0.000    0.142    0.000 {function MultiDict.values at 0x00000128450E5EE0}
+       80    0.092    0.001    0.092    0.001 {method 'connect' of '_socket.socket' objects}
 
 

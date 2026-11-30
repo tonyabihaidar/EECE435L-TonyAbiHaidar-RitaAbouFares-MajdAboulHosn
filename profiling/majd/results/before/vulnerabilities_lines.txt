@@ -1,7 +1,7 @@
 line_profiler (80 requests) - before; times in ms
 Timer unit: 0.001 s
 
-Total time: 0.0133893 s
+Total time: 0.0135121 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\service_runtime.py
 Function: paginate at line 338
 
@@ -14,18 +14,18 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    342                                                       raise ApiError(400, f"{name} must be an integer between 1 and {maximum}")
    343                                                   return int(value)
    344        80          5.0      0.1     37.1      page = number("page", 1, 1_000_000)
-   345        80          1.2      0.0      9.2      size = number("page_size", 100, 500)
-   346        80          0.0      0.0      0.3      total = len(rows)
+   345        80          1.3      0.0      9.4      size = number("page_size", 100, 500)
+   346        80          0.1      0.0      0.4      total = len(rows)
    347        80          0.0      0.0      0.2      next_url = None
    348        80          0.1      0.0      0.5      if page * size < total:
    349        80          1.2      0.0      9.2          args = request.args.to_dict()
-   350        80          0.1      0.0      1.1          args.update(page=page + 1, page_size=size)
-   351        80          4.8      0.1     35.6          next_url = request.path + "?" + urlencode(args)
-   352       160          0.4      0.0      2.8      return {"items": rows[(page - 1) * size:page * size],
-   353        80          0.3      0.0      2.1              "pagination": {"page": page, "page_size": size, "total": total, "pages": math.ceil(total / size)},
+   350        80          0.2      0.0      1.2          args.update(page=page + 1, page_size=size)
+   351        80          4.8      0.1     35.3          next_url = request.path + "?" + urlencode(args)
+   352       160          0.4      0.0      2.7      return {"items": rows[(page - 1) * size:page * size],
+   353        80          0.3      0.0      2.0              "pagination": {"page": page, "page_size": size, "total": total, "pages": math.ceil(total / size)},
    354        80          0.0      0.0      0.2              "next": next_url}
 
-Total time: 39.1069 s
+Total time: 39.342 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\service.py
 Function: VulnerabilityService.list_all at line 81
 
@@ -42,9 +42,9 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     89                                                           clean[key] = positive_id(int(value), key)
     90                                                       else:
     91        40          0.3      0.0      0.0                  clean[key] = choice(value, key, SEVERITIES if key == 'severity' else NEXT)
-    92        80      39106.5    488.8    100.0          return [self.public(row) for row in self.repo.list_all(clean)]
+    92        80      39341.5    491.8    100.0          return [self.public(row) for row in self.repo.list_all(clean)]
 
-Total time: 2.08275 s
+Total time: 2.0953 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\repository.py
 Function: VulnerabilityRepository.list_all at line 24
 
@@ -54,10 +54,10 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     25        80          0.1      0.0      0.0          if set(filters) - self.FILTERS:
     26                                                       raise ValueError('Unsupported filter')
     27        80          0.3      0.0      0.0          where = ' AND '.join(key + '=?' for key in filters) or '1=1'
-    28       320        241.8      0.8     11.6          return self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
-    29       240       1840.5      7.7     88.4                                 ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
+    28       320        245.9      0.8     11.7          return self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
+    29       240       1849.0      7.7     88.2                                 ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
 
-Total time: 40.8523 s
+Total time: 41.0307 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\service_runtime.py
 Function: require_roles.<locals>.decorate.<locals>.wrapper at line 298
 
@@ -66,9 +66,9 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    298                                                   @wraps(fn)
    299                                                   def wrapper(*args, **kwargs):
    300        80          0.1      0.0      0.0              try:
-   301        80          1.0      0.0      0.0                  token = bearer_token()
+   301        80          1.1      0.0      0.0                  token = bearer_token()
    302        80          0.5      0.0      0.0                  resolver = current_app.config.get("IDENTITY_RESOLVER")
-   303        80       1436.2     18.0      3.5                  identity = resolver(token) if resolver else request_json(
+   303        80       1386.9     17.3      3.4                  identity = resolver(token) if resolver else request_json(
    304                                                               "GET", current_app.config["IDENTITY_URL"], token=token, service="identity")
    305        80          0.0      0.0      0.0                  if identity is None:
    306                                                               raise ApiError(401, "Invalid or expired token")
@@ -85,5 +85,5 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    317                                                               audit_event("ACCESS_DENIED", f"Denied {request.method} {route}", severity="Warning")
    318                                                               g.access_denied_audited = True
    319                                                           raise
-   320        80      39413.3    492.7     96.5              return fn(*args, **kwargs)
+   320        80      39641.0    495.5     96.6              return fn(*args, **kwargs)
 

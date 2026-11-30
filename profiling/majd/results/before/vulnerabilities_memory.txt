@@ -1,39 +1,39 @@
 memory_profiler / tracemalloc - vulnerabilities - before
-process RSS before workload: 78.3 MiB
-process RSS during workload: min 75.7 MiB, peak 87.6 MiB (717 samples, 10 ms interval)
-tracemalloc peak per request (first 10): 21844 KiB average, 21882 KiB max
+process RSS before workload: 79.1 MiB
+process RSS during workload: min 75.5 MiB, peak 80.4 MiB (726 samples, 10 ms interval)
+tracemalloc peak per request (first 10): 21844 KiB average, 21881 KiB max
 
 === Line-by-line memory of the key functions (3 requests) ===
 Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\service_runtime.py
 
 Line #    Mem usage    Increment  Occurrences   Line Contents
 =============================================================
-   338    79.67 MiB   237.79 MiB           3   def paginate(rows):
-   339    79.67 MiB    -0.82 MiB           9       def number(name, default, maximum):
-   340    79.67 MiB    -0.55 MiB           6           value = request.args.get(name, str(default))
-   341    79.67 MiB    -0.55 MiB           6           if len(value) > len(str(maximum)) or not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= maximum:
+   338    79.90 MiB   237.71 MiB           3   def paginate(rows):
+   339    79.90 MiB     0.00 MiB           9       def number(name, default, maximum):
+   340    79.90 MiB     0.00 MiB           6           value = request.args.get(name, str(default))
+   341    79.90 MiB     0.00 MiB           6           if len(value) > len(str(maximum)) or not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= maximum:
    342                                                     raise ApiError(400, f"{name} must be an integer between 1 and {maximum}")
-   343    79.67 MiB    -0.55 MiB           6           return int(value)
-   344    79.67 MiB    -0.27 MiB           3       page = number("page", 1, 1_000_000)
-   345    79.67 MiB    -0.27 MiB           3       size = number("page_size", 100, 500)
-   346    79.67 MiB    -0.27 MiB           3       total = len(rows)
-   347    79.67 MiB    -0.27 MiB           3       next_url = None
-   348    79.67 MiB    -0.27 MiB           3       if page * size < total:
-   349    79.67 MiB    -0.27 MiB           3           args = request.args.to_dict()
-   350    79.67 MiB    -0.27 MiB           3           args.update(page=page + 1, page_size=size)
-   351    79.67 MiB    -0.27 MiB           3           next_url = request.path + "?" + urlencode(args)
-   352    79.67 MiB    -0.55 MiB           6       return {"items": rows[(page - 1) * size:page * size],
-   353    79.67 MiB    -0.27 MiB           3               "pagination": {"page": page, "page_size": size, "total": total, "pages": math.ceil(total / size)},
-   354    79.67 MiB    -0.27 MiB           3               "next": next_url}
+   343    79.90 MiB     0.00 MiB           6           return int(value)
+   344    79.90 MiB     0.00 MiB           3       page = number("page", 1, 1_000_000)
+   345    79.90 MiB     0.00 MiB           3       size = number("page_size", 100, 500)
+   346    79.90 MiB     0.00 MiB           3       total = len(rows)
+   347    79.90 MiB     0.00 MiB           3       next_url = None
+   348    79.90 MiB     0.00 MiB           3       if page * size < total:
+   349    79.90 MiB     0.00 MiB           3           args = request.args.to_dict()
+   350    79.90 MiB     0.00 MiB           3           args.update(page=page + 1, page_size=size)
+   351    79.90 MiB     0.00 MiB           3           next_url = request.path + "?" + urlencode(args)
+   352    79.90 MiB     0.00 MiB           6       return {"items": rows[(page - 1) * size:page * size],
+   353    79.90 MiB     0.00 MiB           3               "pagination": {"page": page, "page_size": size, "total": total, "pages": math.ceil(total / size)},
+   354    79.90 MiB     0.00 MiB           3               "next": next_url}
 
 
 Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\service.py
 
 Line #    Mem usage    Increment  Occurrences   Line Contents
 =============================================================
-    81    88.55 MiB   252.23 MiB           3       def list_all(self, filters):
-    82    88.55 MiB   -10.19 MiB           3           clean = {}
-    83    88.55 MiB   -10.19 MiB           3           for key, value in filters.items():
+    81    86.43 MiB   244.30 MiB           3       def list_all(self, filters):
+    82    86.43 MiB   -14.98 MiB           3           clean = {}
+    83    86.43 MiB   -14.98 MiB           3           for key, value in filters.items():
     84                                                     if key == 'cve_id':
     85                                                         clean[key] = cve(value)
     86                                                     elif key == 'asset_id':
@@ -42,40 +42,40 @@ Line #    Mem usage    Increment  Occurrences   Line Contents
     89                                                         clean[key] = positive_id(int(value), key)
     90                                                     else:
     91                                                         clean[key] = choice(value, key, SEVERITIES if key == 'severity' else NEXT)
-    92    79.67 MiB -12013.32 MiB       60003           return [self.public(row) for row in self.repo.list_all(clean)]
+    92    79.90 MiB   237.71 MiB       60003           return [self.public(row) for row in self.repo.list_all(clean)]
 
 
 Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\repository.py
 
 Line #    Mem usage    Increment  Occurrences   Line Contents
 =============================================================
-    24    88.55 MiB   252.23 MiB           3       def list_all(self, filters):
-    25    88.55 MiB   -10.19 MiB           3           if set(filters) - self.FILTERS:
+    24    86.43 MiB   244.30 MiB           3       def list_all(self, filters):
+    25    86.43 MiB   -14.98 MiB           3           if set(filters) - self.FILTERS:
     26                                                     raise ValueError('Unsupported filter')
-    27    88.55 MiB   -30.56 MiB           9           where = ' AND '.join(key + '=?' for key in filters) or '1=1'
-    28    88.55 MiB   -76.05 MiB          12           return self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
-    29    88.55 MiB   -46.80 MiB           9                                  ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
+    27    86.43 MiB   -44.94 MiB           9           where = ' AND '.join(key + '=?' for key in filters) or '1=1'
+    28    86.43 MiB   -77.27 MiB          12           return self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
+    29    86.43 MiB   -52.76 MiB           9                                  ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
 
 
 Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\service_runtime.py
 
 Line #    Mem usage    Increment  Occurrences   Line Contents
 =============================================================
-   298    78.92 MiB    74.07 MiB           3           @wraps(fn)
+   298    79.27 MiB    76.59 MiB           3           @wraps(fn)
    299                                                 def wrapper(*args, **kwargs):
-   300    78.92 MiB    -0.64 MiB           3               try:
-   301    78.92 MiB    -0.64 MiB           3                   token = bearer_token()
-   302    78.92 MiB    -0.64 MiB           3                   resolver = current_app.config.get("IDENTITY_RESOLVER")
-   303    81.82 MiB     5.08 MiB           3                   identity = resolver(token) if resolver else request_json(
+   300    79.27 MiB     0.00 MiB           3               try:
+   301    79.27 MiB     0.00 MiB           3                   token = bearer_token()
+   302    79.27 MiB     0.00 MiB           3                   resolver = current_app.config.get("IDENTITY_RESOLVER")
+   303    84.41 MiB     5.48 MiB           3                   identity = resolver(token) if resolver else request_json(
    304                                                             "GET", current_app.config["IDENTITY_URL"], token=token, service="identity")
-   305    83.82 MiB    -0.81 MiB           3                   if identity is None:
+   305    84.41 MiB     0.00 MiB           3                   if identity is None:
    306                                                             raise ApiError(401, "Invalid or expired token")
-   307    83.82 MiB    -4.81 MiB           3                   if not isinstance(identity, dict) or type(identity.get("id")) is not int or identity["id"] < 1 or not isinstance(identity.get("role"), str) or identity["role"] not in ROLES:
+   307    86.41 MiB     2.00 MiB           3                   if not isinstance(identity, dict) or type(identity.get("id")) is not int or identity["id"] < 1 or not isinstance(identity.get("role"), str) or identity["role"] not in ROLES:
    308                                                             raise ApiError(502, "Identity service returned an invalid identity")
-   309    85.82 MiB    -2.81 MiB           3                   if identity.get("account_status", "Active") != "Active":
+   309    86.41 MiB     0.00 MiB           3                   if identity.get("account_status", "Active") != "Active":
    310                                                             raise ApiError(401, "Account is not active")
-   311    86.30 MiB    -6.33 MiB           3                   g.current_user = identity
-   312    86.30 MiB    -7.29 MiB           3                   if identity["role"] not in roles:
+   311    88.89 MiB     2.48 MiB           3                   g.current_user = identity
+   312    88.89 MiB     0.00 MiB           3                   if identity["role"] not in roles:
    313                                                             raise ApiError(403, "Insufficient permissions")
    314                                                     except ApiError as exc:
    315                                                         if exc.status in {401, 403}:
@@ -83,6 +83,6 @@ Line #    Mem usage    Increment  Occurrences   Line Contents
    317                                                             audit_event("ACCESS_DENIED", f"Denied {request.method} {route}", severity="Warning")
    318                                                             g.access_denied_audited = True
    319                                                         raise
-   320    79.67 MiB   237.79 MiB           3               return fn(*args, **kwargs)
+   320    79.92 MiB   237.73 MiB           3               return fn(*args, **kwargs)
 
 
