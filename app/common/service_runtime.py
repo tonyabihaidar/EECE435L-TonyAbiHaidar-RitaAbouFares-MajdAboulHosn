@@ -124,6 +124,13 @@ def install_errors(app):
         return jsonify(status="error", message="Database unavailable; initialize the service database and retry"), 503
 
 
+    @app.errorhandler(Exception)
+    def unexpected_error(exc):
+        # Keep diagnostics on the server. Response never contains exception text.
+        app.logger.error("Unexpected request failure (%s)", type(exc).__name__, exc_info=True)
+        return jsonify(status="error", message="Internal server error"), 500
+
+
 def new_app(service, test_config=None):
     app = Flask(f"rita_{service}")
     app.config.update(configuration(service), MAX_CONTENT_LENGTH=1024 * 1024)

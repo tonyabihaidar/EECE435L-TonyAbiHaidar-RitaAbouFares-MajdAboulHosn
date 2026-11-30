@@ -39,3 +39,12 @@ docs/_build/
 
 # Database files and generated documentation already tracked by Git remain
 # tracked until the team explicitly reviews their removal from the index.
+
+# Sprint II build and local execution products
+**/target/
+*.egg-info/
+/build/
+/dist/
+/evidence/raw/
+/evidence/screenshots/
+/reports/.render/
