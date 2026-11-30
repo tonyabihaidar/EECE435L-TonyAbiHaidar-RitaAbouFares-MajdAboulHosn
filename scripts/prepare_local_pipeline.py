@@ -1,5 +1,6 @@
 """Prepare an inline Jenkins job for the unpublished local checkout."""
 import argparse
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,13 @@ def main():
     if args.docker_host:
         if any(char in args.docker_host for char in "'\"\n\r"):
             raise ValueError("Invalid Docker endpoint")
-        pipeline = pipeline.replace("    options {", "    environment { DOCKER_HOST = '" + args.docker_host + "' }\n    options {", 1)
+        docker_exe = shutil.which("docker")
+        if not docker_exe:
+            raise RuntimeError("Docker CLI is not available")
+        docker_dir = Path(docker_exe).parent.as_posix().replace("'", "\\'")
+        environment = ("    environment {\n        DOCKER_HOST = '" + args.docker_host +
+                       "'\n        PATH = \"" + docker_dir + ";${env.PATH}\"\n    }\n    options {")
+        pipeline = pipeline.replace("    options {", environment, 1)
     output = ROOT / ".local/Jenkinsfile.rita"
     output.parent.mkdir(exist_ok=True)
     output.write_text(pipeline, encoding="utf8")
