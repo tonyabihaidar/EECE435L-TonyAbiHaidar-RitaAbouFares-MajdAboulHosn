@@ -93,9 +93,12 @@ def main():
         for phase, metrics in [("before", before), ("after", after)]:
             cpu = read(f"evidence/raw/profiling/{service}-{phase}-cpu.txt")
             cpu_blocks.append((phase.title() + " repeated workload", pretty({key: metrics[key] for key in fields})))
-            cpu_blocks.append((phase.title() + " cProfile cumulative excerpt", "\n".join(cpu.splitlines()[3:15])))
+            expensive = [line for line in cpu.splitlines() if "/app/services/" in line.replace("\\", "/") or
+                         any(name in line for name in ["fetchall", "dataclasses.py", "sqlite3.Connection"])]
+            cpu_blocks.append((phase.title() + " cProfile service functions cumulative excerpt",
+                               "\n".join(cpu.splitlines()[:6] + expensive)))
         add(service + "-cpu", service, "4 Profiling", "Repeated workload and CPU comparison", cpu_blocks,
-            [f"evidence/raw/profiling/{service}-{phase}.json" for phase in ["before", "after"]])
+            [f"evidence/raw/profiling/{service}-{phase}{suffix}" for phase in ["before", "after"] for suffix in [".json", "-cpu.txt"]])
         blocks = []
         for phase in ["before", "after"]:
             source = read(f"evidence/raw/profiling/{service}-{phase}-lines.txt")
@@ -105,6 +108,7 @@ def main():
             position = source.find("Function: " + function)
             beginning = source.rfind("Total time:", 0, position)
             excerpt = source[beginning:].split("\n\nTotal time:")[0]
+            excerpt = source.splitlines()[0] + "\n" + excerpt
             blocks.append((phase.title() + " line_profiler output", excerpt))
         add(service + "-lines", service, "4 Profiling", "Expensive lines before and after", blocks,
             [f"evidence/raw/profiling/{service}-{phase}-lines.txt" for phase in ["before", "after"]])
@@ -157,11 +161,14 @@ def main():
         data = j(f"evidence/raw/{service}-metrics.json")
         lines = [line for line in data["response"].splitlines() if ("requests_total{" in line or "duration_seconds_count{" in line)]
         add(service + "-metrics", service, "6 Prometheus monitoring and alerting", "Real request metrics scrape", [("GET " + data["url"] + " returned " + str(data["status"]), "\n".join(lines[:16]))], [f"evidence/raw/{service}-metrics.json"])
+    network = j("evidence/raw/docker-network.json")[0]
     add("network-storage", "all", "3 Docker", "Docker network and persistent storage", [
+        ("docker network inspect excerpt", pretty({"Name": network["Name"], "Driver": network["Driver"],
+            "Containers": [entry["Name"] for entry in network["Containers"].values()]})),
         ("Docker images", read("evidence/raw/docker-images.txt")),
         ("Audit volume mount", pretty(j("evidence/raw/docker-audit-storage.json"))),
         ("Persistent threat data after stop and start", pretty(j("evidence/raw/persistent-data.json")))],
-        ["evidence/raw/docker-images.txt", "evidence/raw/docker-audit-storage.json", "evidence/raw/persistent-data.json"])
+        ["evidence/raw/docker-network.json", "evidence/raw/docker-images.txt", "evidence/raw/docker-audit-storage.json", "evidence/raw/persistent-data.json"])
     for phase in ["sprint1", "local"]:
         path = "evidence/raw/git-" + phase + "-history.txt"
         add("git-" + phase, "all", "Git history", phase + " history", [("Actual local git log graph", read(path))], [path])
