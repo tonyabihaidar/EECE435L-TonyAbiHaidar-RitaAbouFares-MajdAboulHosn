@@ -248,7 +248,7 @@ def main():
         count = tests(module)
         line, branch = coverage(load(f"app/services/{module}/target/coverage.json"), module)
         rows.append([label, count["passed"], count["subtests"], count["failures"] + count["errors"], count["skipped"], line, branch])
-    table(["Service build run", "Tests", "Subtests", "Failed", "Skipped", "Statements", "Branches"], rows, [1.8, .6, .7, .6, .6, 1.1, 1.1])
+    table(["Service build run", "Tests", "Subtests", "Failed", "Skips", "Statements", "Branches"], rows, [1.8, .6, .7, .6, .6, 1.1, 1.1])
     paragraph("Tests and subtests are shown separately. Coverage in this table comes from each service build run; Section 4 uses the combined test run for its coverage comparison.")
     for service, module, label, _, _ in SERVICES:
         heading(label, 2)
@@ -362,7 +362,7 @@ def main():
     for name, operation in [("stages", "successful stage history"), ("tests", "published 161 passing tests"), ("deploy", "installed service HTTP checks and final SUCCESS console output")]:
         picture(SHOTS / "jenkins" / f"build-5-{name}.png", f"Rita Abou Fares - Services 4 to 6 - Lab 10 continuous integration - Jenkins build 5 {operation}")
     evidence("jenkins-executed", "These excerpts come from the actual Jenkins console and observed build metadata. The complete console record remains available locally.")
-    evidence("local-quality-stages", "The shown lint, tests, coverage and security scan are local command executions. The security scan excludes generated build environments and documents the narrow SQL string-construction findings: column names are allowlisted and values remain bound parameters. This figure does not claim that a Jenkins job ran.")
+    evidence("local-quality-stages", "The following figures record the separate local quality checks. Flake8 checks selected fatal syntax and name errors; Bandit checks medium and high severity findings and excludes generated build environments. SQL column names are allowlisted and values remain bound parameters; the narrow string-construction findings are documented.")
     paragraph("The first configuration attempts exposed a required node label and the OneDrive account boundary. Build 4 succeeded and exposed unclosed SQLite backup handles through Python 3.14 ResourceWarnings. I closed those handles and the migration tests' connections explicitly; build 5 confirms the corrected implementation without suppressing the warnings.")
 
     heading("Lab 11 installation packaging")
