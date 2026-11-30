@@ -144,6 +144,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
                   "pm.environment.set('vulnerability_id', pm.response.json().id);"
                 ]
@@ -189,6 +190,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -215,6 +217,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -248,6 +251,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -281,6 +285,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -314,6 +319,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 405', () => pm.response.to.have.status(405));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -347,44 +353,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 500', () => pm.response.to.have.status(500));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
                   "pm.test('No internal details leak', () => { const t = pm.response.text(); ['Traceback','security.db','RuntimeError','demo-secret-value','sqlite3'].forEach(s => pm.expect(t).to.not.include(s)); });",
                   "pm.test('error_id returned for the server log', () => pm.expect(pm.response.json().error_id).to.have.lengthOf(12));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "503 Identity unavailable",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{v7_base}}/MajdAboulHosn/vulnerabilities",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{admin_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "description": "Run only while the Identity container is stopped: docker stop majd-identity (start it again afterwards)."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
-                  "const body = pm.response.json();",
-                  "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
-                  "pm.test('No internal details leak', () => { const t = pm.response.text(); ['Traceback','security.db','RuntimeError','demo-secret-value','sqlite3'].forEach(s => pm.expect(t).to.not.include(s)); });"
                 ]
               }
             }
@@ -433,6 +407,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
                   "pm.environment.set('notification_id', pm.response.json().id);"
                 ]
@@ -478,6 +453,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -509,6 +485,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -542,6 +519,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -575,6 +553,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -608,40 +587,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 500', () => pm.response.to.have.status(500));",
-                  "const body = pm.response.json();",
-                  "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
-                  "pm.test('No internal details leak', () => { const t = pm.response.text(); ['Traceback','security.db','RuntimeError','demo-secret-value','sqlite3'].forEach(s => pm.expect(t).to.not.include(s)); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "503 Identity unavailable",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{v8_base}}/MajdAboulHosn/notifications/{{notification_id}}",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{admin_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "description": "Run only while the Identity container is stopped: docker stop majd-identity (start it again afterwards)."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
                   "pm.test('No internal details leak', () => { const t = pm.response.text(); ['Traceback','security.db','RuntimeError','demo-secret-value','sqlite3'].forEach(s => pm.expect(t).to.not.include(s)); });"
@@ -693,6 +640,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
                   "pm.environment.set('playbook_id', pm.response.json().id);"
                 ]
@@ -738,6 +686,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -769,6 +718,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -816,6 +766,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -863,6 +814,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -896,7 +848,48 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 500', () => pm.response.to.have.status(500));",
+                  "const body = pm.response.json();",
+                  "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
+                  "pm.test('No internal details leak', () => { const t = pm.response.text(); ['Traceback','security.db','RuntimeError','demo-secret-value','sqlite3'].forEach(s => pm.expect(t).to.not.include(s)); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Identity stopped - 503",
+      "description": "Run only while the Identity container is stopped (docker stop majd-identity); start it again afterwards.",
+      "item": [
+        {
+          "name": "Service 7 - Vulnerabilities - 503 Identity unavailable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{v7_base}}/MajdAboulHosn/vulnerabilities",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Run only while the Identity container is stopped: docker stop majd-identity (start it again afterwards)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('response body:', pm.response.text());",
+                  "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
                   "pm.test('No internal details leak', () => { const t = pm.response.text(); ['Traceback','security.db','RuntimeError','demo-secret-value','sqlite3'].forEach(s => pm.expect(t).to.not.include(s)); });"
@@ -906,7 +899,41 @@
           ]
         },
         {
-          "name": "503 Identity unavailable",
+          "name": "Service 8 - Notifications - 503 Identity unavailable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{v8_base}}/MajdAboulHosn/notifications/{{notification_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Run only while the Identity container is stopped: docker stop majd-identity (start it again afterwards)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('response body:', pm.response.text());",
+                  "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
+                  "const body = pm.response.json();",
+                  "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
+                  "pm.test('No internal details leak', () => { const t = pm.response.text(); ['Traceback','security.db','RuntimeError','demo-secret-value','sqlite3'].forEach(s => pm.expect(t).to.not.include(s)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Service 9 - Playbooks - 503 Identity unavailable",
           "request": {
             "method": "GET",
             "header": [],
@@ -929,6 +956,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 503', () => pm.response.to.have.status(503));",
                   "const body = pm.response.json();",
                   "pm.test('Error body is {status: \"error\", message}', () => { pm.expect(body.status).to.eql('error'); pm.expect(body.message).to.be.a('string').and.not.empty; });",
@@ -960,6 +988,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
@@ -983,6 +1012,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
@@ -1006,6 +1036,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
@@ -1029,6 +1060,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
@@ -1052,6 +1084,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
@@ -1096,6 +1129,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "console.log('response body:', pm.response.text());",
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "pm.test('Priority and playbooks returned', () => { const r = pm.response.json(); pm.expect(r.priority.level).to.match(/^P[1-4]$/); pm.expect(r.playbooks).to.be.an('array'); });"
                 ]
