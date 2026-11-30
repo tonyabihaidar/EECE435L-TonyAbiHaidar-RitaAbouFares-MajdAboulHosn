@@ -13,6 +13,12 @@ class PlaybookRepository:
     def list_all(self):
         return self.db.execute('SELECT * FROM playbooks WHERE deleted_at IS NULL ORDER BY created_at DESC,id DESC').fetchall()
 
+    def list_with_action_counts(self):
+        """Active playbooks with the number of response actions each defines (Sprint 2 recommendations)."""
+        return self.db.execute('SELECT p.*, COUNT(a.id) AS action_count FROM playbooks p '
+            'LEFT JOIN response_actions a ON a.playbook_id=p.id WHERE p.deleted_at IS NULL '
+            'GROUP BY p.id ORDER BY p.id').fetchall()
+
     def create(self, record):
         fields = ('name','description','incident_category','severity','created_by','created_at')
         with self.db:

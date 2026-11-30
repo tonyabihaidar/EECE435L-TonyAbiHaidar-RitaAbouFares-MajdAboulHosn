@@ -13,7 +13,7 @@ def create_app(test_config=None):
     from app.common.majd_errors import install_majd_error_handling
     install_majd_error_handling(app, '/MajdAboulHosn/playbooks')
     from app.common.majd_breaker import install_majd_breakers
-    install_majd_breakers(app, '/MajdAboulHosn/playbooks', ['identity', 'identity-lookup'])
+    install_majd_breakers(app, '/MajdAboulHosn/playbooks', ['identity', 'identity-lookup', 'assets', 'vulnerabilities'])
     from app.common import majd_health as health
     health.install_majd_health(app, '/MajdAboulHosn/playbooks',
         tables=['playbooks', 'response_actions', 'response_action_history', 'users'],
