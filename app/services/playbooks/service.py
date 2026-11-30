@@ -3,6 +3,7 @@ import sqlite3
 from flask import current_app, g
 
 from app.common.errors import ApiError
+from app.common.majd_breaker import breaker
 from app.common.service_runtime import audit_event, json_object, parse_timestamp, positive_id, request_json, text, utcnow
 from app.services.playbooks.models import Playbook, ResponseAction
 from app.services.playbooks.repository import PlaybookRepository
@@ -26,7 +27,9 @@ def validate_assignee(value):
     secret = current_app.config.get('NOTIFICATION_IDENTITY_TOKEN','')
     if not secret:
         raise ApiError(503,'Internal identity credential is not configured')
-    user = request_json('GET',current_app.config['NOTIFICATION_IDENTITY_URL'].rstrip('/')+'/users/'+str(user_id),
+    # Sprint 2: behind the identity-lookup circuit breaker; fails fast with 503 while open.
+    user = breaker('identity-lookup').call(request_json,'GET',
+        current_app.config['NOTIFICATION_IDENTITY_URL'].rstrip('/')+'/users/'+str(user_id),
         headers={'X-Service-Token':secret},service='identity')
     if (not isinstance(user,dict) or type(user.get('id')) is not int or user['id'] != user_id or
         user.get('role') not in ('Administrator','Security Analyst','Regular User','Auditor') or

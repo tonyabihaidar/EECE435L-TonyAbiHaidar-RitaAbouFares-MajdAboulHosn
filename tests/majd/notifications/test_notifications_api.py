@@ -49,7 +49,7 @@ def setup(tmp_path):
                 (number,'Test',f'test{number}',f'{number}@example.test','unused','Lab',role))
         db.commit()
     assert app.test_cli_runner().invoke(args=['init-db']).exit_code==0
-    def lookup(suffix):
+    def lookup(suffix, fallback=None):
         def user(number):
             return dict(id=number,role=next((r for i,r in ROLES.values() if i==number),'Regular User'),account_status='Active')
         if suffix=='/alert-recipients':

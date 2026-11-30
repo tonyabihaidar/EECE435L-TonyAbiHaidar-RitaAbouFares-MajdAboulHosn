@@ -50,6 +50,8 @@ def create_app(test_config=None):
     app.register_blueprint(bp)
     from app.common.majd_errors import install_majd_error_handling
     install_majd_error_handling(app, '/MajdAboulHosn/notifications')
+    from app.common.majd_breaker import install_majd_breakers
+    install_majd_breakers(app, '/MajdAboulHosn/notifications', ['identity', 'identity-lookup'])
     from app.common import majd_health as health
     health.install_majd_health(app, '/MajdAboulHosn/notifications', tables=['notifications', 'notification_events', 'users'],
         http_checks=[('identity', health.identity_url, True),

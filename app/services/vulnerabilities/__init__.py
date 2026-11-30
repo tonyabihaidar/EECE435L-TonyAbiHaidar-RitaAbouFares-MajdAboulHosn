@@ -13,6 +13,8 @@ def create_app(test_config=None):
     app.register_blueprint(bp)
     from app.common.majd_errors import install_majd_error_handling
     install_majd_error_handling(app, '/MajdAboulHosn/vulnerabilities')
+    from app.common.majd_breaker import install_majd_breakers
+    install_majd_breakers(app, '/MajdAboulHosn/vulnerabilities', ['identity', 'assets'])
     from app.common import majd_health as health
     health.install_majd_health(app, '/MajdAboulHosn/vulnerabilities', tables=['vulnerabilities', 'assets'], http_checks=[
         ('identity', health.identity_url, True),
