@@ -5,7 +5,7 @@ import sqlite3
 from app.common.notification_delivery import notification_event
 
 from app.common.errors import ApiError
-from app.common.service_runtime import audit_event, json_object, positive_id, text, utcnow
+from app.common.service_runtime import audit_event, json_object, paginate, pagination_values, positive_id, text, utcnow
 from app.services.threats.models import Threat
 from app.services.threats.repository import ThreatRepository
 
@@ -72,7 +72,8 @@ class ThreatService:
 
     @staticmethod
     def _public(row):
-        return Threat.from_row(row).to_dict()
+        # Select only public fields, without allocating an intermediate dataclass.
+        return {field: row[field] for field in Threat.__dataclass_fields__}
 
     def create(self, data):
         json_object(data, allowed=CREATE_FIELDS, required=CREATE_FIELDS)
@@ -96,7 +97,8 @@ class ThreatService:
             notification_event('CRITICAL_THREAT', row['id'], 'Critical')
         return self._public(row)
 
-    def list_threats(self, filters=None):
+    @staticmethod
+    def _filters(filters=None):
         clean = {}
         if filters:
             json_object(filters, allowed=SEARCH_FIELDS)
@@ -107,7 +109,16 @@ class ThreatService:
                     clean[field] = enum_value(value, field, SEVERITIES)
                 else:
                     clean[field] = text(value, field, max_length=2048 if field == "threat_value" else 255)
-        return [self._public(row) for row in self.repo.list_all(clean)]
+        return clean
+
+    def list_threats(self, filters=None):
+        return [self._public(row) for row in self.repo.list_all(self._filters(filters))]
+
+    def page(self, filters=None):
+        clean = self._filters(filters)
+        page, size = pagination_values()
+        rows = self.repo.list_all(clean, limit=size, offset=(page - 1) * size)
+        return paginate([self._public(row) for row in rows], total=self.repo.count(clean))
 
     def get(self, threat_id):
         threat_id = positive_id(threat_id)
