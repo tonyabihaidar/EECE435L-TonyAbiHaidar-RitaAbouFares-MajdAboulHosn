@@ -1,6 +1,7 @@
 """Explicit, transactional audit allowlist upgrade for Service 7."""
 import re
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 
@@ -45,7 +46,7 @@ def migrate_services(db, backup_path, required):
     # Exclusive creation prevents overwriting a previous backup.
     with path.open('xb'):
         pass
-    with sqlite3.connect(path) as backup:
+    with closing(sqlite3.connect(path)) as backup:
         db.backup(backup)
     upgraded = original[:match.start(2)] + match[2] + ''.join(", '"+name+"'" for name in sorted(missing)) + original[match.end(2):]
     upgraded = re.sub(r'CREATE TABLE\s+(?:IF NOT EXISTS\s+)?["`\[]?logs["`\]]?',

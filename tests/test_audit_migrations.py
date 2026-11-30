@@ -1,5 +1,6 @@
 """Real legacy-schema migration, backup, history and rollback checks."""
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 
 import pytest
@@ -21,12 +22,12 @@ def legacy(tmp_path):
 
 
 def test_upgrade_preserves_history_backup_sequence_and_immutability(tmp_path):
-    with legacy(tmp_path) as db:
+    with closing(legacy(tmp_path)) as db:
         before = db.execute('SELECT * FROM logs').fetchall()
         backup_path = tmp_path/'backup.db'
         assert migrate_vulnerabilities(db, backup_path)
         assert db.execute('SELECT * FROM logs').fetchall() == before
-        with sqlite3.connect(backup_path) as backup:
+        with closing(sqlite3.connect(backup_path)) as backup:
             assert backup.execute('SELECT * FROM logs').fetchall() == before
             assert "'vulnerabilities'" not in backup.execute("SELECT sql FROM sqlite_master WHERE name='logs'").fetchone()[0]
         with pytest.raises(sqlite3.IntegrityError):
@@ -43,7 +44,7 @@ def test_upgrade_preserves_history_backup_sequence_and_immutability(tmp_path):
 
 
 def test_migration_refuses_backup_overwrite(tmp_path):
-    with legacy(tmp_path) as db:
+    with closing(legacy(tmp_path)) as db:
         path = tmp_path/'backup.db'
         path.write_bytes(b'keep')
         with pytest.raises(FileExistsError):
@@ -53,7 +54,7 @@ def test_migration_refuses_backup_overwrite(tmp_path):
 
 
 def test_migration_rolls_back_on_schema_conflict(tmp_path):
-    with legacy(tmp_path) as db:
+    with closing(legacy(tmp_path)) as db:
         db.execute('CREATE TABLE logs_service7_upgrade(id INTEGER)')
         db.commit()
         with pytest.raises(sqlite3.OperationalError):
@@ -63,7 +64,7 @@ def test_migration_rolls_back_on_schema_conflict(tmp_path):
 
 
 def test_service8_upgrade_from_service7_preserves_rows(tmp_path):
-    with legacy(tmp_path) as db:
+    with closing(legacy(tmp_path)) as db:
         # Build the actual Service 7-era CHECK without notifications.
         db.execute('DROP TRIGGER logs_no_update')
         db.execute('DROP TABLE logs')
@@ -81,7 +82,7 @@ def test_service8_upgrade_from_service7_preserves_rows(tmp_path):
 
 
 def test_service9_migration_preserves_service8_schema_and_rows(tmp_path):
-    with sqlite3.connect(tmp_path/'service8.db') as db:
+    with closing(sqlite3.connect(tmp_path/'service8.db')) as db:
         db.executescript(Path('app/services/audit_logs/schema.sql').read_text().replace(", 'playbooks'",''))
         db.execute("INSERT INTO logs VALUES(30,NULL,'NOTIFICATION_CREATED','Keep','2026-01-01T00:00:00Z','Information','notifications','original')")
         db.commit()
