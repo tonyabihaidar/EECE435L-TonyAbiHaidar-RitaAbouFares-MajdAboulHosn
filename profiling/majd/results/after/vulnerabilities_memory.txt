@@ -1,62 +1,8 @@
 memory_profiler / tracemalloc - vulnerabilities - after
-process RSS before workload: 58.9 MiB
-process RSS during workload: min 57.1 MiB, peak 69.6 MiB (110 samples, 10 ms interval)
-tracemalloc peak per request (first 10): 10010 KiB average, 10067 KiB max
+process RSS before workload: 65.5 MiB
+process RSS during workload: min 56.3 MiB, peak 74.5 MiB (109 samples, 10 ms interval)
+tracemalloc peak per request (first 10): 10010 KiB average, 10059 KiB max
 
-=== Line-by-line memory of the key functions (3 requests) ===
-Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\service.py
-
-Line #    Mem usage    Increment  Occurrences   Line Contents
-=============================================================
-    84    65.68 MiB   196.39 MiB           3       def page(self, filters, paging):
-    85                                                 """Validated filters, then only the requested page from the database (Sprint 2 optimization)."""
-    86    65.68 MiB     0.00 MiB           3           clean = self.clean_filters(filters)
-    87    65.68 MiB     0.00 MiB           3           page, size = paging()
-    88    65.61 MiB   196.52 MiB           3           rows, total = self.repo.page(clean, size, (page - 1) * size)
-    89    65.61 MiB     0.00 MiB         303           return [self.public(row) for row in rows], total, page, size
-
-
-Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\repository.py
-
-Line #    Mem usage    Increment  Occurrences   Line Contents
-=============================================================
-    32    65.68 MiB   196.39 MiB           3       def page(self, filters, limit, offset):
-    33                                                 """One page plus the total match count, both computed by SQLite (Sprint 2 optimization)."""
-    34    65.68 MiB     0.00 MiB           3           if set(filters) - self.FILTERS:
-    35                                                     raise ValueError('Unsupported filter')
-    36    65.68 MiB     0.00 MiB           3           where, args = where_clause(filters)
-    37    65.61 MiB     0.12 MiB           3           total = self.db.execute('SELECT COUNT(*) FROM vulnerabilities WHERE ' + where, args).fetchone()[0]
-    38    65.61 MiB     0.00 MiB          12           rows = self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
-    39    65.61 MiB     0.00 MiB           9                                  ' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?', (*args, limit, offset)).fetchall()
-    40    65.61 MiB     0.00 MiB           3           return rows, total
-
-
-Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\service_runtime.py
-
-Line #    Mem usage    Increment  Occurrences   Line Contents
-=============================================================
-   298    65.61 MiB    65.17 MiB           3           @wraps(fn)
-   299                                                 def wrapper(*args, **kwargs):
-   300    65.61 MiB     0.00 MiB           3               try:
-   301    65.61 MiB     0.00 MiB           3                   token = bearer_token()
-   302    65.61 MiB     0.00 MiB           3                   resolver = current_app.config.get("IDENTITY_RESOLVER")
-   303    69.99 MiB     5.73 MiB           3                   identity = resolver(token) if resolver else request_json(
-   304                                                             "GET", current_app.config["IDENTITY_URL"], token=token, service="identity")
-   305    69.99 MiB    -6.11 MiB           3                   if identity is None:
-   306                                                             raise ApiError(401, "Invalid or expired token")
-   307    71.99 MiB    -4.11 MiB           3                   if not isinstance(identity, dict) or type(identity.get("id")) is not int or identity["id"] < 1 or not isinstance(identity.get("role"), str) or identity["role"] not in ROLES:
-   308                                                             raise ApiError(502, "Identity service returned an invalid identity")
-   309    73.99 MiB    -6.11 MiB           3                   if identity.get("account_status", "Active") != "Active":
-   310                                                             raise ApiError(401, "Account is not active")
-   311    74.80 MiB   -10.57 MiB           3                   g.current_user = identity
-   312    74.80 MiB   -10.99 MiB           3                   if identity["role"] not in roles:
-   313                                                             raise ApiError(403, "Insufficient permissions")
-   314                                                     except ApiError as exc:
-   315                                                         if exc.status in {401, 403}:
-   316                                                             route = request.url_rule.rule if request.url_rule else "protected endpoint"
-   317                                                             audit_event("ACCESS_DENIED", f"Denied {request.method} {route}", severity="Warning")
-   318                                                             g.access_denied_audited = True
-   319                                                         raise
-   320    65.61 MiB   196.57 MiB           3               return fn(*args, **kwargs)
-
-
+=== Key operation measured on its own: VulnerabilityService.page + page_response (100 of 20,000) ===
+memory_profiler: RSS 63.8 MiB before, peak 63.8 MiB during (+0.0 MiB)
+tracemalloc: peak Python allocations 111 KiB (1% of a whole request)

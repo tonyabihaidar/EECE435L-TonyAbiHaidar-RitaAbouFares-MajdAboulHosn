@@ -1,65 +1,8 @@
 memory_profiler / tracemalloc - notifications - before
-process RSS before workload: 72.5 MiB
-process RSS during workload: min 72.4 MiB, peak 84.7 MiB (946 samples, 10 ms interval)
-tracemalloc peak per request (first 10): 17462 KiB average, 17530 KiB max
+process RSS before workload: 74.3 MiB
+process RSS during workload: min 72.5 MiB, peak 83.9 MiB (967 samples, 10 ms interval)
+tracemalloc peak per request (first 10): 17462 KiB average, 17531 KiB max
 
-=== Line-by-line memory of the key functions (3 requests) ===
-Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\service_runtime.py
-
-Line #    Mem usage    Increment  Occurrences   Line Contents
-=============================================================
-   338    75.34 MiB   225.61 MiB           3   def paginate(rows):
-   339    75.34 MiB    -0.71 MiB           9       def number(name, default, maximum):
-   340    75.34 MiB    -0.48 MiB           6           value = request.args.get(name, str(default))
-   341    75.34 MiB    -0.48 MiB           6           if len(value) > len(str(maximum)) or not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= maximum:
-   342                                                     raise ApiError(400, f"{name} must be an integer between 1 and {maximum}")
-   343    75.34 MiB    -0.48 MiB           6           return int(value)
-   344    75.34 MiB    -0.24 MiB           3       page = number("page", 1, 1_000_000)
-   345    75.34 MiB    -0.24 MiB           3       size = number("page_size", 100, 500)
-   346    75.34 MiB    -0.24 MiB           3       total = len(rows)
-   347    75.34 MiB    -0.24 MiB           3       next_url = None
-   348    75.34 MiB    -0.24 MiB           3       if page * size < total:
-   349    75.34 MiB    -0.24 MiB           3           args = request.args.to_dict()
-   350    75.34 MiB    -0.24 MiB           3           args.update(page=page + 1, page_size=size)
-   351    75.34 MiB    -0.24 MiB           3           next_url = request.path + "?" + urlencode(args)
-   352    75.34 MiB    -0.48 MiB           6       return {"items": rows[(page - 1) * size:page * size],
-   353    75.34 MiB    -0.24 MiB           3               "pagination": {"page": page, "page_size": size, "total": total, "pages": math.ceil(total / size)},
-   354    75.34 MiB    -0.24 MiB           3               "next": next_url}
-
-
-Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\notifications\service.py
-
-Line #    Mem usage    Increment  Occurrences   Line Contents
-=============================================================
-   112    73.33 MiB   219.09 MiB           3       def by_user(self, user_id):
-   113    73.33 MiB     0.00 MiB           3           user_id = positive_id(user_id,'user_id')
-   114    73.33 MiB     0.00 MiB           3           owner = self.owner()
-   115    73.33 MiB     0.00 MiB           3           if owner is not None and owner != user_id:
-   116                                                     self.denied()
-   117    73.33 MiB     0.00 MiB           3           if owner is None:
-   118                                                     lookup_user(user_id)
-   119    75.34 MiB -9376.42 MiB       63753           return [self.public(row) for row in self.repo.list_all({'user_id':user_id})]
-
-
-Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\notifications\repository.py
-
-Line #    Mem usage    Increment  Occurrences   Line Contents
-=============================================================
-    29    73.33 MiB   219.09 MiB           3       def list_all(self, filters):
-    30    73.33 MiB     0.00 MiB           3           if set(filters) - self.FILTERS:
-    31                                                     raise ValueError('Unsupported notification filter')
-    32    73.33 MiB     0.00 MiB          15           where = ' AND '.join(key+'=?' for key in filters) or '1=1'
-    33    75.05 MiB    -6.97 MiB          12           return self.db.execute('SELECT * FROM notifications WHERE '+where+
-    34    75.05 MiB    -4.59 MiB           9               ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
-
-
-Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\majd_breaker.py
-
-Line #    Mem usage    Increment  Occurrences   Line Contents
-=============================================================
-   175    73.20 MiB   218.37 MiB           3   def resolve_identity_through_breaker(token):
-   176                                             """IDENTITY_RESOLVER for service_runtime.require_roles: the same request, behind a breaker."""
-   177    80.02 MiB    10.58 MiB           6       return breaker('identity').call(request_json, 'GET', current_app.config['IDENTITY_URL'],
-   178    73.20 MiB    -9.36 MiB           3                                       token=token, service='identity')
-
-
+=== Key operation measured on its own: NotificationService.by_user + paginate (100 of 20,000) ===
+memory_profiler: RSS 72.4 MiB before, peak 74.9 MiB during (+2.5 MiB)
+tracemalloc: peak Python allocations 17013 KiB (97% of a whole request)

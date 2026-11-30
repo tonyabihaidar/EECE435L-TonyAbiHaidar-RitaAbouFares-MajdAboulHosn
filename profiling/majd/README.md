@@ -26,18 +26,39 @@ reported, after a 2-request warm-up). `instance/security.db` is never used.
 
 | Service | Metric | Before | After | Change |
 |---|---|---|---|---|
-| 7 | median time per request | 146.6 ms | 22.3 ms | **6.6× faster** |
+| 7 | median time per request | 150.1 ms | 22.2 ms | **6.8× faster** |
 | 7 | function calls (whole workload) | 46.3 M | 0.69 M | −98.5 % |
-| 7 | tracemalloc peak per request | 21,844 KiB | 10,010 KiB | −54 % |
-| 7 | process RSS peak | 80.4 MiB | 69.6 MiB | −10.8 MiB |
-| 8 | median time per request | 190.1 ms | 21.2 ms | **9.0× faster** |
+| 7 | list operation alone: peak Python allocations | 21,593 KiB (99 % of the request) | 111 KiB | −99.5 % |
+| 7 | whole request: tracemalloc peak | 21,844 KiB | 10,010 KiB | −54 % |
+| 7 | process RSS peak during the workload | 86.9 MiB | 74.5 MiB | −12.4 MiB |
+| 8 | median time per request | 193.0 ms | 22.8 ms | **8.5× faster** |
 | 8 | function calls | 68.3 M | 0.36 M | −99.5 % |
-| 8 | tracemalloc peak per request | 17,462 KiB | 10,000 KiB | −43 % |
-| 8 | process RSS peak | 84.7 MiB | 67.9 MiB | −16.8 MiB |
-| 9 | median time per request | 51.8 ms | 22.8 ms | **2.3× faster** |
+| 8 | list operation alone: peak Python allocations | 17,013 KiB (97 % of the request) | 75 KiB | −99.6 % |
+| 8 | whole request: tracemalloc peak | 17,462 KiB | 9,997 KiB | −43 % |
+| 8 | process RSS peak during the workload | 83.9 MiB | 68.8 MiB | −15.1 MiB |
+| 9 | median time per request | 52.8 ms | 28.3 ms | **1.9× faster** |
 | 9 | SQL statements (30 requests) | 9,090 | 120 | 303 → 4 per request |
-| 9 | tracemalloc peak per request | 9,974 KiB | 9,974 KiB | no change |
-| 9 | process RSS peak | 55.9 MiB | 63.7 MiB | +7.8 MiB (sampling noise, see limitations) |
+| 9 | detail operation alone: peak Python allocations | 650 KiB | 552 KiB | −15 % |
+| 9 | whole request: tracemalloc peak | 9,972 KiB | 9,973 KiB | no change |
+| 9 | process RSS peak during the workload | 55.8 MiB | 60.5 MiB | +4.7 MiB (noise, see limitations) |
+
+Both columns were produced by the same `profile_service.py` on the same
+machine: "before" from the baseline commit `b0a71d2` (checked out in a
+temporary worktree), "after" from the optimized code. An earlier run of the
+same harness gave 146.6 → 22.3, 190.1 → 21.2 and 51.8 → 22.8 ms, so expect a
+few milliseconds of run-to-run variation.
+
+**How memory was measured.** memory_profiler's `memory_usage` samples the
+process RSS during the whole workload and during the key operation run on its
+own. tracemalloc records peak Python allocations per request and for that
+operation. Comparing the two identifies the memory-heavy step: before, the
+list operation was 97–99 % of a request's allocations in Services 7 and 8.
+RSS hardly moves for a single operation (+0.0 MiB), because CPython reuses
+memory it has already obtained from the OS. tracemalloc is therefore the
+precise measure, and RSS confirms the trend over the whole workload.
+memory_profiler's line-by-line mode was tried and not used: with nested,
+repeated calls and a server thread in the same process it reported impossible
+increments such as −15 MiB on `clean = {}`.
 
 Response size is identical before and after (2,145,120 / 1,780,080 / 5,733,900
 bytes). `tests/majd/test_optimizations_equivalence.py` (32 tests) compares
@@ -69,8 +90,9 @@ validation and response body exactly. The existing `(created_at, id)` index
 serves the ORDER BY.
 
 **After.** Per request, 100 conversions instead of 20,000 (or 5,000 for the
-search). The dominant cost is now the token check (62 % of the route wrapper
-in line_profiler).
+search): 150.1 → 22.2 ms, and the list operation's peak allocations drop from
+21,593 KiB to 111 KiB. The dominant cost is now the token check (62 % of the
+route wrapper in line_profiler).
 
 ### 2. Service 8: paging inside SQLite and shallow serialization
 
@@ -82,7 +104,8 @@ alone is 16.4 s of 29.3 s.
 `dataclasses.asdict()`. Every field is a `str`, `int` or `None`, so the result
 is identical (tested) without the recursive deep copy.
 
-**After.** 9.0× faster. Remaining time is the token check plus two indexed queries.
+**After.** 193.0 → 22.8 ms (8.5×); the operation's peak allocations drop from
+17,013 KiB to 75 KiB. Remaining time is the token check plus two indexed queries.
 
 ### 3. Service 9: one history query per playbook
 
@@ -95,12 +118,13 @@ of the playbook's actions with one JOIN, ordered by `action_id, id`, and
 `PlaybookService.get()` attaches each action's list. The single-action path
 (`public_action`) is unchanged.
 
-**After.** 4 statements per request; 2.3× faster. Memory is unchanged because
-the response still contains the same 900 history rows.
+**After.** 4 statements per request; 52.8 → 28.3 ms (1.9×). Peak allocations of
+the operation fall only 15 % (650 → 552 KiB), because the response still
+contains the same 300 actions and 900 history rows.
 
 ## What remains, and a recommendation for the shared runtime
 
-After the changes, all three services sit at about 22 ms and about 10 MB per
+After the changes, all three services sit at about 22–28 ms and about 10 MB per
 request. The remaining time and memory are the same in all three, so they are
 not in Services 7–9:
 
@@ -126,7 +150,7 @@ changed here because it is shared code; it was reported to the team instead.
   machine will differ, but the before/after ratio is what the comparison claims.
 - Process RSS (memory_profiler, 10 ms sampling) includes the interpreter,
   imported modules and the stub server. It moves by several MiB between runs,
-  so Service 9's +7.8 MiB is not a regression: its per-request tracemalloc peak
+  so Service 9's +4.7 MiB is not a regression: its per-request tracemalloc peak
   is identical. tracemalloc is the reliable measure here.
 - The workloads stress large tables on purpose. With a handful of rows the
   original code was already fast, and the gain is small.

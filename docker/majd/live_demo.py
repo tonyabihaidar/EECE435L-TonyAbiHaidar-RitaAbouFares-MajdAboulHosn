@@ -183,5 +183,30 @@ def breaker():
     print('Service 7 log lines:\n  ' + '\n  '.join(l for l in (log.stdout + log.stderr).splitlines() if 'Circuit breaker' in l))
 
 
+def recommend():
+    t = role_tokens()
+    analyst = t['Security Analyst']
+    path = '/MajdAboulHosn/playbooks/recommendations'
+    for label, body in (('Critical exploitation on the Critical asset 1 (asset and vulnerability context used)',
+                         {'incident_category': 'Vulnerability exploitation', 'severity': 'Critical', 'asset_id': 1}),
+                        ('Low-severity incident with no matching playbook and no asset',
+                         {'incident_category': 'Insider threat', 'severity': 'Low'})):
+        status, result, _, ms = call(P, path, analyst, method='POST', body=body)
+        print(f'{label}\n  POST :{P}{path} as Security Analyst  {json.dumps(body)}\n  -> HTTP {status} in {ms} ms')
+        p, ctx = result['priority'], result['context']
+        print(f"  priority: {p['level']} (score {p['score']}, respond within {p['respond_within_hours']} h)")
+        for factor in p['factors']:
+            print(f'     + {factor}')
+        print(f"  context: sources {ctx['sources']}, open vulnerabilities {ctx['vulnerabilities']['open']}, "
+              f"max CVSS {ctx['vulnerabilities']['max_cvss']}")
+        for item in result['playbooks'] or [{'name': '(none above the match threshold)', 'match_score': '-', 'reasons': []}]:
+            print(f"  playbook: {item['name']}  match {item['match_score']}  {item['reasons']}")
+        for step in result['next_steps']:
+            print(f'     > {step}')
+        print()
+    status, result, _, ms = call(P, path, t['Auditor'], method='POST', body={'incident_category': 'Malware', 'severity': 'High'})
+    print(f'Auditor is not allowed\n  POST :{P}{path} as Auditor -> HTTP {status}  {json.dumps(result)}')
+
+
 if __name__ == '__main__':
-    {'status': status_codes, 'health': health, 'breaker': breaker}[sys.argv[1]]()
+    {'status': status_codes, 'health': health, 'breaker': breaker, 'recommend': recommend}[sys.argv[1]]()

@@ -3,14 +3,14 @@
   "label": "after",
   "requests": 30,
   "runs_seconds": [
-    0.6892,
-    0.6746,
-    0.6976,
-    0.6847,
-    0.6823
+    0.7641,
+    0.8494,
+    0.7709,
+    1.2044,
+    1.0436
   ],
-  "median_seconds": 0.6847,
-  "ms_per_request": 22.82,
+  "median_seconds": 0.8494,
+  "ms_per_request": 28.31,
   "response_bytes": 5733900,
   "python": "3.13.18"
 }

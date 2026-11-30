@@ -1,7 +1,7 @@
 line_profiler (80 requests) - after; times in ms
 Timer unit: 0.001 s
 
-Total time: 0.406113 s
+Total time: 0.481689 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\notifications\service.py
 Function: NotificationService.page at line 124
 
@@ -9,11 +9,11 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
 ==============================================================
    124                                               def page(self, clean, paging):
    125                                                   """Only the requested page from the database (Sprint 2 optimization)."""
-   126        80          3.9      0.0      1.0          page, size = paging()
-   127        80        317.9      4.0     78.3          rows, total = self.repo.page(clean, size, (page-1)*size)
-   128        80         84.3      1.1     20.8          return [self.public(row) for row in rows], total, page, size
+   126        80          4.3      0.1      0.9          page, size = paging()
+   127        80        377.7      4.7     78.4          rows, total = self.repo.page(clean, size, (page-1)*size)
+   128        80         99.7      1.2     20.7          return [self.public(row) for row in rows], total, page, size
 
-Total time: 0.317336 s
+Total time: 0.377001 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\notifications\repository.py
 Function: NotificationRepository.page at line 37
 
@@ -21,15 +21,15 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
 ==============================================================
     37                                               def page(self, filters, limit, offset):
     38                                                   """One page plus the total match count, both computed by SQLite (Sprint 2 optimization)."""
-    39        80          0.2      0.0      0.1          if set(filters) - self.FILTERS:
+    39        80          0.2      0.0      0.0          if set(filters) - self.FILTERS:
     40                                                       raise ValueError('Unsupported notification filter')
     41        80          0.6      0.0      0.2          where, args = where_clause(filters)
-    42        80        279.9      3.5     88.2          total = self.db.execute('SELECT COUNT(*) FROM notifications WHERE '+where, args).fetchone()[0]
-    43       320         19.1      0.1      6.0          rows = self.db.execute('SELECT * FROM notifications WHERE '+where+
-    44       240         17.5      0.1      5.5              ' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?', (*args, limit, offset)).fetchall()
+    42        80        334.3      4.2     88.7          total = self.db.execute('SELECT COUNT(*) FROM notifications WHERE '+where, args).fetchone()[0]
+    43       320         22.2      0.1      5.9          rows = self.db.execute('SELECT * FROM notifications WHERE '+where+
+    44       240         19.7      0.1      5.2              ' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?', (*args, limit, offset)).fetchall()
     45        80          0.1      0.0      0.0          return rows, total
 
-Total time: 1.36224 s
+Total time: 1.45304 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\majd_breaker.py
 Function: resolve_identity_through_breaker at line 175
 
@@ -37,6 +37,6 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
 ==============================================================
    175                                           def resolve_identity_through_breaker(token):
    176                                               """IDENTITY_RESOLVER for service_runtime.require_roles: the same request, behind a breaker."""
-   177       160       1362.2      8.5    100.0      return breaker('identity').call(request_json, 'GET', current_app.config['IDENTITY_URL'],
+   177       160       1453.0      9.1    100.0      return breaker('identity').call(request_json, 'GET', current_app.config['IDENTITY_URL'],
    178        80          0.0      0.0      0.0                                      token=token, service='identity')
 

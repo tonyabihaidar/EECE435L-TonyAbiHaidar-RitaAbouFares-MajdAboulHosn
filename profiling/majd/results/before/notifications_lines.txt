@@ -1,32 +1,32 @@
 line_profiler (80 requests) - before; times in ms
 Timer unit: 0.001 s
 
-Total time: 0.0133209 s
-File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\service_runtime.py
+Total time: 0.0138796 s
+File: C:\Users\aboul\.pyb-build\baseline-wt\app\common\service_runtime.py
 Function: paginate at line 338
 
 Line #      Hits         Time  Per Hit   % Time  Line Contents
 ==============================================================
    338                                           def paginate(rows):
-   339        80          0.2      0.0      1.7      def number(name, default, maximum):
+   339        80          0.2      0.0      1.6      def number(name, default, maximum):
    340                                                   value = request.args.get(name, str(default))
    341                                                   if len(value) > len(str(maximum)) or not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= maximum:
    342                                                       raise ApiError(400, f"{name} must be an integer between 1 and {maximum}")
    343                                                   return int(value)
-   344        80          4.9      0.1     37.1      page = number("page", 1, 1_000_000)
-   345        80          1.2      0.0      9.0      size = number("page_size", 100, 500)
-   346        80          0.1      0.0      0.4      total = len(rows)
+   344        80          5.0      0.1     36.1      page = number("page", 1, 1_000_000)
+   345        80          1.3      0.0      9.6      size = number("page_size", 100, 500)
+   346        80          0.0      0.0      0.3      total = len(rows)
    347        80          0.0      0.0      0.3      next_url = None
    348        80          0.1      0.0      0.4      if page * size < total:
-   349        80          1.3      0.0      9.5          args = request.args.to_dict()
-   350        80          0.1      0.0      1.1          args.update(page=page + 1, page_size=size)
-   351        80          4.7      0.1     35.3          next_url = request.path + "?" + urlencode(args)
-   352       160          0.4      0.0      2.9      return {"items": rows[(page - 1) * size:page * size],
-   353        80          0.3      0.0      2.0              "pagination": {"page": page, "page_size": size, "total": total, "pages": math.ceil(total / size)},
+   349        80          1.3      0.0      9.7          args = request.args.to_dict()
+   350        80          0.2      0.0      1.1          args.update(page=page + 1, page_size=size)
+   351        80          5.0      0.1     36.0          next_url = request.path + "?" + urlencode(args)
+   352       160          0.4      0.0      2.6      return {"items": rows[(page - 1) * size:page * size],
+   353        80          0.3      0.0      2.1              "pagination": {"page": page, "page_size": size, "total": total, "pages": math.ceil(total / size)},
    354        80          0.0      0.0      0.2              "next": next_url}
 
-Total time: 28.5242 s
-File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\notifications\service.py
+Total time: 28.4181 s
+File: C:\Users\aboul\.pyb-build\baseline-wt\app\services\notifications\service.py
 Function: NotificationService.by_user at line 112
 
 Line #      Hits         Time  Per Hit   % Time  Line Contents
@@ -38,10 +38,10 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    116                                                       self.denied()
    117        40          0.0      0.0      0.0          if owner is None:
    118                                                       lookup_user(user_id)
-   119        40      28523.6    713.1    100.0          return [self.public(row) for row in self.repo.list_all({'user_id':user_id})]
+   119        40      28417.6    710.4    100.0          return [self.public(row) for row in self.repo.list_all({'user_id':user_id})]
 
-Total time: 28.6352 s
-File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\notifications\service.py
+Total time: 28.7263 s
+File: C:\Users\aboul\.pyb-build\baseline-wt\app\services\notifications\service.py
 Function: NotificationService.search at line 121
 
 Line #      Hits         Time  Per Hit   % Time  Line Contents
@@ -51,15 +51,15 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    123        80          0.0      0.0      0.0          for key,value in filters.items():
    124        80          0.3      0.0      0.0              clean[key] = query_id(value) if key=='user_id' else choice(value,key,
    125        40          0.0      0.0      0.0                  TYPES if key=='notification_type' else SEVERITIES if key=='severity' else {'Unread','Read'})
-   126        40          0.3      0.0      0.0          owner = self.owner()
+   126        40          0.4      0.0      0.0          owner = self.owner()
    127        40          0.0      0.0      0.0          if owner is not None:
    128        40          0.0      0.0      0.0              if 'user_id' in clean and clean['user_id'] != owner:
    129                                                           self.denied()
    130        40          0.0      0.0      0.0              clean['user_id'] = owner
-   131        40      28634.4    715.9    100.0          return [self.public(row) for row in self.repo.list_all(clean)]
+   131        40      28725.5    718.1    100.0          return [self.public(row) for row in self.repo.list_all(clean)]
 
-Total time: 3.05348 s
-File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\notifications\repository.py
+Total time: 3.14132 s
+File: C:\Users\aboul\.pyb-build\baseline-wt\app\services\notifications\repository.py
 Function: NotificationRepository.list_all at line 29
 
 Line #      Hits         Time  Per Hit   % Time  Line Contents
@@ -68,17 +68,17 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     30        80          0.1      0.0      0.0          if set(filters) - self.FILTERS:
     31                                                       raise ValueError('Unsupported notification filter')
     32        80          0.4      0.0      0.0          where = ' AND '.join(key+'=?' for key in filters) or '1=1'
-    33       320         49.4      0.2      1.6          return self.db.execute('SELECT * FROM notifications WHERE '+where+
-    34       240       3003.6     12.5     98.4              ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
+    33       320         48.0      0.2      1.5          return self.db.execute('SELECT * FROM notifications WHERE '+where+
+    34       240       3092.7     12.9     98.5              ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
 
-Total time: 1.31524 s
-File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\majd_breaker.py
+Total time: 1.36148 s
+File: C:\Users\aboul\.pyb-build\baseline-wt\app\common\majd_breaker.py
 Function: resolve_identity_through_breaker at line 175
 
 Line #      Hits         Time  Per Hit   % Time  Line Contents
 ==============================================================
    175                                           def resolve_identity_through_breaker(token):
    176                                               """IDENTITY_RESOLVER for service_runtime.require_roles: the same request, behind a breaker."""
-   177       160       1315.2      8.2    100.0      return breaker('identity').call(request_json, 'GET', current_app.config['IDENTITY_URL'],
+   177       160       1361.5      8.5    100.0      return breaker('identity').call(request_json, 'GET', current_app.config['IDENTITY_URL'],
    178        80          0.0      0.0      0.0                                      token=token, service='identity')
 

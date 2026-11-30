@@ -6,8 +6,9 @@ Writes, under profiling/majd/results/<label>/:
     <service>_timing.txt      wall time of the whole workload (5 runs, median) and per request
     <service>_cprofile.txt    cProfile: top functions by cumulative and by own time
     <service>_lines.txt       line_profiler: time per line of the request path's key functions
-    <service>_memory.txt      memory_profiler: process memory during the workload, line-by-line
-                              memory of the key function, and tracemalloc peak per request
+    <service>_memory.txt      memory_profiler: process memory during the workload and during the
+                              key data operation alone; tracemalloc: peak Python allocations per
+                              request and for that operation (identifies the memory-heavy step)
     <service>_coverage.txt    pytest-cov line coverage of the service package
 """
 import cProfile
@@ -21,7 +22,7 @@ import time
 import tracemalloc
 
 from line_profiler import LineProfiler
-from memory_profiler import LineProfiler as MemoryLineProfiler, memory_usage, show_results
+from memory_profiler import memory_usage
 
 from workloads import OUTPUT, ROOT, SERVICES, prepared, replay
 
@@ -56,6 +57,40 @@ def key_functions(service):
         if target is not None:
             found.append(target)
     return found
+
+
+def key_operation(service, app):
+    """The data-handling step of the workload's request, callable on its own (old or new code)."""
+    from flask import g
+
+    paths = {'vulnerabilities': '/MajdAboulHosn/vulnerabilities?page_size=100',
+             'notifications': '/MajdAboulHosn/notifications/user/2?page_size=100',
+             'playbooks': '/MajdAboulHosn/playbooks/1'}
+
+    def run(step):
+        def operation():
+            with app.test_request_context(paths[service]):
+                g.current_user = {'id': 2, 'role': 'Security Analyst', 'account_status': 'Active'}
+                return step()
+        return operation
+
+    if service == 'playbooks':
+        from app.services.playbooks.service import PlaybookService
+        return 'PlaybookService.get(1) with all action histories', run(lambda: PlaybookService().get(1))
+    from app.common.service_runtime import paginate
+    if service == 'vulnerabilities':
+        from app.services.vulnerabilities.service import VulnerabilityService as Service
+        if hasattr(Service, 'page'):
+            from app.common.majd_paging import page_params, page_response
+            return ('VulnerabilityService.page + page_response (100 of 20,000)',
+                    run(lambda: page_response(*Service().page({}, page_params))))
+        return 'VulnerabilityService.list_all + paginate (100 of 20,000)', run(lambda: paginate(Service().list_all({})))
+    from app.services.notifications.service import NotificationService as Service
+    if hasattr(Service, 'page'):
+        from app.common.majd_paging import page_params, page_response
+        return ('NotificationService.page + page_response (100 of 20,000)',
+                run(lambda: page_response(*Service().page(Service().user_filters(2), page_params))))
+    return 'NotificationService.by_user + paginate (100 of 20,000)', run(lambda: paginate(Service().by_user(2)))
 
 
 def coverage_report(stdout):
@@ -115,26 +150,26 @@ def main(service, label):
             replay(app, [request])
             peaks.append(tracemalloc.get_traced_memory()[1])
         tracemalloc.stop()
-        memory_lines = MemoryLineProfiler()
-        for function in functions:
-            memory_lines.add_function(function)
-        with app.app_context():
-            pass
-        memory_lines.enable_by_count()
-        try:
-            replay(app, requests[:3])
-        finally:
-            memory_lines.disable_by_count()
-        text = io.StringIO()
-        show_results(memory_lines, stream=text, precision=2)
+        operation_name, operation = key_operation(service, app)
+        operation()  # warm-up
+        rss_before = memory_usage(-1, interval=0.01, timeout=0.1)[0]
+        rss_peak = memory_usage((operation, ()), interval=0.001, max_usage=True)
+        tracemalloc.start()
+        operation()
+        operation_peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
         summary = (f'memory_profiler / tracemalloc - {service} - {label}\n'
                    f'process RSS before workload: {max(baseline):.1f} MiB\n'
                    f'process RSS during workload: min {min(samples):.1f} MiB, peak {max(samples):.1f} MiB '
                    f'({len(samples)} samples, 10 ms interval)\n'
                    f'tracemalloc peak per request (first 10): {statistics.mean(peaks) / 1024:.0f} KiB average, '
                    f'{max(peaks) / 1024:.0f} KiB max\n\n'
-                   '=== Line-by-line memory of the key functions (3 requests) ===\n')
-        out('memory').write_text(summary + text.getvalue(), encoding='utf-8')
+                   f'=== Key operation measured on its own: {operation_name} ===\n'
+                   f'memory_profiler: RSS {rss_before:.1f} MiB before, peak {rss_peak:.1f} MiB during '
+                   f'(+{rss_peak - rss_before:.1f} MiB)\n'
+                   f'tracemalloc: peak Python allocations {operation_peak / 1024:.0f} KiB '
+                   f'({operation_peak / max(1, statistics.mean(peaks)) * 100:.0f}% of a whole request)\n')
+        out('memory').write_text(summary, encoding='utf-8')
 
     # 5. coverage of the service package by its test suite
     result = subprocess.run([sys.executable, '-m', 'pytest', str(ROOT / 'tests' / 'majd' / service), '-q',

@@ -11,4 +11,4 @@ app\services\notifications\routes.py          48      0   100%
 app\services\notifications\service.py        163      0   100%
 ------------------------------------------------------------------------
 TOTAL                                        310      0   100%
-222 passed, 6 warnings in 31.16s
+222 passed, 6 warnings in 29.03s

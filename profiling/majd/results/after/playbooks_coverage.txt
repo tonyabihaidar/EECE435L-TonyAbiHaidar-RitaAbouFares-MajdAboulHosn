@@ -13,4 +13,4 @@ app\services\playbooks\routes.py               38      0   100%
 app\services\playbooks\service.py             111      0   100%
 -------------------------------------------------------------------------
 TOTAL                                         419      9    98%
-217 passed, 149 warnings in 35.42s
+217 passed, 149 warnings in 42.20s

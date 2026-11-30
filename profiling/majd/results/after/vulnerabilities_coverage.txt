@@ -11,4 +11,4 @@ app\services\vulnerabilities\routes.py          36      0   100%
 app\services\vulnerabilities\service.py        111      0   100%
 --------------------------------------------------------------------------
 TOTAL                                          227      0   100%
-246 passed, 1 skipped in 29.48s
+246 passed, 1 skipped in 24.19s
