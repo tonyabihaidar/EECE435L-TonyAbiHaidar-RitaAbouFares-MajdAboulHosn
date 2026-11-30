@@ -1,6 +1,8 @@
 """Asset validation, authorization policy and CRUD operations."""
 import ipaddress
 import sqlite3
+
+from flask import current_app, g, has_app_context, has_request_context
 from app.common.errors import ApiError
 from app.services.assets.models import Asset
 from app.services.assets.repository import AssetRepository
@@ -22,16 +24,51 @@ class AssetService:
     :vartype users: ServiceClient or None
     """
 
-    def __init__(self, repo=None, users=None):
+    _NO_CACHE = object()
+
+    def __init__(self, repo=None, users=None, cache=_NO_CACHE):
         """Initialize the service with injectable repositories.
 
         :param repo: Optional asset repository.
         :type repo: AssetRepository or None
         :param users: Optional identity client (defaults to one built from the request).
         :type users: ServiceClient or None
+        :param cache: Optional read cache; defaults to the app's ``asset_cache``
+            (``None`` disables caching).
+        :type cache: app.services.assets.cache.TTLCache or None
         """
         self.repo = repo if repo is not None else AssetRepository()
         self.users = users
+        if cache is AssetService._NO_CACHE:
+            cache = current_app.extensions.get("asset_cache") if has_app_context() else None
+        self.cache = cache
+
+    def _cached(self, key, loader):
+        """Serve ``key`` from the read cache, loading and storing it on a miss.
+
+        The outcome (HIT, MISS or BYPASS) is exposed as the ``X-Cache`` header.
+        """
+        if self.cache is None:
+            outcome, value = "BYPASS", loader()
+        else:
+            hit, value = self.cache.get(key)
+            outcome = "HIT" if hit else "MISS"
+            if not hit:
+                value = loader()
+                self.cache.set(key, value)
+        if has_request_context():
+            g.asset_cache = outcome
+        return value
+
+    def _invalidate(self):
+        """Clear cached reads after a successful write."""
+        if self.cache is not None:
+            self.cache.clear()
+
+    def _existing(self, asset_id):
+        """Uncached existence check used before writes."""
+        if self.repo.get(asset_id) is None:
+            raise ApiError(404, "Asset not found")
 
     @staticmethod
     def as_dict(row):
@@ -150,9 +187,11 @@ class AssetService:
             "status": self.choice(data.get("status", "Active"), "status", STATUSES),
         }
         try:
-            return self.as_dict(self.repo.create(record))
+            created = self.as_dict(self.repo.create(record))
         except sqlite3.IntegrityError:
             raise ApiError(409, "Asset could not be created due to database constraints") from None
+        self._invalidate()
+        return created
 
     def get(self, asset_id):
         """Return one public asset representation.
@@ -163,10 +202,13 @@ class AssetService:
         :rtype: dict
         :raises ApiError: If the asset does not exist.
         """
-        row = self.repo.get(asset_id)
-        if row is None:
-            raise ApiError(404, "Asset not found")
-        return self.as_dict(row)
+        def load():
+            row = self.repo.get(asset_id)
+            if row is None:
+                # Raised inside the loader, so a 404 is never cached.
+                raise ApiError(404, "Asset not found")
+            return self.as_dict(row)
+        return self._cached(("get", asset_id), load)
 
     def all(self):
         """Return all assets as public dictionaries.
@@ -174,7 +216,7 @@ class AssetService:
         :returns: Public asset mappings.
         :rtype: list[dict]
         """
-        return [self.as_dict(row) for row in self.repo.list_all()]
+        return self._cached(("all",), lambda: [self.as_dict(row) for row in self.repo.list_all()])
 
     def update(self, asset_id, data):
         """Validate and apply an asset update.
@@ -187,7 +229,7 @@ class AssetService:
         :rtype: dict
         :raises ApiError: If validation or database constraints fail.
         """
-        self.get(asset_id)
+        self._existing(asset_id)
         self.require_object(data)
         if not data or set(data) - set(AssetRepository.UPDATABLE):
             raise ApiError(400, "Only name, owner_id, department, criticality and status may be updated")
@@ -202,9 +244,11 @@ class AssetService:
             else:
                 clean[key] = self.text(value, key)
         try:
-            return self.as_dict(self.repo.update(asset_id, clean))
+            updated = self.as_dict(self.repo.update(asset_id, clean))
         except sqlite3.IntegrityError:
             raise ApiError(409, "Asset update violates database constraints") from None
+        self._invalidate()
+        return updated
 
     def delete(self, asset_id):
         """Delete an asset after confirming that it exists.
@@ -213,11 +257,12 @@ class AssetService:
         :type asset_id: int
         :raises ApiError: If the asset is missing or referenced elsewhere.
         """
-        self.get(asset_id)
+        self._existing(asset_id)
         try:
             self.repo.delete(asset_id)
         except sqlite3.IntegrityError:
             raise ApiError(409, "Cannot delete an asset referenced by incidents or vulnerabilities") from None
+        self._invalidate()
 
     def search(self, params):
         """Validate search parameters and return matching assets.
@@ -240,4 +285,5 @@ class AssetService:
                 filters[key] = self.validate_ip(value)
             else:
                 filters[key] = self.text(value, key)
-        return [self.as_dict(row) for row in self.repo.search(filters)]
+        key = ("search",) + tuple(sorted(filters.items()))
+        return self._cached(key, lambda: [self.as_dict(row) for row in self.repo.search(filters)])
