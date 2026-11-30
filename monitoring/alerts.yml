@@ -1,0 +1,27 @@
+groups:
+  - name: rita-security-services
+    rules:
+      - alert: RitaServiceUnavailable
+        expr: up{job="rita-services"} == 0
+        for: 10s
+        labels:
+          severity: critical
+          owner: RitaAbouFares
+        annotations:
+          summary: "Security service {{ $labels.service }} is unavailable"
+      - alert: RitaHighErrorRate
+        expr: sum by(service) (rate(security_http_requests_total{status=~"5.."}[1m])) / clamp_min(sum by(service) (rate(security_http_requests_total[1m])), 0.001) > 0.1
+        for: 10s
+        labels:
+          severity: warning
+          owner: RitaAbouFares
+        annotations:
+          summary: "Security service {{ $labels.service }} error rate exceeds 10 percent"
+      - alert: RitaHighLatency
+        expr: sum by(service) (rate(security_http_request_duration_seconds_sum[1m])) / clamp_min(sum by(service) (rate(security_http_request_duration_seconds_count[1m])), 0.001) > 0.5
+        for: 10s
+        labels:
+          severity: warning
+          owner: RitaAbouFares
+        annotations:
+          summary: "Security service {{ $labels.service }} mean latency exceeds 500 milliseconds"

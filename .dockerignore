@@ -1,0 +1,12 @@
+.git
+.venv
+**/__pycache__
+**/target
+instance
+backups
+reports
+evidence
+postman
+.env
+.env.*
+!/.env.example
