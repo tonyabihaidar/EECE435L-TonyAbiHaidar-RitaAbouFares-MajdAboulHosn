@@ -91,6 +91,8 @@ def configuration(service):
         "AUDIT_ENABLED": os.getenv("AUDIT_ENABLED", "true").lower() != "false",
         "HTTP_TIMEOUT": float(os.getenv("HTTP_TIMEOUT", "2")),
         "HTTP_MAX_BYTES": 8 * 1024 * 1024,
+        "THREAT_FEED_URL": os.getenv("THREAT_FEED_URL", ""),
+        "THREAT_FEED_SOURCE": os.getenv("THREAT_FEED_SOURCE", "Configured threat feed"),
         "NOTIFICATIONS_ENABLED": os.getenv("NOTIFICATIONS_ENABLED", "false").lower() == "true",
         "NOTIFICATION_INGEST_TOKEN": os.getenv("NOTIFICATION_INGEST_TOKEN", ""),
         "NOTIFICATION_IDENTITY_TOKEN": os.getenv("NOTIFICATION_IDENTITY_TOKEN", ""),
@@ -159,7 +161,7 @@ class _NoRedirect(HTTPRedirectHandler):
         return None  # Never forward bearer/service credentials to a redirect.
 
 
-def request_json(method, url, *, token=None, payload=None, headers=None, service="dependency"):
+def request_json(method, url, *, token=None, payload=None, headers=None, service="dependency", max_bytes=None):
     try:
         parsed = urlsplit(url)
         parsed.port  # Validate a configured port before opening a connection.
@@ -180,7 +182,7 @@ def request_json(method, url, *, token=None, payload=None, headers=None, service
         raise ApiError(503, "HTTP_TIMEOUT must be greater than zero and at most 30 seconds")
     try:
         with build_opener(_NoRedirect()).open(req, timeout=timeout) as response:
-            limit = current_app.config.get("HTTP_MAX_BYTES", 8 * 1024 * 1024)
+            limit = max_bytes if max_bytes is not None else current_app.config.get("HTTP_MAX_BYTES", 8 * 1024 * 1024)
             raw = response.read(limit + 1)
             if len(raw) > limit:
                 raise ApiError(502, f"{service} response exceeds the configured size limit")

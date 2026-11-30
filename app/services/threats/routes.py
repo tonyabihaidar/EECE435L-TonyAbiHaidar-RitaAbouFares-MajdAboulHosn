@@ -2,11 +2,20 @@
 from flask import Blueprint, jsonify, request
 
 from app.common.errors import ApiError
-from app.common.service_runtime import paginate, require_roles
+from app.common.service_runtime import json_object, require_roles
 from app.services.threats.service import SEARCH_FIELDS, ThreatService
 
 
 bp = Blueprint("rita_threats", __name__, url_prefix="/RitaAbouFares/threats")
+
+
+@bp.post("/feed/import")
+@require_roles("Administrator")
+def feed_import():
+    """Import only the configured source; request-controlled URLs are rejected."""
+    from app.services.threats.feed import import_feed
+    json_object(request.get_json(silent=True), allowed=set())
+    return jsonify(import_feed())
 
 
 def query_filters(allow_search=False):
