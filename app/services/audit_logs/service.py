@@ -44,7 +44,8 @@ class AuditLogService:
 
     @staticmethod
     def as_dict(row):
-        return AuditLog.from_row(row).to_dict()
+        # All public fields are immutable scalars; dataclass deep-copy is unnecessary.
+        return {field: row[field] for field in AuditLog.__dataclass_fields__}
 
     def _record(self, data, internal):
         allowed = INTERNAL_FIELDS if internal else PUBLIC_FIELDS
