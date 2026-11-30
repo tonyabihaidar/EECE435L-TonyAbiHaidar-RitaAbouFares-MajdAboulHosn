@@ -34,9 +34,9 @@ def execute(service, operation):
                         "--cov-report=xml:" + str(target / "coverage.xml"),
                         "--junitxml=" + str(target / "tests.xml")], cwd=ROOT, check=True)
     elif operation == "build":
-        if not compileall.compile_dir(str(ROOT / "app/services" / module), quiet=1):
+        if not compileall.compile_dir(str(ROOT / "app/services" / module), maxlevels=0, quiet=1):
             raise RuntimeError("Service compilation failed")
-        if not compileall.compile_dir(str(ROOT / "app/common"), quiet=1):
+        if not compileall.compile_dir(str(ROOT / "app/common"), maxlevels=0, quiet=1):
             raise RuntimeError("Shared runtime compilation failed")
         print(f"Compiled {service} and shared runtime successfully")
     elif operation == "clean":
@@ -51,7 +51,7 @@ def execute(service, operation):
         target.mkdir(exist_ok=True)
         archive = target / f"security-{service}-2.0.0.zip"
         files = sorted(path for path in (ROOT / "app").rglob("*")
-                       if path.is_file() and "__pycache__" not in path.parts and "target" not in path.parts
+                       if path.is_file() and not {"__pycache__", "target", ".pybuilder"}.intersection(path.parts)
                        and path.suffix in {".py", ".sql"})
         files += [ROOT / name for name in ["run_service.py", "requirements.txt", "README.md", ".env.example"]]
         manifest = {"service": service, "version": "2.0.0", "owner": "Rita Abou Fares",

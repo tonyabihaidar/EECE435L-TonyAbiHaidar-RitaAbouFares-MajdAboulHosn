@@ -1,0 +1,97 @@
+# Runnable integration fragment for Rita; Tony owns the final nine-service Compose.
+name: rita-sprint2
+x-environment: &environment
+  BIND_HOST: 0.0.0.0
+  IDENTITY_URL: http://identity:5000/RitaAbouFares/identity
+  AUDIT_URL: http://audit:5002/RitaAbouFares/internal/logs
+  USERS_API_URL: http://identity:5000/TonyAbiHaidar/users
+  ASSETS_API_URL: http://assets:5007/TonyAbiHaidar/assets
+  INCIDENTS_API_URL: http://incidents:5008/TonyAbiHaidar/incidents
+  THREATS_API_URL: http://threats:5001/RitaAbouFares/threats
+  LOGS_API_URL: http://audit:5002/RitaAbouFares/logs
+  VULNERABILITIES_API_URL: http://vulnerabilities:5004/MajdAboulHosn/vulnerabilities
+  IDENTITY_DATABASE: /srv/security/instance/security.db
+  ASSETS_DATABASE: /srv/security/instance/security.db
+  INCIDENTS_DATABASE: /srv/security/instance/security.db
+  THREATS_DATABASE: /srv/security/instance/security.db
+  AUDIT_DATABASE: /srv/security/instance/security.db
+  VULNERABILITIES_DATABASE: /srv/security/instance/security.db
+  THREATS_AUDIT_OUTBOX: /srv/security/instance/threats-outbox.db
+  REPORTS_AUDIT_OUTBOX: /srv/security/instance/reports-outbox.db
+  AUDIT_AUDIT_OUTBOX: /srv/security/instance/audit-outbox.db
+  HTTP_TIMEOUT: 1
+  NOTIFICATIONS_ENABLED: "false"
+x-runtime: &runtime
+  image: security-threats:2.0.0
+  env_file: .env.rita
+  environment: *environment
+  networks: [security]
+  volumes: [security-data:/srv/security/instance]
+  restart: unless-stopped
+services:
+  setup:
+    <<: *runtime
+    user: root
+    restart: "no"
+    command: [sh, -c, "python /opt/tools/initialize_demo.py && chown -R 10001:10001 instance"]
+    volumes: [security-data:/srv/security/instance, ./scripts:/opt/tools:ro]
+  identity:
+    <<: *runtime
+    command: [python, run_service.py, identity]
+    ports: ["127.0.0.1:15000:5000"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+  assets:
+    <<: *runtime
+    command: [python, run_service.py, assets]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+  incidents:
+    <<: *runtime
+    command: [python, run_service.py, incidents]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+  vulnerabilities:
+    <<: *runtime
+    command: [python, run_service.py, vulnerabilities]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+  threats:
+    <<: *runtime
+    build: {context: ., dockerfile: app/services/threats/Dockerfile}
+    ports: ["127.0.0.1:15001:5001"]
+    environment:
+      <<: *environment
+      THREAT_FEED_URL: http://feed:5090/indicators
+      THREAT_FEED_SOURCE: Local mock intelligence feed
+    depends_on:
+      setup: {condition: service_completed_successfully}
+  audit:
+    <<: *runtime
+    image: security-audit:2.0.0
+    build: {context: ., dockerfile: app/services/audit_logs/Dockerfile}
+    ports: ["127.0.0.1:15002:5002"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+  reports:
+    <<: *runtime
+    image: security-reports:2.0.0
+    build: {context: ., dockerfile: app/services/reports/Dockerfile}
+    ports: ["127.0.0.1:15003:5003"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+  feed:
+    <<: *runtime
+    command: [python, /opt/tools/mock_threat_feed.py]
+    volumes: [./scripts:/opt/tools:ro]
+  prometheus:
+    image: prom/prometheus:v3.8.0
+    ports: ["127.0.0.1:19090:9090"]
+    networks: [security]
+    volumes: [./monitoring:/etc/prometheus:ro, prometheus-data:/prometheus]
+networks:
+  security:
+    driver: bridge
+volumes:
+  security-data:
+  prometheus-data:

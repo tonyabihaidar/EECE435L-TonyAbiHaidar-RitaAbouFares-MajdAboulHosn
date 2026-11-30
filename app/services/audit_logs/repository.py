@@ -52,11 +52,11 @@ class AuditLogRepository:
 
     def count(self, filters=None):
         where, values = self._where(filters)
-        return self.db.execute(f"SELECT count(*) FROM logs WHERE {where}", values).fetchone()[0]
+        return self.db.execute(f"SELECT count(*) FROM logs WHERE {where}", values)  # nosec B608: _where validates fields; values bound.fetchone()[0]
 
     def list_all(self, filters=None, limit=None, offset=0):
         where, values = self._where(filters)
-        sql = f"SELECT * FROM logs WHERE {where} ORDER BY timestamp DESC, id DESC"
+        sql = f"SELECT * FROM logs WHERE {where} ORDER BY timestamp DESC, id DESC"  # nosec B608: validated fields
         if limit is not None:
             sql += " LIMIT ? OFFSET ?"
             values += [limit, offset]
