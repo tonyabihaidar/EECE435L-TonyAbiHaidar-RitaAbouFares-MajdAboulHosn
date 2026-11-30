@@ -27,7 +27,7 @@ def prepare(service, module):
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
 <Product Id="*" Name="Rita Security {service}" Language="1033" Version="2.0.0" Manufacturer="Rita Abou Fares" UpgradeCode="{upgrade}">
  <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" />
- <MajorUpgrade DowngradeErrorMessage="A newer version is installed." />
+ <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version is installed." />
  <MediaTemplate EmbedCab="yes" />
  <Directory Id="TARGETDIR" Name="SourceDir"><Directory Id="LocalAppDataFolder"><Directory Id="VendorDir" Name="RitaSecurityServices"><Directory Id="INSTALLDIR" Name="{service}">
   <Component Id="Payload" Guid="{component}">{files}<RegistryValue Root="HKCU" Key="Software\\RitaSecurityServices\\{service}" Name="Version" Type="string" Value="2.0.0" KeyPath="yes" /></Component>

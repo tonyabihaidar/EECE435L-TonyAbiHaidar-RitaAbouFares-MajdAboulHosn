@@ -53,7 +53,7 @@ class AuditLogRepository:
     def count(self, filters=None):
         where, values = self._where(filters)
         # SQL identifiers are allowlisted; values use bound parameters.
-        return self.db.execute(f"SELECT count(*) FROM logs WHERE {where}", values)  # nosec B608
+        return self.db.execute(f"SELECT count(*) FROM logs WHERE {where}", values).fetchone()[0]  # nosec B608
 
     def list_all(self, filters=None, limit=None, offset=0):
         where, values = self._where(filters)
