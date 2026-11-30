@@ -5,7 +5,8 @@ the users or sessions tables.
 """
 import click
 
-from app.common.service_runtime import install_success_audit, new_app
+from app.common.service_runtime import install_success_audit, new_app, require_roles
+from app.common.tony_errors import install_tony_errors
 from app.database.connection import init_db
 
 
@@ -15,6 +16,7 @@ def create_app(test_config=None):
     from app.services.assets.routes import bp
 
     app.register_blueprint(bp)
+    install_tony_errors(app, bp.url_prefix, require_roles)
     install_success_audit(app, {
         "assets.create_asset": "ASSET_CREATED",
         "assets.update_asset": "ASSET_UPDATED",
