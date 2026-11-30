@@ -32,11 +32,13 @@ class ThreatRepository:
 
     def count(self, filters=None):
         where, values = self._where(filters)
-        return self.db.execute("SELECT count(*) FROM threats" + where, values)  # nosec B608: allowlisted SQL; bound values.fetchone()[0]
+        # SQL identifiers are allowlisted; values use bound parameters.
+        return self.db.execute("SELECT count(*) FROM threats" + where, values)  # nosec B608
 
     def list_all(self, filters=None, limit=None, offset=0):
         where, values = self._where(filters)
-        sql = "SELECT * FROM threats" + where + " ORDER BY date_added DESC, id DESC"  # nosec B608: allowlisted SQL; bound values
+        # SQL identifiers are allowlisted; values use bound parameters.
+        sql = "SELECT * FROM threats" + where + " ORDER BY date_added DESC, id DESC"  # nosec B608
         if limit is not None:
             sql += " LIMIT ? OFFSET ?"
             values += [limit, offset]
@@ -59,7 +61,8 @@ class ThreatRepository:
             raise ValueError("Unsupported threat update")
         assignments = ", ".join(f"{field}=?" for field in changes)
         self.db.execute(
-            f"UPDATE threats SET {assignments} WHERE id=?", (*changes.values(), threat_id)  # nosec B608: update fields are allowlisted
+            # SQL identifiers are allowlisted; values use bound parameters.
+            f"UPDATE threats SET {assignments} WHERE id=?", (*changes.values(), threat_id)  # nosec B608
         )
         self.db.commit()
         return self.get_by_id(threat_id)
