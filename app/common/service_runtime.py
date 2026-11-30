@@ -144,6 +144,9 @@ def new_app(service, test_config=None):
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
     install_errors(app)
+    if service in {"threats", "audit", "reports"}:
+        from app.common.monitoring import install_monitoring
+        install_monitoring(app)
     install_audit_cli(app)
     from app.common.notification_delivery import install_notification_delivery
     install_notification_delivery(app)

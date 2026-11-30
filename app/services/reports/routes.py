@@ -1,11 +1,24 @@
 """The six name-prefixed, administrator/auditor report endpoints."""
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 
+from app.common.errors import ApiError
 from app.common.service_runtime import require_roles
 from app.services.reports.service import ReportsService
 
 
 bp = Blueprint("rita_reports", __name__, url_prefix="/RitaAbouFares/reports")
+
+
+@bp.get("/analytics")
+@require_roles("Administrator", "Auditor")
+def analytics_report():
+    from app.services.reports.analytics import security_analytics
+    if set(request.args) - {"days"} or len(request.args.getlist("days")) > 1:
+        raise ApiError(400, "Only one days parameter is supported")
+    days = request.args.get("days", "7")
+    if len(days) > 2 or not days.isascii() or not days.isdecimal() or not 1 <= int(days) <= 90:
+        raise ApiError(400, "days must be an integer between 1 and 90")
+    return jsonify(security_analytics(int(days)))
 
 
 @bp.get("/summary")
