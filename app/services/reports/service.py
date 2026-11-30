@@ -87,8 +87,11 @@ class ReportsService:
     def _recent(self, records, field, service, generated_at):
         end = self._timestamp(generated_at, "reports", "generated_at")
         start = end - timedelta(days=7)
-        dated = [(self._timestamp(row.get(field), service, field), row) for row in records]
-        selected = [(when, row) for when, row in dated if start <= when <= end]
+        selected = []
+        for row in records:
+            when = self._timestamp(row.get(field), service, field)
+            if start <= when <= end:
+                selected.append((when, row))
         selected.sort(key=lambda item: (item[0], item[1]["id"]), reverse=True)
         window = {
             "from": start.isoformat().replace("+00:00", "Z"),
