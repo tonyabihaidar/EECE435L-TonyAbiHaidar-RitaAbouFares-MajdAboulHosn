@@ -14,6 +14,32 @@ The Sprint 2 report places each image next to its explanation.
 | `e2_breaker_4_live.png` | Services 7, 8, 9 – Enhancement: Circuit Breaker – live |
 | `e3_recommend_1_tests.png` | Services 7, 8, 9 – Enhancement: Security Response Recommendation – tests |
 | `e3_recommend_2_live.png` | Services 7, 8, 9 – Enhancement: Security Response Recommendation – live |
+| `pm_0_setup.png` | Services 7, 8, 9 – Req 5 HTTP status codes (Postman) – setup |
+| `pm_9_enhancements_health.png` | Services 7, 8, 9 – Req 5 HTTP status codes (Postman) – enhancements health |
+| `pm_9_enhancements_recommend.png` | Services 7, 8, 9 – Req 5 HTTP status codes (Postman) – enhancements recommend |
+| `pm_9_summary.png` | Services 7, 8, 9 – Req 5 HTTP status codes (Postman) – summary |
+| `pm_notifications_201.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_201 |
+| `pm_notifications_400.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_400 |
+| `pm_notifications_401.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_401 |
+| `pm_notifications_403.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_403 |
+| `pm_notifications_404.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_404 |
+| `pm_notifications_500.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_500 |
+| `pm_notifications_503.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_503 |
+| `pm_playbooks_201.png` | Service 9 Playbooks – Req 5 HTTP status codes (Postman) – pm_playbooks_201 |
+| `pm_playbooks_400.png` | Service 9 Playbooks – Req 5 HTTP status codes (Postman) – pm_playbooks_400 |
+| `pm_playbooks_401.png` | Service 9 Playbooks – Req 5 HTTP status codes (Postman) – pm_playbooks_401 |
+| `pm_playbooks_403.png` | Service 9 Playbooks – Req 5 HTTP status codes (Postman) – pm_playbooks_403 |
+| `pm_playbooks_404.png` | Service 9 Playbooks – Req 5 HTTP status codes (Postman) – pm_playbooks_404 |
+| `pm_playbooks_500.png` | Service 9 Playbooks – Req 5 HTTP status codes (Postman) – pm_playbooks_500 |
+| `pm_playbooks_503.png` | Service 9 Playbooks – Req 5 HTTP status codes (Postman) – pm_playbooks_503 |
+| `pm_vulnerabilities_201.png` | Service 7 Vulnerabilities – Req 5 HTTP status codes (Postman) – pm_vulnerabilities_201 |
+| `pm_vulnerabilities_400.png` | Service 7 Vulnerabilities – Req 5 HTTP status codes (Postman) – pm_vulnerabilities_400 |
+| `pm_vulnerabilities_401.png` | Service 7 Vulnerabilities – Req 5 HTTP status codes (Postman) – pm_vulnerabilities_401 |
+| `pm_vulnerabilities_403.png` | Service 7 Vulnerabilities – Req 5 HTTP status codes (Postman) – pm_vulnerabilities_403 |
+| `pm_vulnerabilities_404.png` | Service 7 Vulnerabilities – Req 5 HTTP status codes (Postman) – pm_vulnerabilities_404 |
+| `pm_vulnerabilities_405.png` | Service 7 Vulnerabilities – Req 5 HTTP status codes (Postman) – pm_vulnerabilities_405 |
+| `pm_vulnerabilities_500.png` | Service 7 Vulnerabilities – Req 5 HTTP status codes (Postman) – pm_vulnerabilities_500 |
+| `pm_vulnerabilities_503.png` | Service 7 Vulnerabilities – Req 5 HTTP status codes (Postman) – pm_vulnerabilities_503 |
 | `r1_notifications_1_make_help.png` | Service 8 Notifications – Req 1 PyBuilder & Makefile – make help |
 | `r1_notifications_2_make_build.png` | Service 8 Notifications – Req 1 PyBuilder & Makefile – make build |
 | `r1_notifications_3_make_package.png` | Service 8 Notifications – Req 1 PyBuilder & Makefile – make package |
