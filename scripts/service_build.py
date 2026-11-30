@@ -3,7 +3,9 @@ import argparse
 import compileall
 import hashlib
 import json
+import os
 import shutil
+import stat
 import subprocess
 import sys
 import zipfile
@@ -45,7 +47,15 @@ def execute(service, operation):
         if target.resolve().parent != allowed or target.name != "target":
             raise RuntimeError("Unsafe build output directory")
         if target.exists():
-            shutil.rmtree(target)
+            def remove_readonly(function, name, error):
+                candidate = Path(name).resolve()
+                if not candidate.is_relative_to(target.resolve()) or not isinstance(error, PermissionError):
+                    raise error
+                # OneDrive may mark generated directories read-only after syncing.
+                os.chmod(candidate, stat.S_IWRITE | stat.S_IREAD)
+                function(name)
+
+            shutil.rmtree(target, onexc=remove_readonly)
         print(f"Cleaned {service} generated build output")
     elif operation == "package":
         target.mkdir(exist_ok=True)
