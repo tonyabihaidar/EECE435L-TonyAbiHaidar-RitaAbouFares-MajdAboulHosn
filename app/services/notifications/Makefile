@@ -19,7 +19,9 @@ PYTHON      ?= python
 PYB         ?= pyb
 
 .DEFAULT_GOAL := help
-.PHONY: help install test coverage build package run clean
+COMPOSE     := docker compose -f $(ROOT)/docker/majd/compose.yaml
+
+.PHONY: help install test coverage build package run clean docker-build docker-up docker-ps docker-logs docker-restart docker-down
 
 help:            ## List the available targets
 	@echo $(TITLE)
@@ -30,6 +32,9 @@ help:            ## List the available targets
 	@echo   make package   - PyBuilder: full build, wheel and source archive in dist/
 	@echo   make run       - start the service on port $(PORT)
 	@echo   make clean     - delete generated build, dist and coverage files
+	@echo   make docker-build   - build the $(IMAGE) image from this Dockerfile
+	@echo   make docker-up      - start this service and its dependencies with Compose
+	@echo   make docker-ps / docker-logs / docker-restart / docker-down
 
 install:         ## Runtime pins plus pytest, coverage and PyBuilder
 	$(PYTHON) -m pip install -r $(ROOT)/requirements-lock.txt pytest-cov pybuilder pybuilder-pytest
@@ -51,3 +56,21 @@ run:             ## Start this service alone (needs Identity and a configured .e
 
 clean:           ## Remove everything the other targets generate
 	$(PYTHON) -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('build_src', 'dist', 'target', 'coverage_html')]; import os; os.path.exists('.coverage') and os.remove('.coverage')"
+
+docker-build:    ## Image for this service; the build context is the repository root
+	docker build -f Dockerfile -t $(IMAGE) $(ROOT)
+
+docker-up:       ## This service plus Identity, Assets, Audit and the setup job
+	$(COMPOSE) up -d --build $(SERVICE)
+
+docker-ps:       ## Status, health and port mapping of the stack
+	$(COMPOSE) ps
+
+docker-logs:     ## Last 50 log lines of this service's container
+	docker logs --tail 50 majd-$(SERVICE)
+
+docker-restart:  ## Restart this service's container (data stays on the majd-data volume)
+	docker restart majd-$(SERVICE)
+
+docker-down:     ## Stop and remove the stack's containers; the volume is kept
+	$(COMPOSE) down

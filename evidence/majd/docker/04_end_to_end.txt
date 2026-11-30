@@ -1,0 +1,29 @@
+GET :8004/MajdAboulHosn/vulnerabilities/ready
+  -> HTTP 200 {"status": "ready", "message": "All checks passed"}
+
+GET :8005/MajdAboulHosn/notifications/ready
+  -> HTTP 200 {"status": "ready", "message": "All checks passed"}
+
+GET :8006/MajdAboulHosn/playbooks/ready
+  -> HTTP 200 {"status": "ready", "message": "All checks passed"}
+
+POST :8000/TonyAbiHaidar/users/login as majd_admin
+  -> HTTP 200 token issued (not shown), user id 1
+
+POST :8007/TonyAbiHaidar/assets
+  -> HTTP 201 {"id": 1, "name": "Docker demo web server", "criticality": "Critical"}
+
+POST :8004/MajdAboulHosn/vulnerabilities (Critical; checks the asset over majd-net)
+  -> HTTP 201 {"id": 1, "cve_id": "CVE-2024-6387", "cvss_score": 9.8, "severity": "Critical", "status": "Open", "asset_id": 1}
+
+  X-Notification-Delivery header: delivered (no header)
+
+GET :8005/MajdAboulHosn/notifications/search?notification_type=Vulnerability Alert
+  -> HTTP 200 {"total": 1, "latest": {"created_at": "2026-11-30T17:43:12.517971Z", "id": 1, "message": "Vulnerability Alert: CRITICAL_VULNERABILITY for resource 1.", "notification_type": "Vulnerability Alert", "read_at": null, "severity": "Critical", "status": "Unread", "title": "Vulnerability Alert", "user_id": 1}}
+
+POST :8006/MajdAboulHosn/playbooks
+  -> HTTP 201 {"id": 1, "name": "Critical vulnerability response", "severity": "Critical"}
+
+POST :8006/MajdAboulHosn/playbooks/recommendations (uses Assets and Service 7 over majd-net)
+  -> HTTP 200 {"priority": {"factors": ["High incident severity: +55", "Critical asset criticality: +15", "open vulnerability with CVSS 9.8: +10", "1 open Critical vulnerability: +2"], "level": "P2", "respond_within_hours": 4, "score": 82}, "top_playbook": "Critical vulnerability response", "sources": {"assets": "used", "vulnerabilities": "used"}, "next_steps": ["Assign an analyst now; P2 incidents must be hand
+

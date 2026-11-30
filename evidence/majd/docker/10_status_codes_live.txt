@@ -1,0 +1,100 @@
+=== 400 Bad Request ===
+
+Service 7: CVSS outside 0-10
+  /MajdAboulHosn/vulnerabilities on :8004 -> HTTP 400 in 24 ms
+  {"message": "cvss_score must be a finite JSON number from 0 through 10", "status": "error"}
+
+Service 8: malformed JSON body
+  /MajdAboulHosn/notifications on :8005 -> HTTP 400 in 13 ms
+  {"message": "JSON object required", "status": "error"}
+
+Service 9: missing required fields
+  /MajdAboulHosn/playbooks on :8006 -> HTTP 400 in 14 ms
+  {"message": "Missing required fields: description, incident_category, severity", "status": "error"}
+
+=== 401 Unauthorized ===
+
+Service 7: no Authorization header
+  /MajdAboulHosn/vulnerabilities on :8004 -> HTTP 401 in 24 ms
+  {"message": "Valid Bearer authentication required", "status": "error"}
+
+Service 8: unknown bearer token
+  /MajdAboulHosn/notifications/1 on :8005 -> HTTP 401 in 34 ms
+  {"message": "identity rejected authentication or permission", "status": "error"}
+
+Service 9: wrong scheme (Basic)
+  /MajdAboulHosn/playbooks on :8006 -> HTTP 401 in 25 ms
+  {"message": "Valid Bearer authentication required", "status": "error"}
+
+=== 403 Forbidden ===
+
+Service 7: Regular User may not read vulnerabilities
+  /MajdAboulHosn/vulnerabilities on :8004 -> HTTP 403 in 37 ms
+  {"message": "Insufficient permissions", "status": "error"}
+
+Service 8: Analyst may not delete notifications
+  /MajdAboulHosn/notifications/1 on :8005 -> HTTP 403 in 36 ms
+  {"message": "Insufficient permissions", "status": "error"}
+
+Service 9: Auditor may not create playbooks
+  /MajdAboulHosn/playbooks on :8006 -> HTTP 403 in 34 ms
+  {"message": "Insufficient permissions", "status": "error"}
+
+=== 404 Not Found ===
+
+Service 7: vulnerability id that does not exist
+  /MajdAboulHosn/vulnerabilities/987654 on :8004 -> HTTP 404 in 14 ms
+  {"message": "Vulnerability not found", "status": "error"}
+
+Service 8: unknown endpoint
+  /MajdAboulHosn/no-such-endpoint on :8005 -> HTTP 404 in 15 ms
+  {"message": "Endpoint not found", "status": "error"}
+
+Service 9: action id that does not exist
+  /MajdAboulHosn/actions/987654/status on :8006 -> HTTP 404 in 13 ms
+  {"message": "Response action not found", "status": "error"}
+
+=== 405 Method Not Allowed ===
+
+Service 7: PATCH is not supported
+  /MajdAboulHosn/vulnerabilities/1 on :8004 -> HTTP 405 in 3 ms
+  {"message": "Method not allowed for this endpoint", "status": "error"}
+
+=== 500 Internal Server Error (fault-injection route, MAJD_FAULT_INJECTION=true) ===
+
+Service 7: unexpected exception; body hides the details
+  /MajdAboulHosn/vulnerabilities/_diagnostics/server-error on :8004 -> HTTP 500 in 23 ms
+  {"error_id": "af51d5faa271", "message": "Internal server error; the failure was logged for investigation", "status": "error"}
+
+Service 8: unexpected exception; body hides the details
+  /MajdAboulHosn/notifications/_diagnostics/server-error on :8005 -> HTTP 500 in 14 ms
+  {"error_id": "4bd1cb2f50ea", "message": "Internal server error; the failure was logged for investigation", "status": "error"}
+
+Service 9: unexpected exception; body hides the details
+  /MajdAboulHosn/playbooks/_diagnostics/server-error on :8006 -> HTTP 500 in 15 ms
+  {"error_id": "84737b78df37", "message": "Internal server error; the failure was logged for investigation", "status": "error"}
+
+Server log of Service 7 (the same error_id; details stay on the server):
+  [2026-11-30 17:46:35,958] ERROR in majd_errors: Unhandled RuntimeError on GET /MajdAboulHosn/vulnerabilities/_diagnostics/server-error [error_id=af51d5faa271]
+  RuntimeError: Simulated failure: C:/srv/instance/security.db token=demo-secret-value
+
+=== 503 Service Unavailable ===
+
+$ docker stop majd-identity
+  majd-identity
+
+Service 7 while Identity is stopped
+  /MajdAboulHosn/vulnerabilities on :8004 -> HTTP 503 in 4012 ms
+  {"message": "identity dependency unavailable", "status": "error"}
+
+Service 9 while Identity is stopped
+  /MajdAboulHosn/playbooks on :8006 -> HTTP 503 in 4013 ms
+  {"message": "identity dependency unavailable", "status": "error"}
+
+$ docker start majd-identity
+  majd-identity
+
+Service 7 after Identity is back
+  /MajdAboulHosn/vulnerabilities/1 on :8004 -> HTTP 200 in 33 ms
+  {"id": 1, "cve_id": "CVE-2024-6387"}
+

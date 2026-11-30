@@ -1,0 +1,7 @@
+majd-net driver=bridge
+  majd-notifications 172.21.0.7/16
+  majd-audit 172.21.0.4/16
+  majd-assets 172.21.0.3/16
+  majd-identity 172.21.0.2/16
+  majd-playbooks 172.21.0.6/16
+  majd-vulnerabilities 172.21.0.5/16

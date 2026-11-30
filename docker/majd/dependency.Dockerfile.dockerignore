@@ -1,0 +1,12 @@
+# Build context is the repository root; send only what the dependency image copies.
+*
+!requirements.txt
+!app/
+!docker/majd/init.sh
+**/__pycache__/
+**/*.pyc
+app/services/*/build_src/
+app/services/*/dist/
+app/services/*/target/
+app/services/*/coverage_html/
+**/.coverage

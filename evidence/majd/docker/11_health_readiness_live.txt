@@ -1,0 +1,50 @@
+Liveness of Service 7
+  /MajdAboulHosn/vulnerabilities/health on :8004 -> HTTP 200 in 26 ms
+  {"service": "vulnerabilities", "status": "ok", "uptime_seconds": 111.9, "version": "2.0.0"}
+
+Readiness of Service 7 (all dependencies up)
+  /MajdAboulHosn/vulnerabilities/ready on :8004 -> HTTP 200 in 45 ms
+  {"status": "ready", "message": "All checks passed", "checks": {"assets": {"critical": true, "detail": "HTTP 401", "latency_ms": 39.0, "status": "up"}, "audit": {"critical": false, "detail": "HTTP 405", "latency_ms": 8.9, "status": "up"}, "breaker:assets": {"critical": false, "detail": "closed", "status": "up"}, "breaker:identity
+
+Liveness of Service 8
+  /MajdAboulHosn/notifications/health on :8005 -> HTTP 200 in 13 ms
+  {"service": "notifications", "status": "ok", "uptime_seconds": 112.1, "version": "2.0.0"}
+
+Readiness of Service 8 (all dependencies up)
+  /MajdAboulHosn/notifications/ready on :8005 -> HTTP 200 in 27 ms
+  {"status": "ready", "message": "All checks passed", "checks": {"audit": {"critical": false, "detail": "HTTP 405", "latency_ms": 9.8, "status": "up"}, "breaker:identity": {"critical": false, "detail": "closed", "status": "up"}, "breaker:identity-lookup": {"critical": false, "detail": "closed", "status": "up"}, "database": {"criti
+
+Liveness of Service 9
+  /MajdAboulHosn/playbooks/health on :8006 -> HTTP 200 in 3 ms
+  {"service": "playbooks", "status": "ok", "uptime_seconds": 112.3, "version": "2.0.0"}
+
+Readiness of Service 9 (all dependencies up)
+  /MajdAboulHosn/playbooks/ready on :8006 -> HTTP 200 in 15 ms
+  {"status": "ready", "message": "All checks passed", "checks": {"assignee_lookup": {"critical": true, "detail": "HTTP 404", "latency_ms": 9.8, "status": "up"}, "audit": {"critical": false, "detail": "HTTP 405", "latency_ms": 9.0, "status": "up"}, "breaker:assets": {"critical": false, "detail": "closed", "status": "up"}, "breaker:
+
+$ docker stop majd-audit
+  majd-audit
+
+Service 8 with Audit stopped (non-critical) -> degraded
+  /MajdAboulHosn/notifications/ready on :8005 -> HTTP 200 in 4017 ms
+  {"status": "degraded", "message": "Ready with reduced function: audit unavailable"}
+
+$ docker stop majd-assets
+  majd-assets
+
+Service 7 with Assets stopped (critical) -> not ready
+  /MajdAboulHosn/vulnerabilities/ready on :8004 -> HTTP 503 in 4016 ms
+  {"status": "not_ready", "message": "Not ready: assets unavailable"}
+
+Service 7 liveness is still OK (the process itself is fine)
+  /MajdAboulHosn/vulnerabilities/health on :8004 -> HTTP 200 in 3 ms
+  {"status": "ok"}
+
+$ docker start majd-audit majd-assets
+  majd-audit
+  majd-assets
+
+Service 7 after Assets and Audit are back
+  /MajdAboulHosn/vulnerabilities/ready on :8004 -> HTTP 200 in 53 ms
+  {"status": "ready", "message": "All checks passed"}
+

@@ -45,3 +45,7 @@ docs/_build/
 /app/services/*/dist/
 /app/services/*/target/
 /app/services/*/coverage_html/
+
+# Local secrets for the Sprint 2 Docker stack.
+/docker/majd/majd.env
+/docker/majd/majd-admin.env
