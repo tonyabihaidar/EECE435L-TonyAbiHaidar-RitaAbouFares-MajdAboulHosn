@@ -21,3 +21,7 @@ BEFORE UPDATE ON logs
 BEGIN
     SELECT RAISE(ABORT, 'Audit logs are immutable');
 END;
+
+-- Avoid temporary sorting for common actor and action history queries.
+CREATE INDEX IF NOT EXISTS idx_logs_user_time ON logs(user_id, timestamp DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_logs_action_time ON logs(action, timestamp DESC, id DESC);
