@@ -37,7 +37,9 @@ def test_upgrade_preserves_history_backup_sequence_and_immutability(tmp_path):
         assert db.execute("SELECT id FROM logs WHERE event_id='third'").fetchone()[0] == 21
         assert not migrate_vulnerabilities(db, tmp_path/'unused.db')
         assert not (tmp_path/'unused.db').exists()
-        assert len(db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_logs_%'").fetchall()) == 3
+        indexes = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_logs_%'")}
+        assert {"idx_logs_user", "idx_logs_timestamp", "idx_logs_action",
+                "idx_logs_user_time", "idx_logs_action_time"} <= indexes
 
 
 def test_migration_refuses_backup_overwrite(tmp_path):
