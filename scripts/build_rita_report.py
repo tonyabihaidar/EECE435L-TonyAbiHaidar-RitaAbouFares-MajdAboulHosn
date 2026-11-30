@@ -220,7 +220,7 @@ def main():
     paragraph("PyBuilder is run with --no-venvs inside the already isolated project virtual environment. This avoids Windows path-length failures in nested PyBuilder environments. The source layout remains app/services rather than being copied into a new sprint2 folder. Build outputs are disposable target files.")
     for service, module, label, _, _ in SERVICES:
         heading(label, 2)
-        code(f"Set-Location app/services/{module}\n& ../../../.venv/Scripts/pyb.exe --no-venvs package\n& $env:LOCALAPPDATA/Sprint2Tools/make/bin/make.exe clean install build test package")
+        code(f'Set-Location app/services/{module}\n& "$env:LOCALAPPDATA/Sprint2Tools/make/bin/make.exe" clean install build test package\n& ../../../.venv/Scripts/pyb.exe --no-venvs package')
         paragraph(f"The project is named security-{service}. Both build tools completed successfully from this directory. The archive includes the existing application runtime, SQL schemas, launcher, runtime requirements and documentation; it does not include the private environment file or demonstration database.")
         evidence(service + "-pyb")
         evidence(service + "-make")

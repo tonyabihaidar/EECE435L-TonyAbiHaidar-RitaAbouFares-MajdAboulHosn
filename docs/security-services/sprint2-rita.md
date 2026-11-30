@@ -23,8 +23,8 @@ Use Python 3.12 and install `requirements-dev.txt`, optionally constrained by
 `requirements-sprint2-lock.txt`. From each existing service directory:
 
 ```powershell
-& ../../../.venv/Scripts/pyb.exe --no-venvs package
 & "$env:LOCALAPPDATA/Sprint2Tools/make/bin/make.exe" clean install build test package
+& ../../../.venv/Scripts/pyb.exe --no-venvs package
 ```
 
 The `--no-venvs` flag uses the already isolated project environment and avoids

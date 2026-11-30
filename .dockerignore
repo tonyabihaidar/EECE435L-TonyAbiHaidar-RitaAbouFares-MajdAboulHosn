@@ -1,5 +1,8 @@
 .git
 .venv
+.local
+.pytest_cache
+.coverage*
 **/__pycache__
 **/target
 **/.pybuilder
