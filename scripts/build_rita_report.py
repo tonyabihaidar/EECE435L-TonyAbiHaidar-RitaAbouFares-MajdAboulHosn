@@ -1,6 +1,8 @@
 """Create Rita Abou Fares Sprint II report with execution images embedded in place."""
 import json
 import math
+import re
+from datetime import datetime, timezone
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -144,6 +146,10 @@ def tests(module):
     node = ET.parse(ROOT / "app/services" / module / "target/tests.xml").getroot()
     suites = list(node) if node.tag == "testsuites" else [node]
     counts = {key: sum(int(s.attrib.get(key, 0)) for s in suites) for key in ["tests", "failures", "errors", "skipped"]}
+    service = "audit" if module == "audit_logs" else module
+    log = (RAW / f"{service}-make.txt").read_text(encoding="utf-8-sig")
+    passed, subtests = re.findall(r"(\d+) passed(?:, (\d+) subtests passed)?", log)[-1]
+    counts.update(passed=int(passed), subtests=int(subtests or 0))
     return counts
 
 
@@ -181,6 +187,8 @@ def main():
     DOC.core_properties.last_modified_by = "Rita Abou Fares"
     DOC.core_properties.title = "Sprint II Engineering Report Services 4 to 6"
     DOC.core_properties.subject = "EECE 435L Security Incident Detection and Response Management System"
+    DOC.core_properties.created = datetime.now(timezone.utc)
+    DOC.core_properties.comments = "Sprint II execution evidence for Services 4 to 6"
 
     paragraph("Security Incident Detection and Response Management System", "Title")
     paragraph("Sprint II Engineering Report", "Subtitle")
@@ -238,9 +246,10 @@ def main():
     rows = []
     for service, module, label, _, _ in SERVICES:
         count = tests(module)
-        line, branch = coverage(current, module)
-        rows.append([label, count["tests"] - count["failures"] - count["errors"] - count["skipped"], count["failures"] + count["errors"], count["skipped"], line, branch])
-    table(["Service build run", "Passed", "Failed", "Skipped", "Statements", "Branches"], rows, [2.05, .65, .65, .65, 1.0, 1.0])
+        line, branch = coverage(load(f"app/services/{module}/target/coverage.json"), module)
+        rows.append([label, count["passed"], count["subtests"], count["failures"] + count["errors"], count["skipped"], line, branch])
+    table(["Service build run", "Tests", "Subtests", "Failed", "Skipped", "Statements", "Branches"], rows, [1.8, .6, .7, .6, .6, 1.1, 1.1])
+    paragraph("Tests and subtests are shown separately. Coverage in this table comes from each service build run; Section 4 uses the combined test run for its coverage comparison.")
     for service, module, label, _, _ in SERVICES:
         heading(label, 2)
         paragraph(f"The command is python scripts/service_build.py {service} test, invoked by make test and PyBuilder run_unit_tests. Files are tests.xml, coverage.json, coverage.xml and htmlcov/index.html under app/services/{module}/target.")

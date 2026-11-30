@@ -17,6 +17,7 @@ def read(path):
 
 def clean(value):
     value = re.sub(r"\x1b\[[0-9;]*m", "", str(value))
+    value = value.replace("\u00e2\u20ac\u00a6", "...")
     value = re.sub(re.escape(str(ROOT)), "<project>", value, flags=re.I)
     return value
 
@@ -63,9 +64,12 @@ def main():
         add(service + "-tests", service, "2 Pytest", "Controlled service tests and coverage", [("make test captured output excerpt", "\n".join(lines[-24:]))],
             [f"evidence/raw/{service}-make.txt"])
         docker = read("evidence/raw/docker-build.txt")
-        matching = [line for line in docker.splitlines() if f"[{service}" in line or f"security-{service}:2.0.0" in line or f"security-{service}" in line and "Built" in line]
+        matching = [line for line in docker.splitlines() if f"[{service}" in line or
+                    line.startswith("#") and f"security-{service}:2.0.0" in line or
+                    f"Image security-{service}:2.0.0 Built" in line]
         status = j("evidence/raw/container-status.json")["output"]
-        matching_status = "\n".join(line for line in status.splitlines() if service in line or line.startswith("NAME"))
+        matching_status = "\n".join(line for line in status.splitlines() if
+                                      line.startswith(f"rita-sprint2-{service}-") or line.startswith("NAME"))
         logs = j("evidence/raw/container-logs.json")["output"]
         logs = "\n".join(line for line in logs.splitlines() if line.startswith(service + "-"))
         add(service + "-docker", service, "3 Docker", "Image container port mapping and logs", [
