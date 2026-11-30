@@ -58,6 +58,13 @@ def key_functions(service):
     return found
 
 
+def coverage_report(stdout):
+    """The coverage table and the pass/fail summary from pytest-cov's terminal output."""
+    start = stdout.find('tests coverage')
+    start = stdout.rfind('\n', 0, start) + 1 if start != -1 else 0
+    return stdout[start:]
+
+
 def main(service, label):
     folder = OUTPUT / label
     folder.mkdir(parents=True, exist_ok=True)
@@ -134,8 +141,7 @@ def main(service, label):
                              '-p', 'no:cacheprovider', f'--cov=app.services.{service}',
                              f'--cov-config={ROOT / "tests" / "majd" / ".coveragerc"}', '--cov-report=term-missing'],
                             cwd=ROOT, capture_output=True, text=True)
-    report = result.stdout[result.stdout.find('---------- coverage'):]
-    out('coverage').write_text(f'pytest-cov - {service} - {label}\n' + report, encoding='utf-8')
+    out('coverage').write_text(f'pytest-cov - {service} - {label}\n' + coverage_report(result.stdout), encoding='utf-8')
 
     print(json.dumps(timing))
     print(f'tracemalloc peak per request: {statistics.mean(peaks) / 1024:.0f} KiB; RSS peak {max(samples):.1f} MiB')

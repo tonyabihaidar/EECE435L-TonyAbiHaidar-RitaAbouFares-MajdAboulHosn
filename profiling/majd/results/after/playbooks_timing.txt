@@ -1,0 +1,16 @@
+{
+  "service": "playbooks",
+  "label": "after",
+  "requests": 30,
+  "runs_seconds": [
+    0.6892,
+    0.6746,
+    0.6976,
+    0.6847,
+    0.6823
+  ],
+  "median_seconds": 0.6847,
+  "ms_per_request": 22.82,
+  "response_bytes": 5733900,
+  "python": "3.13.18"
+}

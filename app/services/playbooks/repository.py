@@ -36,6 +36,15 @@ class PlaybookRepository:
     def history(self, action_id):
         return self.db.execute('SELECT * FROM response_action_history WHERE action_id=? ORDER BY id',(action_id,)).fetchall()
 
+    def histories(self, playbook_id):
+        """History of every action in a playbook in one query, grouped by action (Sprint 2 optimization)."""
+        grouped = {}
+        for row in self.db.execute('SELECT h.* FROM response_action_history h '
+                'JOIN response_actions a ON a.id=h.action_id WHERE a.playbook_id=? ORDER BY h.action_id,h.id',
+                (playbook_id,)):
+            grouped.setdefault(row['action_id'], []).append(dict(row))
+        return grouped
+
     def record_history(self, row, actor, stamp):
         self.db.execute('INSERT INTO response_action_history '
             '(action_id,status,assigned_user_id,completed_at,changed_by,changed_at) VALUES(?,?,?,?,?,?)',

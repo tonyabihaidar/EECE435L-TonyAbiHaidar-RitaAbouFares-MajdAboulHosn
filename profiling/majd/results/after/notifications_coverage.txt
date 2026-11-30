@@ -1,0 +1,14 @@
+pytest-cov - notifications - after
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.18-final-0 _______________
+
+Name                                       Stmts   Miss  Cover   Missing
+------------------------------------------------------------------------
+app\services\notifications\__init__.py        36      0   100%
+app\services\notifications\models.py          17      0   100%
+app\services\notifications\repository.py      54      0   100%
+app\services\notifications\routes.py          51      0   100%
+app\services\notifications\service.py        171      0   100%
+------------------------------------------------------------------------
+TOTAL                                        329      0   100%
+223 passed, 6 warnings in 32.89s

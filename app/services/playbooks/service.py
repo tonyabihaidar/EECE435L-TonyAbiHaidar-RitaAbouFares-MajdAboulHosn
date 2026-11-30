@@ -57,7 +57,10 @@ class PlaybookService:
 
     def get(self, record_id):
         result = Playbook.from_row(self.existing(record_id)).to_dict()
-        result['actions'] = [self.public_action(row) for row in self.repo.actions(record_id)]
+        # Sprint 2 optimization: one history query for the whole playbook instead of one per action.
+        histories = self.repo.histories(record_id)
+        result['actions'] = [dict(ResponseAction.from_row(row).to_dict(), history=histories.get(row['id'], []))
+                             for row in self.repo.actions(record_id)]
         return result
 
     def list_all(self):

@@ -1,0 +1,42 @@
+memory_profiler / tracemalloc - notifications - after
+process RSS before workload: 65.1 MiB
+process RSS during workload: min 56.8 MiB, peak 67.9 MiB (105 samples, 10 ms interval)
+tracemalloc peak per request (first 10): 10000 KiB average, 10044 KiB max
+
+=== Line-by-line memory of the key functions (3 requests) ===
+Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\notifications\service.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   124    75.32 MiB   217.13 MiB           3       def page(self, clean, paging):
+   125                                                 """Only the requested page from the database (Sprint 2 optimization)."""
+   126    76.07 MiB    -7.25 MiB           3           page, size = paging()
+   127    66.46 MiB   199.38 MiB           3           rows, total = self.repo.page(clean, size, (page-1)*size)
+   128    66.46 MiB     0.00 MiB         303           return [self.public(row) for row in rows], total, page, size
+
+
+Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\notifications\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    37    76.07 MiB   218.65 MiB           3       def page(self, filters, limit, offset):
+    38                                                 """One page plus the total match count, both computed by SQLite (Sprint 2 optimization)."""
+    39    76.07 MiB    -9.54 MiB           3           if set(filters) - self.FILTERS:
+    40                                                     raise ValueError('Unsupported notification filter')
+    41    76.07 MiB    -9.54 MiB           3           where, args = where_clause(filters)
+    42    66.46 MiB   -28.82 MiB           3           total = self.db.execute('SELECT COUNT(*) FROM notifications WHERE '+where, args).fetchone()[0]
+    43    66.46 MiB     0.00 MiB          12           rows = self.db.execute('SELECT * FROM notifications WHERE '+where+
+    44    66.46 MiB     0.00 MiB           9               ' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?', (*args, limit, offset)).fetchall()
+    45    66.46 MiB     0.00 MiB           3           return rows, total
+
+
+Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\majd_breaker.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   175    66.47 MiB   199.38 MiB           3   def resolve_identity_through_breaker(token):
+   176                                             """IDENTITY_RESOLVER for service_runtime.require_roles: the same request, behind a breaker."""
+   177    71.32 MiB     5.00 MiB           6       return breaker('identity').call(request_json, 'GET', current_app.config['IDENTITY_URL'],
+   178    66.47 MiB    -4.93 MiB           3                                       token=token, service='identity')
+
+

@@ -110,15 +110,27 @@ class NotificationService:
         return self.public(row)
 
     def by_user(self, user_id):
+        return [self.public(row) for row in self.repo.list_all(self.user_filters(user_id))]
+
+    def user_filters(self, user_id):
         user_id = positive_id(user_id,'user_id')
         owner = self.owner()
         if owner is not None and owner != user_id:
             self.denied()
         if owner is None:
             lookup_user(user_id)
-        return [self.public(row) for row in self.repo.list_all({'user_id':user_id})]
+        return {'user_id':user_id}
+
+    def page(self, clean, paging):
+        """Only the requested page from the database (Sprint 2 optimization)."""
+        page, size = paging()
+        rows, total = self.repo.page(clean, size, (page-1)*size)
+        return [self.public(row) for row in rows], total, page, size
 
     def search(self, filters):
+        return [self.public(row) for row in self.repo.list_all(self.search_filters(filters))]
+
+    def search_filters(self, filters):
         clean = {}
         for key,value in filters.items():
             clean[key] = query_id(value) if key=='user_id' else choice(value,key,
@@ -128,7 +140,7 @@ class NotificationService:
             if 'user_id' in clean and clean['user_id'] != owner:
                 self.denied()
             clean['user_id'] = owner
-        return [self.public(row) for row in self.repo.list_all(clean)]
+        return clean
 
     def mark_read(self, record_id, data):
         if data is not None:

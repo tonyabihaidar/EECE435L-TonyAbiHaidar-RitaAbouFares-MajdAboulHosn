@@ -1,0 +1,66 @@
+cProfile of the vulnerabilities workload (80 requests) - after
+
+=== Top 25 by cumulative time ===
+         692274 function calls (601612 primitive calls) in 2.004 seconds
+
+   Ordered by: cumulative time
+   List reduced from 613 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      2/1    0.001    0.000    2.004    2.004 workloads.py:124(replay)
+       80    0.000    0.000    2.002    0.025 test.py:1163(get)
+       80    0.001    0.000    2.001    0.025 testing.py:204(open)
+       80    0.000    0.000    1.986    0.025 test.py:1062(open)
+       80    0.001    0.000    1.984    0.025 test.py:984(run_wsgi_app)
+       80    0.001    0.000    1.970    0.025 test.py:1230(run_wsgi_app)
+   160/80    0.001    0.000    1.967    0.025 app.py:1529(__call__)
+   160/80    0.001    0.000    1.967    0.025 app.py:1479(wsgi_app)
+   160/80    0.001    0.000    1.938    0.024 app.py:904(full_dispatch_request)
+   160/80    0.001    0.000    1.930    0.024 app.py:879(dispatch_request)
+       80    0.000    0.000    1.929    0.024 service_runtime.py:298(wrapper)
+       80    0.003    0.000    1.588    0.020 service.py:84(page)
+       80    0.002    0.000    1.400    0.017 repository.py:32(page)
+       40    0.001    0.000    1.116    0.028 routes.py:31(search_vulnerabilities)
+       80    0.002    0.000    0.932    0.012 request.py:539(build_opener)
+       80    0.000    0.000    0.881    0.011 request.py:1368(__init__)
+       80    0.001    0.000    0.881    0.011 client.py:845(_create_https_context)
+       80    0.002    0.000    0.879    0.011 ssl.py:696(create_default_context)
+       80    0.001    0.000    0.852    0.011 ssl.py:542(load_default_certs)
+      160    0.005    0.000    0.839    0.005 ssl.py:529(_load_windows_store_certs)
+       40    0.001    0.000    0.812    0.020 routes.py:25(list_vulnerabilities)
+      240    0.367    0.002    0.756    0.003 {method 'execute' of 'sqlite3.Connection' objects}
+      160    0.648    0.004    0.648    0.004 {built-in method _ssl.enum_certificates}
+       80    0.000    0.000    0.387    0.005 threading.py:1001(_bootstrap)
+       80    0.000    0.000    0.387    0.005 threading.py:1028(_bootstrap_inner)
+
+
+
+=== Top 20 by own (total) time ===
+         692274 function calls (601612 primitive calls) in 2.004 seconds
+
+   Ordered by: internal time
+   List reduced from 613 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      160    0.648    0.004    0.648    0.004 {built-in method _ssl.enum_certificates}
+      240    0.367    0.002    0.756    0.003 {method 'execute' of 'sqlite3.Connection' objects}
+     4720    0.185    0.000    0.185    0.000 {method 'load_verify_locations' of '_ssl._SSLContext' objects}
+       80    0.108    0.001    0.108    0.001 {method 'connect' of '_socket.socket' objects}
+96000/8000    0.049    0.000    0.115    0.000 dataclasses.py:1411(_asdict_inner)
+     8000    0.047    0.000    0.057    0.000 dataclasses.py:1357(fields)
+   159/79    0.040    0.000    0.038    0.000 {built-in method select.select}
+     8000    0.026    0.000    0.044    0.000 models.py:19(from_row)
+  317/248    0.026    0.000    0.025    0.000 {method 'recv_into' of '_socket.socket' objects}
+      160    0.025    0.000    0.025    0.000 encoder.py:207(iterencode)
+      240    0.023    0.000    0.023    0.000 {built-in method __new__ of type object at 0x00007FF963CDAE20}
+      160    0.022    0.000    0.097    0.001 {method 'read' of '_io.BufferedReader' objects}
+       80    0.019    0.000    0.019    0.000 {method 'fetchall' of 'sqlite3.Cursor' objects}
+      800    0.018    0.000    0.036    0.000 request.py:408(add_handler)
+     8000    0.018    0.000    0.018    0.000 <string>:2(__init__)
+       80    0.016    0.000    0.018    0.000 {built-in method _sqlite3.connect}
+       80    0.013    0.000    0.013    0.000 {method 'close' of 'sqlite3.Connection' objects}
+       80    0.012    0.000    0.012    0.000 {method 'set_default_verify_paths' of '_ssl._SSLContext' objects}
+100240/100160    0.012    0.000    0.013    0.000 {built-in method builtins.getattr}
+    96000    0.009    0.000    0.009    0.000 dataclasses.py:1372(<genexpr>)
+
+

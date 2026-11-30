@@ -267,6 +267,21 @@ def test_search_rejects_bad_filters(ctx, filters):
     assert error.value.status == 400
 
 
+def test_repository_page_reads_only_the_requested_rows():
+    with closing(sqlite3.connect(':memory:')) as db:
+        db.row_factory = sqlite3.Row
+        db.execute('CREATE TABLE vulnerabilities(id INTEGER PRIMARY KEY, severity TEXT, created_at TEXT)')
+        db.executemany('INSERT INTO vulnerabilities VALUES(?,?,?)',
+                       [(i, 'High' if i % 2 else 'Low', f'2026-01-{1 + i % 3:02d}') for i in range(1, 12)])
+        repo = VulnerabilityRepository(db=db)
+        everything = [row['id'] for row in repo.list_all({'severity': 'High'})]
+        rows, total = repo.page({'severity': 'High'}, 2, 2)
+        assert total == len(everything) == 6 and [row['id'] for row in rows] == everything[2:4]
+        assert repo.page({}, 5, 10)[0][0]['id'] == [row['id'] for row in repo.list_all({})][10]
+        with pytest.raises(ValueError):
+            repo.page({'title': 'x'}, 1, 0)
+
+
 def test_repository_refuses_unsupported_filters_and_updates():
     with closing(sqlite3.connect(':memory:')) as db:
         repo = VulnerabilityRepository(db=db)

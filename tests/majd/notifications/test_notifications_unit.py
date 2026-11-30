@@ -370,3 +370,17 @@ def test_repository_refuses_unsupported_filters():
     with closing(sqlite3.connect(':memory:')) as db:
         with pytest.raises(ValueError):
             NotificationRepository(db=db).list_all({'title': 'x'})
+        with pytest.raises(ValueError):
+            NotificationRepository(db=db).page({'title': 'x'}, 10, 0)
+
+
+def test_repository_page_matches_the_full_list():
+    with closing(sqlite3.connect(':memory:')) as db:
+        db.row_factory = sqlite3.Row
+        db.execute('CREATE TABLE notifications(id INTEGER PRIMARY KEY, user_id INTEGER, status TEXT, created_at TEXT)')
+        db.executemany('INSERT INTO notifications VALUES(?,?,?,?)',
+                       [(i, 2 if i % 3 else 4, 'Unread', f'2026-01-{1 + i % 4:02d}') for i in range(1, 30)])
+        repo = NotificationRepository(db=db)
+        everything = [row['id'] for row in repo.list_all({'user_id': 2})]
+        rows, total = repo.page({'user_id': 2}, 4, 8)
+        assert total == len(everything) and [row['id'] for row in rows] == everything[8:12]

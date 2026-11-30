@@ -2,7 +2,8 @@
 from flask import Blueprint, jsonify, request
 
 from app.common.errors import ApiError
-from app.common.service_runtime import paginate, require_roles
+from app.common.majd_paging import page_params, page_response
+from app.common.service_runtime import require_roles
 from app.services.vulnerabilities.service import VulnerabilityService
 
 bp = Blueprint('majd_vulnerabilities', __name__, url_prefix='/MajdAboulHosn/vulnerabilities')
@@ -24,13 +25,13 @@ def create_vulnerability():
 @bp.get('')
 @require_roles('Administrator', 'Security Analyst', 'Auditor')
 def list_vulnerabilities():
-    return jsonify(paginate(VulnerabilityService().list_all(filters())))
+    return jsonify(page_response(*VulnerabilityService().page(filters(), page_params)))
 
 
 @bp.get('/search')
 @require_roles('Administrator', 'Security Analyst', 'Auditor')
 def search_vulnerabilities():
-    return jsonify(paginate(VulnerabilityService().list_all(filters(True))))
+    return jsonify(page_response(*VulnerabilityService().page(filters(True), page_params)))
 
 
 @bp.get('/<int:record_id>')

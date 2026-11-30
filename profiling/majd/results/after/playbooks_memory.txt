@@ -1,0 +1,33 @@
+memory_profiler / tracemalloc - playbooks - after
+process RSS before workload: 54.5 MiB
+process RSS during workload: min 53.6 MiB, peak 63.7 MiB (45 samples, 10 ms interval)
+tracemalloc peak per request (first 10): 9974 KiB average, 9997 KiB max
+
+=== Line-by-line memory of the key functions (3 requests) ===
+Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\playbooks\service.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    58    64.77 MiB    65.22 MiB           3       def get(self, record_id):
+    59    55.69 MiB   -27.78 MiB           3           result = Playbook.from_row(self.existing(record_id)).to_dict()
+    60                                                 # Sprint 2 optimization: one history query for the whole playbook instead of one per action.
+    61    55.69 MiB   166.60 MiB           3           histories = self.repo.histories(record_id)
+    62    55.69 MiB     0.05 MiB         906           result['actions'] = [dict(ResponseAction.from_row(row).to_dict(), history=histories.get(row['id'], []))
+    63    55.69 MiB     0.00 MiB         906                                for row in self.repo.actions(record_id)]
+    64    55.69 MiB     0.00 MiB           3           return result
+
+
+Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\playbooks\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    39    55.69 MiB   166.53 MiB           3       def histories(self, playbook_id):
+    40                                                 """History of every action in a playbook in one query, grouped by action (Sprint 2 optimization)."""
+    41    55.69 MiB     0.00 MiB           3           grouped = {}
+    42    55.69 MiB     0.06 MiB        2706           for row in self.db.execute('SELECT h.* FROM response_action_history h '
+    43                                                         'JOIN response_actions a ON a.id=h.action_id WHERE a.playbook_id=? ORDER BY h.action_id,h.id',
+    44    55.69 MiB     0.00 MiB           3                   (playbook_id,)):
+    45    55.69 MiB     0.01 MiB        2700               grouped.setdefault(row['action_id'], []).append(dict(row))
+    46    55.69 MiB     0.00 MiB           3           return grouped
+
+

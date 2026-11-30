@@ -65,6 +65,9 @@ class FakeRepository:
     def history(self, action_id):
         return []
 
+    def histories(self, playbook_id):
+        return {}
+
     def update_action(self, action_id, clean, previous, actor, stamp):
         if self.fail_update:
             raise sqlite3.IntegrityError('FOREIGN KEY constraint failed')

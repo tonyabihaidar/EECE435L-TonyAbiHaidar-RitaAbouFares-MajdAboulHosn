@@ -1,4 +1,5 @@
 """Notification-owned SQL, atomic read tracking and event idempotency."""
+from app.common.majd_paging import where_clause
 from app.database.connection import get_db
 
 
@@ -32,6 +33,16 @@ class NotificationRepository:
         where = ' AND '.join(key+'=?' for key in filters) or '1=1'
         return self.db.execute('SELECT * FROM notifications WHERE '+where+
             ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
+
+    def page(self, filters, limit, offset):
+        """One page plus the total match count, both computed by SQLite (Sprint 2 optimization)."""
+        if set(filters) - self.FILTERS:
+            raise ValueError('Unsupported notification filter')
+        where, args = where_clause(filters)
+        total = self.db.execute('SELECT COUNT(*) FROM notifications WHERE '+where, args).fetchone()[0]
+        rows = self.db.execute('SELECT * FROM notifications WHERE '+where+
+            ' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?', (*args, limit, offset)).fetchall()
+        return rows, total
 
     def mark_read(self, record_id, stamp, owner=None):
         sql = "UPDATE notifications SET status='Read',read_at=? WHERE id=? AND status='Unread'"
