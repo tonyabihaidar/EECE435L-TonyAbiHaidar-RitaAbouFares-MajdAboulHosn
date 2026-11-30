@@ -30,7 +30,7 @@ def create_threat():
 def list_threats():
     """Return newest-first records and an explicit pagination envelope."""
     query_filters()
-    return jsonify(paginate(ThreatService().list_threats()))
+    return jsonify(ThreatService().page())
 
 
 @bp.get("/search")
@@ -41,7 +41,7 @@ def search_threats():
     Auditors are denied search according to the service-specific matrix.
     This static route cannot be consumed as an integer threat ID.
     """
-    return jsonify(paginate(ThreatService().list_threats(query_filters(allow_search=True))))
+    return jsonify(ThreatService().page(query_filters(allow_search=True)))
 
 
 @bp.get("/<int:threat_id>")

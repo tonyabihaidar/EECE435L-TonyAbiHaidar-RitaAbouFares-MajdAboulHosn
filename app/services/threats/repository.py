@@ -11,7 +11,8 @@ class ThreatRepository:
     def get_by_id(self, threat_id):
         return self.db.execute("SELECT * FROM threats WHERE id=?", (threat_id,)).fetchone()
 
-    def list_all(self, filters=None):
+    @staticmethod
+    def _where(filters=None):
         """AND filters; type/severity exact and value/source literal substrings.
 
         SQLite lower() makes substring comparison ASCII case-insensitive.
@@ -27,9 +28,19 @@ class ThreatRepository:
                 raise ValueError("Unsupported repository filter")
             values.append(value)
         where = " WHERE " + " AND ".join(clauses) if clauses else ""
-        return self.db.execute(
-            "SELECT * FROM threats" + where + " ORDER BY date_added DESC, id DESC", values
-        ).fetchall()
+        return where, values
+
+    def count(self, filters=None):
+        where, values = self._where(filters)
+        return self.db.execute("SELECT count(*) FROM threats" + where, values).fetchone()[0]
+
+    def list_all(self, filters=None, limit=None, offset=0):
+        where, values = self._where(filters)
+        sql = "SELECT * FROM threats" + where + " ORDER BY date_added DESC, id DESC"
+        if limit is not None:
+            sql += " LIMIT ? OFFSET ?"
+            values += [limit, offset]
+        return self.db.execute(sql, values).fetchall()
 
     def create(self, data):
         cursor = self.db.execute(

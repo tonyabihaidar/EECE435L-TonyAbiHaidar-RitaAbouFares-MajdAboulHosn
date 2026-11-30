@@ -342,7 +342,7 @@ def require_service_token(fn):
     return wrapper
 
 
-def paginate(rows):
+def pagination_values():
     def number(name, default, maximum):
         value = request.args.get(name, str(default))
         if len(value) > len(str(maximum)) or not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= maximum:
@@ -350,13 +350,20 @@ def paginate(rows):
         return int(value)
     page = number("page", 1, 1_000_000)
     size = number("page_size", 100, 500)
-    total = len(rows)
+    return page, size
+
+
+def paginate(rows, total=None):
+    """Keep the Sprint I envelope; a supplied total means rows are SQL-paged."""
+    page, size = pagination_values()
+    bounded = total is not None
+    total = len(rows) if total is None else total
     next_url = None
     if page * size < total:
         args = request.args.to_dict()
         args.update(page=page + 1, page_size=size)
         next_url = request.path + "?" + urlencode(args)
-    return {"items": rows[(page - 1) * size:page * size],
+    return {"items": rows if bounded else rows[(page - 1) * size:page * size],
             "pagination": {"page": page, "page_size": size, "total": total, "pages": math.ceil(total / size)},
             "next": next_url}
 
