@@ -30,6 +30,8 @@ class ReportsService:
             factory = current_app.config.get("SERVICE_CLIENT_FACTORY", ServiceClient)
             client = factory()
         self.client = client
+        # Request-scoped, bounded memoization of pure UTC parsing work.
+        self._timestamps = {}
 
     @staticmethod
     def _invalid(service, detail):
@@ -61,10 +63,16 @@ class ReportsService:
         return records
 
     def _timestamp(self, value, service, field):
+        if isinstance(value, str) and value in self._timestamps:
+            return self._timestamps[value]
         try:
-            return parse_timestamp(value, field)
+            result = parse_timestamp(value, field)
         except (ApiError, TypeError, ValueError):
             self._invalid(service, f"{field} must be an ISO 8601 timestamp with timezone")
+        if len(self._timestamps) >= 2048:
+            self._timestamps.pop(next(iter(self._timestamps)))
+        self._timestamps[value] = result
+        return result
 
     @staticmethod
     def _group(records, field, values):
