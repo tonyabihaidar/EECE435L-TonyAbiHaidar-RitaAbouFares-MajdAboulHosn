@@ -13,7 +13,7 @@ def main():
     args = parser.parse_args()
     pipeline = (ROOT / "Jenkinsfile.rita").read_text(encoding="utf8")
     workspace = ROOT.as_posix().replace("'", "\\'")
-    pipeline = pipeline.replace("agent any", "agent { node { customWorkspace '" + workspace + "' } }", 1)
+    pipeline = pipeline.replace("agent any", "agent { node { label ''; customWorkspace '" + workspace + "' } }", 1)
     if args.deploy:
         pipeline = pipeline.replace("defaultValue: false", "defaultValue: true", 1)
     if args.docker_host:
