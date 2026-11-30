@@ -158,3 +158,7 @@ changed here because it is shared code; it was reported to the team instead.
   page query. Within one SQLite request that matches the old behaviour; a
   write landing between the two statements could make them differ by that
   write, which the old single query could not.
+
+## Repeat run
+
+`results/rerun/` holds the repeat run of the optimized code that was executed live for the report screenshots (Figure "live run of profile_service.py"); the before/after comparison above uses `results/before/` and `results/after/`.

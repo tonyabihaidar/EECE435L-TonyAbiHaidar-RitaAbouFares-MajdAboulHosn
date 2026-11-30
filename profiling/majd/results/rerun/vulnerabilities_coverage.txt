@@ -1,0 +1,14 @@
+pytest-cov - vulnerabilities - rerun
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.18-final-0 _______________
+
+Name                                         Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------------
+app\services\vulnerabilities\__init__.py        23      0   100%
+app\services\vulnerabilities\models.py          19      0   100%
+app\services\vulnerabilities\repository.py      38      0   100%
+app\services\vulnerabilities\routes.py          36      0   100%
+app\services\vulnerabilities\service.py        111      0   100%
+--------------------------------------------------------------------------
+TOTAL                                          227      0   100%
+246 passed, 1 skipped in 24.29s

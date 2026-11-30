@@ -1,0 +1,16 @@
+{
+  "service": "notifications",
+  "label": "rerun",
+  "requests": 80,
+  "runs_seconds": [
+    1.7912,
+    1.7423,
+    1.7384,
+    1.6866,
+    1.6324
+  ],
+  "median_seconds": 1.7384,
+  "ms_per_request": 21.73,
+  "response_bytes": 1780080,
+  "python": "3.13.18"
+}

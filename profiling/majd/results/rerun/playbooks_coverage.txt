@@ -1,0 +1,16 @@
+pytest-cov - playbooks - rerun
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.18-final-0 _______________
+
+Name                                        Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------
+app\services\playbooks\__init__.py             26      0   100%
+app\services\playbooks\migrations.py           40      1    98%   13
+app\services\playbooks\models.py               30      0   100%
+app\services\playbooks\recommendations.py     119      5    96%   138, 151, 159-161, 163
+app\services\playbooks\repository.py           55      3    95%   57, 67, 72
+app\services\playbooks\routes.py               38      0   100%
+app\services\playbooks\service.py             111      0   100%
+-------------------------------------------------------------------------
+TOTAL                                         419      9    98%
+217 passed, 148 warnings in 36.06s
