@@ -1,0 +1,34 @@
+memory_profiler / tracemalloc - playbooks - before
+process RSS before workload: 54.9 MiB
+process RSS during workload: min 53.8 MiB, peak 55.9 MiB (102 samples, 10 ms interval)
+tracemalloc peak per request (first 10): 9974 KiB average, 9995 KiB max
+
+=== Line-by-line memory of the key functions (3 requests) ===
+Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\playbooks\service.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    58    64.64 MiB    65.85 MiB           3       def get(self, record_id):
+    59    56.30 MiB   -26.81 MiB           3           result = Playbook.from_row(self.existing(record_id)).to_dict()
+    60    56.30 MiB 50136.87 MiB         903           result['actions'] = [self.public_action(row) for row in self.repo.actions(record_id)]
+    61    56.30 MiB     0.00 MiB           3           return result
+
+
+Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\playbooks\service.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    53    56.30 MiB 50136.85 MiB         900       def public_action(self, row):
+    54    56.30 MiB     0.01 MiB         900           result = ResponseAction.from_row(row).to_dict()
+    55    56.30 MiB 50136.87 MiB        3600           result['history'] = [dict(item) for item in self.repo.history(row['id'])]
+    56    56.30 MiB     0.00 MiB         900           return result
+
+
+Filename: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\playbooks\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    36    56.30 MiB 50136.86 MiB         900       def history(self, action_id):
+    37    56.30 MiB     0.00 MiB         900           return self.db.execute('SELECT * FROM response_action_history WHERE action_id=? ORDER BY id',(action_id,)).fetchall()
+
+

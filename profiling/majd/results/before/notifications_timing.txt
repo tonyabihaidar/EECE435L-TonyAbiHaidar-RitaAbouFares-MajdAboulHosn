@@ -1,0 +1,16 @@
+{
+  "service": "notifications",
+  "label": "before",
+  "requests": 80,
+  "runs_seconds": [
+    15.2095,
+    15.2011,
+    15.1683,
+    15.2068,
+    15.3199
+  ],
+  "median_seconds": 15.2068,
+  "ms_per_request": 190.08,
+  "response_bytes": 1780080,
+  "python": "3.13.18"
+}

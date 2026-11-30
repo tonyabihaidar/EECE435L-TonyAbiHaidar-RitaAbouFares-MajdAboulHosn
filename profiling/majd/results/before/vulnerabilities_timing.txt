@@ -1,0 +1,16 @@
+{
+  "service": "vulnerabilities",
+  "label": "before",
+  "requests": 80,
+  "runs_seconds": [
+    11.6969,
+    11.6293,
+    11.601,
+    11.507,
+    11.6587
+  ],
+  "median_seconds": 11.6293,
+  "ms_per_request": 145.37,
+  "response_bytes": 2145120,
+  "python": "3.13.18"
+}

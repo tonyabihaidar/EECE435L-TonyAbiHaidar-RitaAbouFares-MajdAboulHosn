@@ -1,0 +1,34 @@
+line_profiler (30 requests) - before; times in ms
+Timer unit: 0.001 s
+
+Total time: 1.31128 s
+File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\playbooks\service.py
+Function: PlaybookService.get at line 58
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    58                                               def get(self, record_id):
+    59        30         17.3      0.6      1.3          result = Playbook.from_row(self.existing(record_id)).to_dict()
+    60        30       1294.0     43.1     98.7          result['actions'] = [self.public_action(row) for row in self.repo.actions(record_id)]
+    61        30          0.0      0.0      0.0          return result
+
+Total time: 1.26348 s
+File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\playbooks\service.py
+Function: PlaybookService.public_action at line 53
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    53                                               def public_action(self, row):
+    54      9000        313.5      0.0     24.8          result = ResponseAction.from_row(row).to_dict()
+    55      9000        946.6      0.1     74.9          result['history'] = [dict(item) for item in self.repo.history(row['id'])]
+    56      9000          3.4      0.0      0.3          return result
+
+Total time: 0.871736 s
+File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\playbooks\repository.py
+Function: PlaybookRepository.history at line 36
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    36                                               def history(self, action_id):
+    37      9000        871.7      0.1    100.0          return self.db.execute('SELECT * FROM response_action_history WHERE action_id=? ORDER BY id',(action_id,)).fetchall()
+

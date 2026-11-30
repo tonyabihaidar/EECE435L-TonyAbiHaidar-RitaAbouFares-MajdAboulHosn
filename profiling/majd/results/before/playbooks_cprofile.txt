@@ -1,0 +1,66 @@
+cProfile of the playbooks workload (30 requests) - before
+
+=== Top 25 by cumulative time ===
+         476604 function calls (403415 primitive calls) in 1.763 seconds
+
+   Ordered by: cumulative time
+   List reduced from 601 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      2/1    0.000    0.000    1.763    1.763 workloads.py:124(replay)
+       30    0.000    0.000    1.762    0.059 test.py:1163(get)
+       30    0.000    0.000    1.762    0.059 testing.py:204(open)
+       30    0.000    0.000    1.756    0.059 test.py:1062(open)
+       30    0.000    0.000    1.755    0.058 test.py:984(run_wsgi_app)
+       30    0.000    0.000    1.750    0.058 test.py:1230(run_wsgi_app)
+    60/30    0.000    0.000    1.749    0.058 app.py:1529(__call__)
+    60/30    0.000    0.000    1.749    0.058 app.py:1479(wsgi_app)
+    60/30    0.000    0.000    1.737    0.058 app.py:904(full_dispatch_request)
+    60/30    0.000    0.000    1.733    0.058 app.py:879(dispatch_request)
+       30    0.000    0.000    1.733    0.058 service_runtime.py:298(wrapper)
+       30    0.005    0.000    1.732    0.058 routes.py:33(get_playbook)
+       30    0.008    0.000    1.573    0.052 service.py:58(get)
+     9000    0.073    0.000    1.095    0.000 service.py:53(public_action)
+     9090    0.790    0.000    0.972    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+     9000    0.010    0.000    0.861    0.000 repository.py:36(history)
+       30    0.000    0.000    0.442    0.015 service.py:47(existing)
+       30    0.001    0.000    0.350    0.012 request.py:539(build_opener)
+       30    0.000    0.000    0.331    0.011 request.py:1368(__init__)
+       30    0.000    0.000    0.331    0.011 client.py:845(_create_https_context)
+       30    0.001    0.000    0.330    0.011 ssl.py:696(create_default_context)
+       30    0.000    0.000    0.320    0.011 ssl.py:542(load_default_certs)
+       60    0.002    0.000    0.315    0.005 ssl.py:529(_load_windows_store_certs)
+       60    0.244    0.004    0.244    0.004 {built-in method _ssl.enum_certificates}
+       30    0.000    0.000    0.182    0.006 threading.py:1001(_bootstrap)
+
+
+
+=== Top 20 by own (total) time ===
+         476604 function calls (403415 primitive calls) in 1.763 seconds
+
+   Ordered by: internal time
+   List reduced from 601 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     9090    0.790    0.000    0.972    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+       60    0.244    0.004    0.244    0.004 {built-in method _ssl.enum_certificates}
+     9030    0.089    0.000    0.089    0.000 {method 'fetchall' of 'sqlite3.Cursor' objects}
+       30    0.082    0.003    0.082    0.003 {method 'connect' of '_socket.socket' objects}
+     9000    0.073    0.000    1.095    0.000 service.py:53(public_action)
+     1770    0.070    0.000    0.070    0.000 {method 'load_verify_locations' of '_ssl._SSLContext' objects}
+       60    0.057    0.001    0.057    0.001 encoder.py:207(iterencode)
+81240/9030    0.048    0.000    0.096    0.000 dataclasses.py:1411(_asdict_inner)
+     9000    0.031    0.000    0.051    0.000 models.py:34(from_row)
+     9030    0.027    0.000    0.039    0.000 dataclasses.py:1357(fields)
+     9000    0.020    0.000    0.020    0.000 <string>:2(__init__)
+    59/29    0.014    0.000    0.013    0.000 {built-in method select.select}
+82650/82620    0.011    0.000    0.011    0.000 {built-in method builtins.getattr}
+     9000    0.010    0.000    0.861    0.000 repository.py:36(history)
+    81240    0.009    0.000    0.009    0.000 dataclasses.py:1372(<genexpr>)
+   117/95    0.009    0.000    0.009    0.000 {method 'recv_into' of '_socket.socket' objects}
+       90    0.008    0.000    0.008    0.000 {built-in method __new__ of type object at 0x00007FF963CDAE20}
+       60    0.008    0.000    0.050    0.001 {method 'read' of '_io.BufferedReader' objects}
+       30    0.008    0.000    1.573    0.052 service.py:58(get)
+      300    0.007    0.000    0.014    0.000 request.py:408(add_handler)
+
+
