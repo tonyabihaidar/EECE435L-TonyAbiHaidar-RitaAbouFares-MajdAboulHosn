@@ -1,2 +1,6 @@
 -r requirements.txt
 pytest>=8,<10
+pytest-cov>=6,<8
+line_profiler>=4,<6
+memory_profiler>=0.61,<1
+pybuilder>=0.13,<0.14
