@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SHARED_FILES = ["app/__init__.py", "app/common/__init__.py", "app/common/errors.py",
                 "app/common/service_runtime.py", "app/common/notification_delivery.py",
-                "app/common/majd_errors.py",
+                "app/common/majd_errors.py", "app/common/majd_health.py",
                 "app/database/__init__.py", "app/database/connection.py", "app/services/__init__.py"]
 
 name = "majd-notifications-service"

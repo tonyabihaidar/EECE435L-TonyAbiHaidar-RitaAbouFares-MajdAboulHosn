@@ -50,6 +50,12 @@ def create_app(test_config=None):
     app.register_blueprint(bp)
     from app.common.majd_errors import install_majd_error_handling
     install_majd_error_handling(app, '/MajdAboulHosn/notifications')
+    from app.common import majd_health as health
+    health.install_majd_health(app, '/MajdAboulHosn/notifications', tables=['notifications', 'notification_events', 'users'],
+        http_checks=[('identity', health.identity_url, True),
+                     ('recipient_lookup', health.recipient_lookup_url, True),
+                     ('audit', health.audit_url, False)],
+        required_settings=['NOTIFICATION_IDENTITY_TOKEN', 'NOTIFICATION_INGEST_TOKEN'])
 
     @app.cli.command('init-db')
     def init_db_command():
