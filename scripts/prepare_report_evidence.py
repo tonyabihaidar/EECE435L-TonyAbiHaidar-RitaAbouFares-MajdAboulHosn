@@ -181,6 +181,15 @@ def main():
         ("Measured local quality command exits", pretty(j("evidence/raw/local-quality.json"))),
         ("Bandit measured totals", pretty(counts)),
         ("Complete Pytest execution summary", "\n".join(read("evidence/raw/all-tests.txt").splitlines()[-5:]))], ["evidence/raw/local-quality.json", "evidence/raw/bandit.json", "evidence/raw/all-tests.txt"])
+    pipeline = read("evidence/raw/jenkins-build-5-console.txt")
+    if "Finished: SUCCESS" not in pipeline:
+        raise ValueError("The Jenkins execution has not succeeded")
+    selected = [line for line in pipeline.splitlines() if any(value in line for value in
+                ["{ (", "passed", "Total coverage:", "Installed ", "installed runtime GET", "Finished:"])]
+    add("jenkins-executed", "all", "Lab 10 continuous integration", "Successful Jenkins build and deployment", [
+        ("Observed Jenkins build metadata", pretty(j("evidence/raw/jenkins-result.json"))),
+        ("Actual Jenkins console excerpt", "\n".join(selected))],
+        ["evidence/raw/jenkins-result.json", "evidence/raw/jenkins-build-5-console.txt"])
     # Keep every screenshot readable at report width by paginating long outputs.
     fragments = []
     for original in PAGES:

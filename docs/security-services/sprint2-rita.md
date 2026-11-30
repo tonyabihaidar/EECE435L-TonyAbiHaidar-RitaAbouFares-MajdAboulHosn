@@ -111,9 +111,22 @@ substitute for the embedded report figures.
 ## Jenkins and native installers
 
 `Jenkinsfile.rita` follows Setup, Lint, Test, Coverage, Security Scan, Package and
-optional local Deploy stages. It requires an agent with Python, and Docker for
-deployment. An authenticated job run is required before claiming Jenkins execution.
-The currently captured individual stage commands are clearly labelled local runs.
+optional local Deploy stages. Docker deployment uses the prepared Compose setup;
+directory deployment installs verified archives and performs real HTTP smoke checks.
+Local Jenkins job `Rita-Sprint2-Services` build 5 passed every stage on Python 3.14,
+including 161 tests, 181 subtests, 93.47% coverage and all three deployed HTTP checks.
+The local profiler and regular build evidence use Python 3.12.
+
+The Jenkins Windows account cannot access the OneDrive checkout. To prepare a
+credential-free CI snapshot for its ordinary workspace, use:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prepare_local_pipeline.py --deploy --snapshot-dir C:/Users/Public/RitaSprint2Build --python-command '"C:/Python314/python.exe"'
+```
+
+The generated `.local/Jenkinsfile.rita` is the inline job definition; `source.zip`
+is a disposable CI build input outside the repository. No services are copied into
+a separate Sprint II source folder. Test results and packages are archived by Jenkins.
 
 `deployment/Build-Packages.ps1` prepares WiX MSI and Debian packages for the actual
 services. The MSI is per-user, and the DEB installs under `/opt/rita-security`.

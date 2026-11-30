@@ -102,7 +102,7 @@ def picture(path, caption, landscape=False):
     global FIGURE
     FIGURE += 1
     w, h = Image.open(path).size
-    available_width = 10.0 if landscape else 6.72
+    available_width = 9.3 if landscape else 6.72
     available_height = 5.9 if landscape else 7.9
     scale = min(available_width / w, available_height / h)
     p = paragraph()
@@ -289,7 +289,9 @@ def main():
             ["Sampled resident memory increase", f"{before['rss_delta_mib']:.3f} MiB", f"{after['rss_delta_mib']:.3f} MiB"],
             ["Statement coverage", b_line, a_line], ["Branch coverage", b_branch, a_branch]], [2.65, 2.0, 2.0])
         ratio = before["median_seconds"] / after["median_seconds"]
-        paragraph(f"The median runtime ratio was {ratio:.2f} times for this workload. This is a combined before-and-after result; it does not isolate the contribution of each optimization. Separate query-plan output supports the ordered search indexes, while the main benchmark uses the list route. Resident memory sampling is coarse and depends on Python allocator reuse, so these results do not establish a general memory improvement.")
+        detail = ("Timestamp parsing and collection validation dominate the Reports fixture. Repeated timestamps benefit from the bounded memoization." if service == "reports" else
+                  "The baseline converts all 10000 records; the optimized list path converts only the requested 100. Separate query-plan output supports the ordered search indexes, while the main benchmark uses the list route.")
+        paragraph(f"The median runtime ratio was {ratio:.2f} times for this workload. This is a combined before-and-after result; it does not isolate the contribution of each optimization. {detail} Resident memory sampling is coarse and depends on Python allocator reuse, so these results do not establish a general memory improvement.")
         evidence(service + "-cpu")
         evidence(service + "-lines", "Line profiling identifies the executed expensive lines. Line numbers differ after refactoring; the report compares the corresponding responsibilities rather than assuming identical line positions.")
         evidence(service + "-memory", "The screenshots retain the actual sampled memory values. A zero sampled increase means no increase was observed at this sampling interval; it is not proof of zero allocations.")
@@ -302,8 +304,10 @@ def main():
     paragraph("The following images show actual Postman desktop requests and responses. The controlled 500 uses the isolated demonstration wrapper, never a production fault route. For 503, the actual Identity container was stopped and later restarted. Postman's Newman runner additionally executed all 18 requests with 39 passing response assertions.")
     explanations = {400: "A malformed service-specific parameter is rejected before the operation runs.", 401: "The request has no bearer credential and is rejected as unauthenticated.", 403: "A valid Regular User session is authenticated, then rejected by the service role check.", 404: "The requested resource ID or report route does not exist.", 500: "A controlled exception in the separate demonstration wrapper exercises the generic server error handler without exposing its exception text.", 503: "Identity is stopped, so the service cannot validate the caller through its required dependency. The response explicitly reports unavailability."}
     for service, _, label, _, _ in SERVICES:
-        heading(label, 2)
         for status in [400, 401, 403, 404, 500, 503]:
+            DOC.add_page_break()
+            if status == 400:
+                heading(label, 2)
             heading("HTTP " + str(status), 3)
             paragraph(explanations[status])
             desktop = SHOTS / "postman" / f"{service}-http-{status}.png"
@@ -347,10 +351,19 @@ def main():
     evidence("alerts-recovered", "promtool validates the rule file. After fault traffic stops and the one-minute windows expire, the alert list returns to a recovered state.")
     paragraph("The deployment retains Prometheus time-series data in a named volume. These rules expose firing states in Prometheus; no external notification receiver is configured. Thresholds are intentionally short for local demonstration and should be tuned before operational use. Flask's development server is used for the course demonstration rather than a production WSGI deployment.")
 
-    heading("Lab 10 continuous integration preparation")
-    paragraph("Jenkinsfile.rita follows the lab stages Setup, Lint, Test, Coverage, Security Scan, Package and Deploy. It uses a virtual environment, JUnit results, coverage artifacts and Bandit. The local deployment stage builds and starts the prepared Compose configuration and verifies the three metrics listeners. Deployment is an explicit job parameter, and agent credentials remain outside source control.")
+    heading("Lab 10 continuous integration execution")
+    jenkins = load("evidence/raw/jenkins-result.json")
+    if jenkins["result"] != "SUCCESS":
+        raise ValueError("Jenkins evidence must show a completed successful build")
+    paragraph(f"Jenkins job {jenkins['job']} build {jenkins['build']} completed successfully. Its stages are Local source snapshot, Setup, Lint, Test, Coverage, Security Scan, Package and Deploy, followed by JUnit publication and artifact archiving. The Test and Coverage stages each passed {jenkins['tests']} tests and {jenkins['subtests']} subtests. The final run has no Pytest warnings, failures, errors or skips.")
+    paragraph(f"The existing Jenkins Windows account uses Python {jenkins['python']} in a separate virtual environment. Its measured coverage was {jenkins['coverage_percent']:.2f}%, above the 85% job threshold. This CI result is separate from the Python 3.12 profiling and coverage measurements in Section 4. The job result is available at {jenkins['url']}.")
+    paragraph("The Jenkins account could not access the OneDrive checkout directly. I therefore prepared a local source archive with a commit reference and SHA-256 file manifest, then extracted it into the Jenkins account's normal workspace. The archive excludes private environment files, databases, Git credentials and generated reports. It is a disposable CI build snapshot outside the repository, not a duplicate Sprint II service tree. No GitHub push is needed for this local run.")
+    paragraph("DEPLOY_LOCAL was enabled with DEPLOY_TARGET set to directory. The deployment verifies all package hashes, installs the actual runtime files under the Jenkins account and launches each installed service for a real HTTP /metrics smoke check on an ephemeral loopback port. All three checks returned 200. The smoke servers then stop while the installed files remain. The Docker deployment option is verified separately in Section 3.")
+    for name, operation in [("stages", "successful stage history"), ("tests", "published 161 passing tests"), ("deploy", "installed service HTTP checks and final SUCCESS console output")]:
+        picture(SHOTS / "jenkins" / f"build-5-{name}.png", f"Rita Abou Fares - Services 4 to 6 - Lab 10 continuous integration - Jenkins build 5 {operation}")
+    evidence("jenkins-executed", "These excerpts come from the actual Jenkins console and observed build metadata. The complete console record remains available locally.")
     evidence("local-quality-stages", "The shown lint, tests, coverage and security scan are local command executions. The security scan excludes generated build environments and documents the narrow SQL string-construction findings: column names are allowlisted and values remain bound parameters. This figure does not claim that a Jenkins job ran.")
-    paragraph("The pipeline is prepared for the team's Jenkins agent. An authenticated Jenkins run and its job history should be attached after the local server session is available. Until then, only the individually executed stages and local Docker deployment are evidenced here.")
+    paragraph("The first configuration attempts exposed a required node label and the OneDrive account boundary. Build 4 succeeded and exposed unclosed SQLite backup handles through Python 3.14 ResourceWarnings. I closed those handles and the migration tests' connections explicitly; build 5 confirms the corrected implementation without suppressing the warnings.")
 
     heading("Lab 11 installation packaging")
     paragraph("I adapted the lab's WiX MSI and dpkg-deb methods to packages for the actual three services. Every installer contains a service archive, manifest-checking launcher, README and user guide. MSI installs under the current user's LocalAppData; DEB installs under /opt/rita-security with a launcher in /usr/bin. No installer embeds credentials or starts a service automatically.")
