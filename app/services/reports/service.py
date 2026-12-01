@@ -30,6 +30,8 @@ class ReportsService:
             factory = current_app.config.get("SERVICE_CLIENT_FACTORY", ServiceClient)
             client = factory()
         self.client = client
+        # Request-scoped, bounded memoization of pure UTC parsing work.
+        self._timestamps = {}
 
     @staticmethod
     def _invalid(service, detail):
@@ -61,10 +63,16 @@ class ReportsService:
         return records
 
     def _timestamp(self, value, service, field):
+        if isinstance(value, str) and value in self._timestamps:
+            return self._timestamps[value]
         try:
-            return parse_timestamp(value, field)
+            result = parse_timestamp(value, field)
         except (ApiError, TypeError, ValueError):
             self._invalid(service, f"{field} must be an ISO 8601 timestamp with timezone")
+        if len(self._timestamps) >= 2048:
+            self._timestamps.pop(next(iter(self._timestamps)))
+        self._timestamps[value] = result
+        return result
 
     @staticmethod
     def _group(records, field, values):
@@ -73,14 +81,27 @@ class ReportsService:
         return {value: counts[value] for value in values}
 
     @staticmethod
+    def _groups(records, first, first_values, second, second_values):
+        """Compute two distributions in one traversal of validated records."""
+        left = dict.fromkeys(first_values, 0)
+        right = dict.fromkeys(second_values, 0)
+        for row in records:
+            left[row[first]] += 1
+            right[row[second]] += 1
+        return left, right
+
+    @staticmethod
     def _base():
         return {"generated_at": utcnow()}
 
     def _recent(self, records, field, service, generated_at):
         end = self._timestamp(generated_at, "reports", "generated_at")
         start = end - timedelta(days=7)
-        dated = [(self._timestamp(row.get(field), service, field), row) for row in records]
-        selected = [(when, row) for when, row in dated if start <= when <= end]
+        selected = []
+        for row in records:
+            when = self._timestamp(row.get(field), service, field)
+            if start <= when <= end:
+                selected.append((when, row))
         selected.sort(key=lambda item: (item[0], item[1]["id"]), reverse=True)
         window = {
             "from": start.isoformat().replace("+00:00", "Z"),
@@ -127,9 +148,9 @@ class ReportsService:
     def incidents(self):
         result = self._base()
         records = self._incidents()
+        severity, status = self._groups(records, "severity", SEVERITIES, "status", INCIDENT_STATUSES)
         result.update(total_incidents=len(records),
-                      incidents_by_severity=self._group(records, "severity", SEVERITIES),
-                      incidents_by_status=self._group(records, "status", INCIDENT_STATUSES))
+                      incidents_by_severity=severity, incidents_by_status=status)
         return result
 
     def assets(self):
@@ -144,9 +165,9 @@ class ReportsService:
         result = self._base()
         records = self._threats()
         recent, window = self._recent(records, "date_added", "threats", result["generated_at"])
+        severity, kind = self._groups(records, "severity", SEVERITIES, "threat_type", THREAT_TYPES)
         result.update(total_threats=len(records),
-                      threats_by_severity=self._group(records, "severity", SEVERITIES),
-                      threats_by_type=self._group(records, "threat_type", THREAT_TYPES),
+                      threats_by_severity=severity, threats_by_type=kind,
                       recent_threats=recent, recent_window=window)
         return result
 
@@ -155,9 +176,9 @@ class ReportsService:
         records = self._collect("vulnerabilities", choices={"severity": SEVERITIES, "status": VULNERABILITY_STATUSES})
         critical = [row for row in records if row["severity"] == "Critical"]
         critical.sort(key=lambda row: row["id"])
+        severity, status = self._groups(records, "severity", SEVERITIES, "status", VULNERABILITY_STATUSES)
         result.update(total_vulnerabilities=len(records),
-                      vulnerabilities_by_severity=self._group(records, "severity", SEVERITIES),
-                      vulnerabilities_by_status=self._group(records, "status", VULNERABILITY_STATUSES),
+                      vulnerabilities_by_severity=severity, vulnerabilities_by_status=status,
                       critical_vulnerabilities=critical,
                       critical_vulnerability_count=len(critical))
         return result

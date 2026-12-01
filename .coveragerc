@@ -1,0 +1,8 @@
+[run]
+branch = True
+omit =
+    */build.py
+
+[report]
+omit = */build.py
+show_missing = True

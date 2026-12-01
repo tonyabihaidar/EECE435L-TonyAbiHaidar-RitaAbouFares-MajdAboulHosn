@@ -54,7 +54,7 @@ You need **Python 3.10 or newer** and **Postman**. Run these commands from the p
 
 ```powershell
 py -3 -m venv .venv
-& .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c requirements-lock.txt
+& .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c requirements-sprint2-lock.txt
 Copy-Item .env.example .env
 ```
 

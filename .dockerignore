@@ -1,0 +1,16 @@
+.git
+.venv
+.local
+.pytest_cache
+.coverage*
+**/__pycache__
+**/target
+**/.pybuilder
+instance
+backups
+reports
+evidence
+postman
+.env
+.env.*
+!/.env.example

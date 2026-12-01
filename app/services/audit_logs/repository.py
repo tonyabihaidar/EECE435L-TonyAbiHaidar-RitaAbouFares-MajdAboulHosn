@@ -33,9 +33,10 @@ class AuditLogRepository:
         record = self.db.execute("SELECT * FROM logs WHERE event_id = ?", (data["event_id"],)).fetchone()
         return record, cursor.rowcount == 1
 
-    def list_all(self, filters=None):
+    @classmethod
+    def _where(cls, filters=None):
         filters = filters or {}
-        if set(filters) - self.FILTERS:
+        if set(filters) - cls.FILTERS:
             raise ValueError("Unsupported audit filter")
         conditions, values = [], []
         for key, value in filters.items():
@@ -47,9 +48,21 @@ class AuditLogRepository:
                 conditions.append(f"{key} = ?")
             values.append(value)
         where = " AND ".join(conditions) if conditions else "1 = 1"
-        return self.db.execute(
-            f"SELECT * FROM logs WHERE {where} ORDER BY timestamp DESC, id DESC", values
-        ).fetchall()
+        return where, values
+
+    def count(self, filters=None):
+        where, values = self._where(filters)
+        # SQL identifiers are allowlisted; values use bound parameters.
+        return self.db.execute(f"SELECT count(*) FROM logs WHERE {where}", values).fetchone()[0]  # nosec B608
+
+    def list_all(self, filters=None, limit=None, offset=0):
+        where, values = self._where(filters)
+        # SQL identifiers are allowlisted; values use bound parameters.
+        sql = f"SELECT * FROM logs WHERE {where} ORDER BY timestamp DESC, id DESC"  # nosec B608
+        if limit is not None:
+            sql += " LIMIT ? OFFSET ?"
+            values += [limit, offset]
+        return self.db.execute(sql, values).fetchall()
 
     def delete(self, log_id):
         self.db.execute("DELETE FROM logs WHERE id = ?", (log_id,))

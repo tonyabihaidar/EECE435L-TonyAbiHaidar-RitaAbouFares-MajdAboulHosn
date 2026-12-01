@@ -1,0 +1,587 @@
+{
+  "info": {
+    "name": "Rita Abou Fares Sprint II HTTP evidence",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "threats available",
+      "item": [
+        {
+          "name": "threats HTTP 400",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15001/RitaAbouFares/threats/search?severity=Urgent",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "threats HTTP 401",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15001/RitaAbouFares/threats",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "threats HTTP 403",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15001/RitaAbouFares/threats",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{regular_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "threats HTTP 404",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15001/RitaAbouFares/threats/999999",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "threats HTTP 500",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15001/RitaAbouFares/threats",
+            "header": [
+              {
+                "key": "X-Demo-Fault",
+                "value": "500"
+              },
+              {
+                "key": "X-Demo-Control",
+                "value": "{{demo_control}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 500\", function () { pm.response.to.have.status(500); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });",
+                  "pm.test(\"Generic error message\", function () { pm.expect(pm.response.json().message).to.eql(\"Internal server error\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "threats dependency outage",
+      "item": [
+        {
+          "name": "threats HTTP 503",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15001/RitaAbouFares/threats",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 503\", function () { pm.response.to.have.status(503); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "audit available",
+      "item": [
+        {
+          "name": "audit HTTP 400",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15002/RitaAbouFares/logs/search?user_id=invalid",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "audit HTTP 401",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15002/RitaAbouFares/logs",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "audit HTTP 403",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15002/RitaAbouFares/logs",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{regular_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "audit HTTP 404",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15002/RitaAbouFares/logs/999999",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "audit HTTP 500",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15002/RitaAbouFares/logs",
+            "header": [
+              {
+                "key": "X-Demo-Fault",
+                "value": "500"
+              },
+              {
+                "key": "X-Demo-Control",
+                "value": "{{demo_control}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 500\", function () { pm.response.to.have.status(500); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });",
+                  "pm.test(\"Generic error message\", function () { pm.expect(pm.response.json().message).to.eql(\"Internal server error\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "audit dependency outage",
+      "item": [
+        {
+          "name": "audit HTTP 503",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15002/RitaAbouFares/logs",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 503\", function () { pm.response.to.have.status(503); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reports available",
+      "item": [
+        {
+          "name": "reports HTTP 400",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15003/RitaAbouFares/reports/analytics?days=0",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reports HTTP 401",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15003/RitaAbouFares/reports/analytics",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reports HTTP 403",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15003/RitaAbouFares/reports/analytics",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{regular_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reports HTTP 404",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15003/RitaAbouFares/reports/missing",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reports HTTP 500",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15003/RitaAbouFares/reports/analytics",
+            "header": [
+              {
+                "key": "X-Demo-Fault",
+                "value": "500"
+              },
+              {
+                "key": "X-Demo-Control",
+                "value": "{{demo_control}}"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 500\", function () { pm.response.to.have.status(500); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });",
+                  "pm.test(\"Generic error message\", function () { pm.expect(pm.response.json().message).to.eql(\"Internal server error\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reports dependency outage",
+      "item": [
+        {
+          "name": "reports HTTP 503",
+          "request": {
+            "method": "GET",
+            "url": "http://127.0.0.1:15003/RitaAbouFares/reports/analytics",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "type": "string",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Expected HTTP 503\", function () { pm.response.to.have.status(503); });",
+                  "pm.test(\"Consistent JSON error body\", function () { const body=pm.response.json(); pm.expect(body.status).to.eql(\"error\"); pm.expect(body.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
