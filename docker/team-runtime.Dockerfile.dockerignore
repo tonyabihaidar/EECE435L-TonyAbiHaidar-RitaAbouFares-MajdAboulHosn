@@ -1,0 +1,16 @@
+# Build context is the repository root; send only the app package, requirements
+# and the setup script - never local secrets, databases, tests or build output.
+*
+!requirements.txt
+!app/
+!docker/team-init.sh
+**/__pycache__/
+**/*.pyc
+app/services/*/tests/
+app/services/*/target/
+app/services/*/src/
+app/services/*/build_src/
+app/services/*/dist/
+app/services/*/htmlcov/
+app/services/*/coverage_html/
+**/.coverage

@@ -56,3 +56,5 @@ mprofile_*.dat
 # Local secrets for the Sprint 2 Docker stack.
 /docker/majd/majd.env
 /docker/majd/majd-admin.env
+/docker/team.env
+/docker/team-admin.env

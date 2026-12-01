@@ -1,0 +1,176 @@
+# Team stack: all nine services of the Security Incident Detection and Response backend.
+# Owner: Tony Abi Haidar. Service entries: Tony (1-3), Rita (4-6), Majd (7-9).
+#
+# From the repository root:
+#   copy docker\team.env.example docker\team.env               (service tokens; git-ignored)
+#   copy docker\team-admin.env.example docker\team-admin.env   (first administrator; git-ignored)
+#   docker compose up -d --build
+#
+# Start-up order: "setup" (one-off: init-db for every service, identity first, then
+# assets, then the others; playbooks with --backup; then create-admin) -> identity
+# (healthy) -> assets -> incidents and the remaining services.
+#
+# Host port -> container port
+#   8000 -> 5000  1 Users & Identity    /TonyAbiHaidar/users (+ /RitaAbouFares/identity)
+#   8001 -> 5001  4 Threat intelligence /RitaAbouFares/threats
+#   8002 -> 5002  5 Audit logs          /RitaAbouFares/logs
+#   8003 -> 5003  6 Reports             /RitaAbouFares/reports
+#   8004 -> 5004  7 Vulnerabilities     /MajdAboulHosn/vulnerabilities
+#   8005 -> 5005  8 Notifications       /MajdAboulHosn/notifications
+#   8006 -> 5006  9 Playbooks           /MajdAboulHosn/playbooks
+#   8007 -> 5007  2 Assets              /TonyAbiHaidar/assets
+#   8008 -> 5008  3 Incidents           /TonyAbiHaidar/incidents
+name: secsys
+
+x-shared-environment: &shared
+  # Service discovery: Compose service names resolve on the security-net network.
+  IDENTITY_URL: http://identity:5000/RitaAbouFares/identity
+  AUDIT_URL: http://audit:5002/RitaAbouFares/internal/logs
+  USERS_API_URL: http://identity:5000/TonyAbiHaidar/users
+  ASSETS_API_URL: http://assets:5007/TonyAbiHaidar/assets
+  INCIDENTS_API_URL: http://incidents:5008/TonyAbiHaidar/incidents
+  THREATS_API_URL: http://threats:5001/RitaAbouFares/threats
+  LOGS_API_URL: http://audit:5002/RitaAbouFares/logs
+  VULNERABILITIES_API_URL: http://vulnerabilities:5004/MajdAboulHosn/vulnerabilities
+  NOTIFICATION_IDENTITY_URL: http://identity:5000/MajdAboulHosn/internal
+  NOTIFICATION_EVENTS_URL: http://notifications:5005/MajdAboulHosn/internal/notification-events
+  # One shared SQLite database plus per-service outboxes, all on the persistent volume.
+  IDENTITY_DATABASE: /data/security.db
+  ASSETS_DATABASE: /data/security.db
+  INCIDENTS_DATABASE: /data/security.db
+  THREATS_DATABASE: /data/security.db
+  AUDIT_DATABASE: /data/security.db
+  REPORTS_DATABASE: /data/security.db
+  VULNERABILITIES_DATABASE: /data/security.db
+  NOTIFICATIONS_DATABASE: /data/security.db
+  PLAYBOOKS_DATABASE: /data/security.db
+  IDENTITY_AUDIT_OUTBOX: /data/identity-audit.db
+  ASSETS_AUDIT_OUTBOX: /data/assets-audit.db
+  INCIDENTS_AUDIT_OUTBOX: /data/incidents-audit.db
+  THREATS_AUDIT_OUTBOX: /data/threats-audit.db
+  AUDIT_AUDIT_OUTBOX: /data/audit-audit.db
+  REPORTS_AUDIT_OUTBOX: /data/reports-audit.db
+  VULNERABILITIES_AUDIT_OUTBOX: /data/majd-vulnerabilities-audit.db
+  NOTIFICATIONS_AUDIT_OUTBOX: /data/majd-notifications-audit.db
+  PLAYBOOKS_AUDIT_OUTBOX: /data/majd-playbooks-audit.db
+  IDENTITY_NOTIFICATION_OUTBOX: /data/identity-notifications.db
+  INCIDENTS_NOTIFICATION_OUTBOX: /data/incidents-notifications.db
+  THREATS_NOTIFICATION_OUTBOX: /data/threats-notifications.db
+  VULNERABILITIES_NOTIFICATION_OUTBOX: /data/majd-vulnerabilities-notifications.db
+
+x-service: &service
+  env_file: docker/team.env           # secrets and switches, never baked into an image
+  volumes: [security-data:/data]
+  networks: [security-net]
+  restart: unless-stopped
+
+x-after-identity: &after-identity
+  setup: {condition: service_completed_successfully}
+  identity: {condition: service_healthy}
+
+x-team-runtime: &team-runtime
+  image: secsys/team-runtime:2.0
+  build: {context: ., dockerfile: docker/team-runtime.Dockerfile}
+
+services:
+  # One-off job: creates all tables in order and the first administrator, then exits.
+  setup:
+    <<: *team-runtime
+    command: ["team-init"]
+    env_file: [docker/team.env, docker/team-admin.env]   # only this job sees the admin password
+    environment: *shared
+    volumes: [security-data:/data]
+    networks: [security-net]
+    restart: "no"
+
+  # ---- Tony Abi Haidar: services 1-3 -------------------------------------------------
+  identity:
+    <<: *service
+    image: tony/users-identity-service:2.0
+    build: {context: ., dockerfile: app/services/users/Dockerfile}
+    container_name: secsys-identity
+    environment: *shared
+    ports: ["8000:5000"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+
+  assets:
+    <<: *service
+    image: tony/assets-service:2.0
+    build: {context: ., dockerfile: app/services/assets/Dockerfile}
+    container_name: secsys-assets
+    environment: *shared
+    ports: ["8007:5007"]
+    depends_on: *after-identity
+
+  incidents:
+    <<: *service
+    image: tony/incidents-service:2.0
+    build: {context: ., dockerfile: app/services/incidents/Dockerfile}
+    container_name: secsys-incidents
+    environment: *shared
+    ports: ["8008:5008"]
+    depends_on:
+      <<: *after-identity
+      assets: {condition: service_healthy}
+
+  # ---- Rita Abou Fares: services 4-6 (team runtime image until her Dockerfiles land) --
+  threats:
+    <<: [*service, *team-runtime]
+    container_name: secsys-threats
+    environment: {<<: *shared, APP_MODULE: "app.services.threats:create_app()", PORT: "5001"}
+    ports: ["8001:5001"]
+    depends_on: *after-identity
+
+  audit:
+    <<: [*service, *team-runtime]
+    container_name: secsys-audit
+    environment: {<<: *shared, APP_MODULE: "app.services.audit_logs:create_app()", PORT: "5002"}
+    ports: ["8002:5002"]
+    depends_on: *after-identity
+
+  reports:
+    <<: [*service, *team-runtime]
+    container_name: secsys-reports
+    environment: {<<: *shared, APP_MODULE: "app.services.reports:create_app()", PORT: "5003"}
+    ports: ["8003:5003"]
+    depends_on: *after-identity
+
+  # ---- Majd Aboul Hosn: services 7-9 (his Dockerfiles) ---------------------------------
+  vulnerabilities:
+    <<: *service
+    image: majd/vulnerabilities-service:2.0
+    build: {context: ., dockerfile: app/services/vulnerabilities/Dockerfile}
+    container_name: secsys-vulnerabilities
+    environment: *shared
+    ports: ["8004:5004"]
+    depends_on:
+      <<: *after-identity
+      assets: {condition: service_healthy}
+
+  notifications:
+    <<: *service
+    image: majd/notifications-service:2.0
+    build: {context: ., dockerfile: app/services/notifications/Dockerfile}
+    container_name: secsys-notifications
+    environment: *shared
+    ports: ["8005:5005"]
+    depends_on: *after-identity
+
+  playbooks:
+    <<: *service
+    image: majd/playbooks-service:2.0
+    build: {context: ., dockerfile: app/services/playbooks/Dockerfile}
+    container_name: secsys-playbooks
+    environment: *shared
+    ports: ["8006:5006"]
+    depends_on: *after-identity
+
+networks:
+  security-net:
+    name: security-net
+    driver: bridge
+
+volumes:
+  security-data:
+    name: security-data
