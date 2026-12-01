@@ -68,14 +68,11 @@ x-after-identity: &after-identity
   setup: {condition: service_completed_successfully}
   identity: {condition: service_healthy}
 
-x-team-runtime: &team-runtime
-  image: secsys/team-runtime:2.0
-  build: {context: ., dockerfile: docker/team-runtime.Dockerfile}
-
 services:
   # One-off job: creates all tables in order and the first administrator, then exits.
   setup:
-    <<: *team-runtime
+    image: secsys/team-runtime:2.0
+    build: {context: ., dockerfile: docker/team-runtime.Dockerfile}
     command: ["team-init"]
     env_file: [docker/team.env, docker/team-admin.env]   # only this job sees the admin password
     environment: *shared
@@ -114,26 +111,42 @@ services:
       <<: *after-identity
       assets: {condition: service_healthy}
 
-  # ---- Rita Abou Fares: services 4-6 (team runtime image until her Dockerfiles land) --
+  # ---- Rita Abou Fares: services 4-6 (her Dockerfiles) --------------------------------
+  # Her images start run_service.py with BIND_HOST=0.0.0.0 and have no HEALTHCHECK, so a
+  # TCP check is declared here. THREAT_FEED_URL is left empty (external feed disabled).
   threats:
-    <<: [*service, *team-runtime]
+    <<: *service
+    image: security-threats:2.0.0
+    build: {context: ., dockerfile: app/services/threats/Dockerfile}
     container_name: secsys-threats
-    environment: {<<: *shared, APP_MODULE: "app.services.threats:create_app()", PORT: "5001"}
+    environment: {<<: *shared, CHECK_PORT: "5001"}
     ports: ["8001:5001"]
+    healthcheck: &tcp-check
+      test: ["CMD", "python", "-c", "import os, socket; socket.create_connection(('127.0.0.1', int(os.environ['CHECK_PORT'])), 2).close()"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
     depends_on: *after-identity
 
   audit:
-    <<: [*service, *team-runtime]
+    <<: *service
+    image: security-audit:2.0.0
+    build: {context: ., dockerfile: app/services/audit_logs/Dockerfile}
     container_name: secsys-audit
-    environment: {<<: *shared, APP_MODULE: "app.services.audit_logs:create_app()", PORT: "5002"}
+    environment: {<<: *shared, CHECK_PORT: "5002"}
     ports: ["8002:5002"]
+    healthcheck: *tcp-check
     depends_on: *after-identity
 
   reports:
-    <<: [*service, *team-runtime]
+    <<: *service
+    image: security-reports:2.0.0
+    build: {context: ., dockerfile: app/services/reports/Dockerfile}
     container_name: secsys-reports
-    environment: {<<: *shared, APP_MODULE: "app.services.reports:create_app()", PORT: "5003"}
+    environment: {<<: *shared, CHECK_PORT: "5003"}
     ports: ["8003:5003"]
+    healthcheck: *tcp-check
     depends_on: *after-identity
 
   # ---- Majd Aboul Hosn: services 7-9 (his Dockerfiles) ---------------------------------

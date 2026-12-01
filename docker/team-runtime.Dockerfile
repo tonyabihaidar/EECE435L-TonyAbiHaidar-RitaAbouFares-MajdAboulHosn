@@ -1,9 +1,8 @@
 # Team runtime image for docker-compose.yml (owner: Tony Abi Haidar).
 #
-# 1. Runs the one-off "setup" job (team-init.sh), which needs every service's
-#    init-db command and therefore the whole app/ package.
-# 2. Runs Rita's services (threats, audit, reports) by module name until their own
-#    Dockerfiles are added; APP_MODULE and PORT are set per container in compose.
+# Runs the one-off "setup" job (team-init.sh), which needs every service's
+# init-db command and therefore the whole app/ package. It can also run any
+# service by module name (APP_MODULE + PORT) for local troubleshooting.
 #
 #   docker build -f docker/team-runtime.Dockerfile -t secsys/team-runtime:2.0 .
 FROM python:3.13-slim
