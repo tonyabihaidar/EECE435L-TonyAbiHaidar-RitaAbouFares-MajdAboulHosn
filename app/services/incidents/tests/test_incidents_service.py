@@ -181,6 +181,22 @@ def test_missing_incident_is_404_everywhere(service, operation):
     assert caught.value.status == 404
 
 
+def test_list_all_query_count_does_not_grow_with_incidents(service):
+    """Profiling optimization: listing uses two queries, not one per incident."""
+    for i in range(6):
+        incident = new(service, title=f"Incident {i}")
+        service.add_note(incident["id"], {"content": f"note {i}"}, ADMIN)
+    statements = []
+    service.repo.db.set_trace_callback(statements.append)
+    try:
+        listed = service.list_all()
+    finally:
+        service.repo.db.set_trace_callback(None)
+    assert len([s for s in statements if s.lstrip().upper().startswith("SELECT")]) == 2
+    # Same output as the per-incident detail view.
+    assert listed == [service.get(i["id"], ADMIN) for i in listed]
+
+
 def test_list_all_includes_notes(service):
     first, second = new(service), new(service, title="Second")
     service.add_note(second["id"], {"content": "note"}, ADMIN)
