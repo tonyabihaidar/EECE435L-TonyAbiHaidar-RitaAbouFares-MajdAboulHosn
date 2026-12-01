@@ -78,6 +78,22 @@ def test_unknown_owner_is_404(service, asset_payload):
     assert (caught.value.status, caught.value.message) == (404, "Asset owner not found")
 
 
+def test_fast_row_conversion_matches_the_model(service, asset_payload):
+    """Profiling optimization: as_dict must equal the dataclass conversion."""
+    from app.services.assets.models import Asset
+    service.create(asset_payload())
+    row = service.repo.get(1)
+    assert AssetService.as_dict(row) == Asset.from_row(row).to_dict()
+    assert list(AssetService.as_dict(row)) == list(Asset.__dataclass_fields__)
+
+
+def test_extra_columns_are_never_exposed(service):
+    row = service.repo.db.execute("SELECT 1 AS id, 'n' AS name, 'Server' AS asset_type, '10.0.0.1' AS ip_address,"
+                                  " NULL AS operating_system, 'IT' AS department, 1 AS owner_id, NULL AS location,"
+                                  " 'Low' AS criticality, 'Active' AS status, 'secret' AS internal_note").fetchone()
+    assert "internal_note" not in AssetService.as_dict(row)
+
+
 def test_get_missing_asset_is_404(service):
     with pytest.raises(ApiError) as caught:
         service.get(12345)
