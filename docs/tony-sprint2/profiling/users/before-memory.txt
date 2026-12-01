@@ -1,0 +1,22 @@
+Service: users    Label: before    Git commit: 5246f40
+Date: 2026-12-01T08:02:38    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: users=500, logins=20, lists=30, profile_reads=300, updates=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+memory_profiler: process RSS before workload 50.6 MiB, peak during workload 82.9 MiB (+32.3 MiB)
+
+tracemalloc: UserService.list_users (500 users): peak 402.4 KiB allocated during one call (still held after return: 1.6 KiB)
+
+memory_profiler line-by-line for UserService.list_users (500 users):
+Filename: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\users\service.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   168    52.25 MiB    52.25 MiB           1       def list_users(self):
+   169                                                 """Return all users in public representation.
+   170                                         
+   171                                                 :returns: Public profiles for all users.
+   172                                                 :rtype: list[dict]
+   173                                                 """
+   174    52.35 MiB     0.10 MiB         501           return [self._public(row) for row in self.repo.list_all()]
+
+
