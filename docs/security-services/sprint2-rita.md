@@ -97,11 +97,9 @@ is an authoring tool installed outside the service runtime. Desktop screenshots
 of all six status codes are also embedded in the report. A real stopped Identity
 container produces 503; the separate evidence wrapper produces controlled 500.
 
-`scripts/prepare_report_evidence.py` reads real command outputs and JSON files.
-`scripts/render_evidence.cjs` creates explicitly labelled execution-record views,
-not simulated terminals or Postman interfaces. `scripts/build_rita_report.py`
-embeds the images next to their explanations in the Word report. The native
-desktop captures exclude the mouse pointer from the saved region.
+The report embeds execution records and native desktop screenshots next to their
+explanations. The native desktop captures exclude the mouse pointer from the saved
+region.
 
 Raw logs, measurements and screenshots remain local under `evidence/`. Private
 sessions and authoring state remain under ignored `.local/`. The report contains
