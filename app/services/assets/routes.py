@@ -1,5 +1,6 @@
 """Six Asset Management endpoints and the course's role rules."""
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
+from app.common.errors import ApiError
 from app.common.service_runtime import require_roles, require_service_token
 from app.services.assets.service import AssetService
 
@@ -38,6 +39,32 @@ def search_assets():
     :rtype: flask.Response
     """
     return jsonify(AssetService().search(request.args.to_dict()))
+
+
+@bp.get("/cache/stats")
+@require_roles("Administrator")
+def cache_stats():
+    """Report read-cache hits, misses and size (Sprint 2 caching).
+
+    :returns: JSON cache statistics.
+    :rtype: flask.Response
+    """
+    cache = current_app.extensions.get("asset_cache")
+    return jsonify(cache.stats() if cache is not None else {"enabled": False})
+
+
+@bp.post("/cache/clear")
+@require_roles("Administrator")
+def cache_clear():
+    """Manually invalidate the read cache (Sprint 2 caching).
+
+    :returns: JSON with the number of removed entries.
+    :rtype: flask.Response
+    """
+    cache = current_app.extensions.get("asset_cache")
+    if cache is None:
+        raise ApiError(409, "Asset cache is disabled")
+    return jsonify({"message": "Asset cache cleared", "removed_entries": cache.clear()})
 
 
 @bp.get("/internal/<int:asset_id>")

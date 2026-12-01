@@ -5,6 +5,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from werkzeug.security import check_password_hash, generate_password_hash
 from app.common.errors import ApiError
+from app.services.users.mfa import MfaRepository, MfaService
 from app.services.users.models import User
 from app.services.users.repository import UserRepository
 
@@ -20,13 +21,16 @@ class UserService:
     :vartype repo: UserRepository
     """
 
-    def __init__(self, repo=None):
+    def __init__(self, repo=None, mfa=None):
         """Initialize the service with a user repository.
 
         :param repo: Optional repository used for persistence.
         :type repo: UserRepository or None
+        :param mfa: Optional MFA service (defaults to one sharing ``repo``'s connection).
+        :type mfa: MfaService or None
         """
         self.repo = repo or UserRepository()
+        self.mfa = mfa or MfaService(MfaRepository(self.repo.db))
 
     @staticmethod
     def _public(row):
@@ -112,7 +116,8 @@ class UserService:
 
         :param data: Login payload containing ``identifier`` and ``password``.
         :type data: dict
-        :returns: Bearer token, expiration, and public user profile.
+        :returns: Bearer token, expiration, and public user profile; or, when
+            the account has MFA enabled, an ``mfa_token`` challenge instead.
         :rtype: dict
         :raises ApiError: If credentials or account status are invalid.
         """
@@ -128,6 +133,31 @@ class UserService:
             raise ApiError(401, "Invalid credentials")
         if row["account_status"] != "Active":
             raise ApiError(403, "Account is not active")
+        mfa = self.mfa
+        if mfa.is_enabled(row["id"]):
+            # Sprint 2 MFA: the password alone no longer yields a session.
+            mfa_token, expires = mfa.start_login_challenge(row["id"])
+            return {"mfa_required": True, "mfa_token": mfa_token, "expires_at": expires,
+                    "message": "Submit a 6-digit authenticator code to POST /login/mfa"}
+        return self._issue_session(row)
+
+    def complete_mfa_login(self, data):
+        """Second login step: exchange ``mfa_token`` + TOTP ``code`` for a session.
+
+        :param data: Payload containing ``mfa_token`` and ``code``.
+        :type data: dict
+        :returns: Bearer token, expiration, and public user profile.
+        :rtype: dict
+        :raises ApiError: If the challenge or code is invalid.
+        """
+        user_id = self.mfa.complete_login_challenge(data)
+        row = self.repo.get_by_id(user_id)
+        if row is None or row["account_status"] != "Active":
+            raise ApiError(403, "Account is not active")
+        return self._issue_session(row)
+
+    def _issue_session(self, row):
+        """Create an eight-hour bearer session for an authenticated user row."""
         token = secrets.token_urlsafe(32)
         expiration = (datetime.now(timezone.utc) + timedelta(hours=8)).isoformat()
         self.repo.create_session(row["id"], token, expiration)
