@@ -52,7 +52,9 @@ def system(tmp_path_factory, request):
     audit = audit_factory(settings("audit"))
     audit_server = make_server("127.0.0.1", 0, audit, threaded=True)
     audit_url = f"http://127.0.0.1:{audit_server.server_port}"
-    identity = identity_factory({**settings("identity"), "AUDIT_URL": audit_url + "/RitaAbouFares/internal/logs"})
+    # Bulk audit scenarios create many users; security controls have dedicated tests.
+    identity = identity_factory({**settings("identity"), "AUDIT_URL": audit_url + "/RitaAbouFares/internal/logs",
+                                 "RATE_LIMIT_ENABLED": False, "MFA_ENFORCE_USER_DELETE": False})
     identity_server = make_server("127.0.0.1", 0, identity, threaded=True)
     identity_url = f"http://127.0.0.1:{identity_server.server_port}"
     for app in (identity, audit):

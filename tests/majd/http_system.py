@@ -1,6 +1,6 @@
 """Real-HTTP test system for Majd's integration tests.
 
-The call() helper and system fixture are copied unchanged from the team's Sprint 1
+The call() helper and system fixture are adapted from the team's Sprint 1
 tests/test_http_integration.py (removed from main in d0d1696), so these tests no longer
 depend on a teammate's test module."""
 from collections import Counter
@@ -56,7 +56,9 @@ def system(tmp_path_factory, request):
     audit = audit_factory(settings("audit"))
     audit_server = make_server("127.0.0.1", 0, audit, threaded=True)
     audit_url = f"http://127.0.0.1:{audit_server.server_port}"
-    identity = identity_factory({**settings("identity"), "AUDIT_URL": audit_url + "/RitaAbouFares/internal/logs"})
+    # Functional service scenarios create many users; throttling is tested separately.
+    identity = identity_factory({**settings("identity"), "AUDIT_URL": audit_url + "/RitaAbouFares/internal/logs",
+                                 "RATE_LIMIT_ENABLED": False})
     identity_server = make_server("127.0.0.1", 0, identity, threaded=True)
     identity_url = f"http://127.0.0.1:{identity_server.server_port}"
     for app in (identity, audit):
