@@ -1,0 +1,8 @@
+memory_profiler / tracemalloc - vulnerabilities - rerun
+process RSS before workload: 60.2 MiB
+process RSS during workload: min 55.5 MiB, peak 66.3 MiB (120 samples, 10 ms interval)
+tracemalloc peak per request (first 10): 10013 KiB average, 10059 KiB max
+
+=== Key operation measured on its own: VulnerabilityService.page + page_response (100 of 20,000) ===
+memory_profiler: RSS 64.4 MiB before, peak 64.4 MiB during (+0.0 MiB)
+tracemalloc: peak Python allocations 111 KiB (1% of a whole request)

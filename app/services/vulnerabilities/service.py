@@ -7,6 +7,7 @@ from flask import current_app
 from app.common.notification_delivery import notification_event
 
 from app.common.errors import ApiError
+from app.common.majd_breaker import breaker
 from app.common.service_runtime import (ServiceClient, audit_event, json_object,
     parse_timestamp, positive_id, request_json, text, utcnow)
 from app.services.vulnerabilities.models import Vulnerability
@@ -63,8 +64,9 @@ class VulnerabilityService:
         url = current_app.config['SERVICE_URLS'].get('assets')
         if not url:
             raise ApiError(503, 'assets dependency is not configured')
-        asset = request_json('GET', url.rstrip('/') + '/' + str(record['asset_id']),
-                             token=ServiceClient().token, service='assets')
+        # Fails fast with 503 while the Assets breaker is open (Sprint 2).
+        asset = breaker('assets').call(request_json, 'GET', url.rstrip('/') + '/' + str(record['asset_id']),
+                                       token=ServiceClient().token, service='assets')
         if not isinstance(asset, dict) or type(asset.get('id')) is not int or asset['id'] != record['asset_id']:
             raise ApiError(502, 'Asset service returned an invalid asset lookup')
         try:
@@ -77,6 +79,16 @@ class VulnerabilityService:
         return self.public(row)
 
     def list_all(self, filters):
+        return [self.public(row) for row in self.repo.list_all(self.clean_filters(filters))]
+
+    def page(self, filters, paging):
+        """Validated filters, then only the requested page from the database (Sprint 2 optimization)."""
+        clean = self.clean_filters(filters)
+        page, size = paging()
+        rows, total = self.repo.page(clean, size, (page - 1) * size)
+        return [self.public(row) for row in rows], total, page, size
+
+    def clean_filters(self, filters):
         clean = {}
         for key, value in filters.items():
             if key == 'cve_id':
@@ -87,7 +99,7 @@ class VulnerabilityService:
                 clean[key] = positive_id(int(value), key)
             else:
                 clean[key] = choice(value, key, SEVERITIES if key == 'severity' else NEXT)
-        return [self.public(row) for row in self.repo.list_all(clean)]
+        return clean
 
     def update(self, record_id, data):
         previous = self.get(record_id)

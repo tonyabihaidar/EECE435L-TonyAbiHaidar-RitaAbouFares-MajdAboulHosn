@@ -10,6 +10,17 @@ def create_app(test_config=None):
     app = new_app('playbooks', test_config)
     from app.services.playbooks.routes import bp
     app.register_blueprint(bp)
+    from app.common.majd_errors import install_majd_error_handling
+    install_majd_error_handling(app, '/MajdAboulHosn/playbooks')
+    from app.common.majd_breaker import install_majd_breakers
+    install_majd_breakers(app, '/MajdAboulHosn/playbooks', ['identity', 'identity-lookup', 'assets', 'vulnerabilities'])
+    from app.common import majd_health as health
+    health.install_majd_health(app, '/MajdAboulHosn/playbooks',
+        tables=['playbooks', 'response_actions', 'response_action_history', 'users'],
+        http_checks=[('identity', health.identity_url, True),
+                     ('assignee_lookup', health.recipient_lookup_url, True),
+                     ('audit', health.audit_url, False)],
+        required_settings=['NOTIFICATION_IDENTITY_TOKEN'])
 
     @app.cli.command('init-db')
     @click.option('--backup', required=True, type=click.Path(dir_okay=False))

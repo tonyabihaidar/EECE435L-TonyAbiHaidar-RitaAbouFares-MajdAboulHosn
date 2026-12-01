@@ -3,7 +3,8 @@ from flask import Blueprint, jsonify, request
 
 from app.common.errors import ApiError
 from app.common.notification_delivery import trusted_notification_token
-from app.common.service_runtime import paginate, require_roles
+from app.common.majd_paging import page_params, page_response
+from app.common.service_runtime import require_roles
 from app.services.notifications.repository import NotificationRepository
 from app.services.notifications.service import NotificationService
 
@@ -27,13 +28,15 @@ def create_notification():
 @require_roles('Administrator','Security Analyst','Auditor','Regular User')
 def user_notifications(user_id):
     filters()
-    return jsonify(paginate(NotificationService().by_user(user_id)))
+    service = NotificationService()
+    return jsonify(page_response(*service.page(service.user_filters(user_id), page_params)))
 
 
 @bp.get('/notifications/search')
 @require_roles('Administrator','Security Analyst','Auditor')
 def search_notifications():
-    return jsonify(paginate(NotificationService().search(filters(True))))
+    service = NotificationService()
+    return jsonify(page_response(*service.page(service.search_filters(filters(True)), page_params)))
 
 
 @bp.get('/notifications/<int:record_id>')

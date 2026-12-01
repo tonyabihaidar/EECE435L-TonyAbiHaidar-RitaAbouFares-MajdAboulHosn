@@ -1,0 +1,8 @@
+memory_profiler / tracemalloc - playbooks - before
+process RSS before workload: 54.8 MiB
+process RSS during workload: min 54.4 MiB, peak 55.8 MiB (106 samples, 10 ms interval)
+tracemalloc peak per request (first 10): 9972 KiB average, 9987 KiB max
+
+=== Key operation measured on its own: PlaybookService.get(1) with all action histories ===
+memory_profiler: RSS 54.9 MiB before, peak 55.0 MiB during (+0.0 MiB)
+tracemalloc: peak Python allocations 650 KiB (7% of a whole request)

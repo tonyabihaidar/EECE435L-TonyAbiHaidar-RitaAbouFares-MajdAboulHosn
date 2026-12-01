@@ -1,0 +1,89 @@
+line_profiler (80 requests) - before; times in ms
+Timer unit: 0.001 s
+
+Total time: 0.0139628 s
+File: C:\Users\aboul\.pyb-build\baseline-wt\app\common\service_runtime.py
+Function: paginate at line 338
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   338                                           def paginate(rows):
+   339        80          0.2      0.0      1.6      def number(name, default, maximum):
+   340                                                   value = request.args.get(name, str(default))
+   341                                                   if len(value) > len(str(maximum)) or not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= maximum:
+   342                                                       raise ApiError(400, f"{name} must be an integer between 1 and {maximum}")
+   343                                                   return int(value)
+   344        80          5.3      0.1     37.7      page = number("page", 1, 1_000_000)
+   345        80          1.2      0.0      8.9      size = number("page_size", 100, 500)
+   346        80          0.1      0.0      0.4      total = len(rows)
+   347        80          0.0      0.0      0.2      next_url = None
+   348        80          0.1      0.0      0.4      if page * size < total:
+   349        80          1.3      0.0      9.3          args = request.args.to_dict()
+   350        80          0.2      0.0      1.1          args.update(page=page + 1, page_size=size)
+   351        80          4.9      0.1     35.2          next_url = request.path + "?" + urlencode(args)
+   352       160          0.4      0.0      2.9      return {"items": rows[(page - 1) * size:page * size],
+   353        80          0.3      0.0      2.1              "pagination": {"page": page, "page_size": size, "total": total, "pages": math.ceil(total / size)},
+   354        80          0.0      0.0      0.2              "next": next_url}
+
+Total time: 39.9212 s
+File: C:\Users\aboul\.pyb-build\baseline-wt\app\services\vulnerabilities\service.py
+Function: VulnerabilityService.list_all at line 81
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    81                                               def list_all(self, filters):
+    82        80          0.1      0.0      0.0          clean = {}
+    83       120          0.1      0.0      0.0          for key, value in filters.items():
+    84        40          0.0      0.0      0.0              if key == 'cve_id':
+    85                                                           clean[key] = cve(value)
+    86        40          0.0      0.0      0.0              elif key == 'asset_id':
+    87                                                           if not re.fullmatch(r'[0-9]{1,19}', value):
+    88                                                               raise ApiError(400, 'asset_id must be a positive integer')
+    89                                                           clean[key] = positive_id(int(value), key)
+    90                                                       else:
+    91        40          0.3      0.0      0.0                  clean[key] = choice(value, key, SEVERITIES if key == 'severity' else NEXT)
+    92        80      39920.7    499.0    100.0          return [self.public(row) for row in self.repo.list_all(clean)]
+
+Total time: 2.13837 s
+File: C:\Users\aboul\.pyb-build\baseline-wt\app\services\vulnerabilities\repository.py
+Function: VulnerabilityRepository.list_all at line 24
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    24                                               def list_all(self, filters):
+    25        80          0.1      0.0      0.0          if set(filters) - self.FILTERS:
+    26                                                       raise ValueError('Unsupported filter')
+    27        80          0.3      0.0      0.0          where = ' AND '.join(key + '=?' for key in filters) or '1=1'
+    28       320        244.2      0.8     11.4          return self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
+    29       240       1893.7      7.9     88.6                                 ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
+
+Total time: 41.735 s
+File: C:\Users\aboul\.pyb-build\baseline-wt\app\common\service_runtime.py
+Function: require_roles.<locals>.decorate.<locals>.wrapper at line 298
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   298                                                   @wraps(fn)
+   299                                                   def wrapper(*args, **kwargs):
+   300        80          0.1      0.0      0.0              try:
+   301        80          1.1      0.0      0.0                  token = bearer_token()
+   302        80          0.5      0.0      0.0                  resolver = current_app.config.get("IDENTITY_RESOLVER")
+   303        80       1501.4     18.8      3.6                  identity = resolver(token) if resolver else request_json(
+   304                                                               "GET", current_app.config["IDENTITY_URL"], token=token, service="identity")
+   305        80          0.0      0.0      0.0                  if identity is None:
+   306                                                               raise ApiError(401, "Invalid or expired token")
+   307        80          0.2      0.0      0.0                  if not isinstance(identity, dict) or type(identity.get("id")) is not int or identity["id"] < 1 or not isinstance(identity.get("role"), str) or identity["role"] not in ROLES:
+   308                                                               raise ApiError(502, "Identity service returned an invalid identity")
+   309        80          0.1      0.0      0.0                  if identity.get("account_status", "Active") != "Active":
+   310                                                               raise ApiError(401, "Account is not active")
+   311        80          0.9      0.0      0.0                  g.current_user = identity
+   312        80          0.1      0.0      0.0                  if identity["role"] not in roles:
+   313                                                               raise ApiError(403, "Insufficient permissions")
+   314                                                       except ApiError as exc:
+   315                                                           if exc.status in {401, 403}:
+   316                                                               route = request.url_rule.rule if request.url_rule else "protected endpoint"
+   317                                                               audit_event("ACCESS_DENIED", f"Denied {request.method} {route}", severity="Warning")
+   318                                                               g.access_denied_audited = True
+   319                                                           raise
+   320        80      40230.7    502.9     96.4              return fn(*args, **kwargs)
+

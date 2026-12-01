@@ -1,4 +1,5 @@
 """Parameterized queries restricted to the vulnerability-owned table."""
+from app.common.majd_paging import where_clause
 from app.database.connection import get_db
 
 
@@ -27,6 +28,16 @@ class VulnerabilityRepository:
         where = ' AND '.join(key + '=?' for key in filters) or '1=1'
         return self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
                                ' ORDER BY created_at DESC,id DESC', tuple(filters.values())).fetchall()
+
+    def page(self, filters, limit, offset):
+        """One page plus the total match count, both computed by SQLite (Sprint 2 optimization)."""
+        if set(filters) - self.FILTERS:
+            raise ValueError('Unsupported filter')
+        where, args = where_clause(filters)
+        total = self.db.execute('SELECT COUNT(*) FROM vulnerabilities WHERE ' + where, args).fetchone()[0]
+        rows = self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
+                               ' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?', (*args, limit, offset)).fetchall()
+        return rows, total
 
     def update(self, record_id, changes, previous):
         """Compare the complete prior record to prevent lost concurrent updates."""

@@ -1,0 +1,408 @@
+--progress is a global compose flag, better use `docker compose --progress xx build ...
+ Image majd/playbooks-service:2.0 Building 
+ Image majd/dependency-runtime:2.0 Building 
+ Image majd/dependency-runtime:2.0 Building 
+ Image majd/dependency-runtime:2.0 Building 
+ Image majd/dependency-runtime:2.0 Building 
+ Image majd/vulnerabilities-service:2.0 Building 
+ Image majd/notifications-service:2.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 5.31kB done
+#1 DONE 0.0s
+
+#2 [notifications internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.78kB 0.0s done
+#2 DONE 0.1s
+
+#3 [assets internal] load build definition from dependency.Dockerfile
+#3 transferring dockerfile: 1.79kB 0.0s done
+#3 DONE 0.1s
+
+#4 [vulnerabilities internal] load build definition from Dockerfile
+#4 transferring dockerfile: 2.79kB done
+#4 DONE 0.1s
+
+#5 [playbooks internal] load build definition from Dockerfile
+#5 transferring dockerfile: 2.72kB done
+#5 DONE 0.1s
+
+#6 [playbooks internal] load metadata for docker.io/library/python:3.13-slim
+#6 DONE 1.9s
+
+#7 [init 1/7] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#7 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done
+#7 CACHED
+
+#8 [init internal] load build context
+#8 transferring context: 23B
+#8 transferring context: 277.70kB 0.1s done
+#8 DONE 0.1s
+
+#9 [audit 2/7] WORKDIR /srv
+#9 DONE 0.1s
+
+#10 [playbooks internal] load build context
+#10 transferring context: 94.09kB 0.0s done
+#10 DONE 0.1s
+
+#11 [notifications internal] load build context
+#11 transferring context: 85.65kB 0.0s done
+#11 DONE 0.1s
+
+#12 [vulnerabilities internal] load build context
+#12 transferring context: 79.09kB 0.0s done
+#12 DONE 0.1s
+
+#13 [audit  3/10] COPY requirements.txt .
+#13 DONE 0.0s
+
+#14 [notifications  3/10] COPY requirements.txt .
+#14 CACHED
+
+#15 [init 3/7] COPY requirements.txt .
+#15 CACHED
+
+#16 [vulnerabilities  3/10] COPY requirements.txt .
+#16 CACHED
+
+#17 [init 4/7] RUN pip install --no-cache-dir -r requirements.txt gunicorn==23.0.0
+#17 2.190 Collecting gunicorn==23.0.0
+#17 2.786   Downloading gunicorn-23.0.0-py3-none-any.whl.metadata (4.4 kB)
+#17 2.849 Collecting Flask<4,>=3.1 (from -r requirements.txt (line 1))
+#17 2.990   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+#17 3.100 Collecting python-dotenv<2,>=1 (from -r requirements.txt (line 2))
+#17 3.196   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#17 3.306 Collecting packaging (from gunicorn==23.0.0)
+#17 3.501   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#17 3.606 Collecting blinker>=1.9.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#17 3.707   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#17 3.777 Collecting click>=8.1.3 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#17 3.913   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#17 3.985 Collecting itsdangerous>=2.2.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#17 4.123   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#17 4.230 Collecting jinja2>=3.1.2 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#17 4.424   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#17 4.586 Collecting markupsafe>=2.1.1 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#17 4.681   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#17 4.741 Collecting werkzeug>=3.1.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#17 4.834   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#17 4.938 Downloading gunicorn-23.0.0-py3-none-any.whl (85 kB)
+#17 5.139 Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+#17 5.338 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#17 5.448 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#17 5.546 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#17 5.756 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#17 5.862 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#17 6.060 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+#17 6.169 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#17 6.411 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#17 6.608 Installing collected packages: python-dotenv, packaging, markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, gunicorn, Flask
+#17 7.209 
+#17 7.212 Successfully installed Flask-3.1.3 blinker-1.9.0 click-8.5.1 gunicorn-23.0.0 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 packaging-26.4 python-dotenv-1.2.4 werkzeug-3.1.9
+#17 7.212 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#17 7.213 
+#17 7.213 [notice] A new release of pip is available: 26.2.2 -> 26.3
+#17 7.213 [notice] To update, run: pip install --upgrade pip
+#17 ...
+
+#18 [notifications  4/10] RUN pip install --no-cache-dir -r requirements.txt gunicorn==23.0.0
+#18 2.186 Collecting gunicorn==23.0.0
+#18 2.786   Downloading gunicorn-23.0.0-py3-none-any.whl.metadata (4.4 kB)
+#18 2.849 Collecting Flask<4,>=3.1 (from -r requirements.txt (line 1))
+#18 2.990   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+#18 3.100 Collecting python-dotenv<2,>=1 (from -r requirements.txt (line 2))
+#18 3.194   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#18 3.307 Collecting packaging (from gunicorn==23.0.0)
+#18 3.502   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#18 3.606 Collecting blinker>=1.9.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#18 3.707   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#18 3.777 Collecting click>=8.1.3 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#18 3.913   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#18 3.984 Collecting itsdangerous>=2.2.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#18 4.117   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#18 4.229 Collecting jinja2>=3.1.2 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#18 4.424   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#18 4.589 Collecting markupsafe>=2.1.1 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#18 4.684   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#18 4.742 Collecting werkzeug>=3.1.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#18 4.863   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#18 4.972 Downloading gunicorn-23.0.0-py3-none-any.whl (85 kB)
+#18 5.172 Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+#18 5.367 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#18 5.473 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#18 5.572 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#18 5.783 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#18 5.888 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#18 6.084 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+#18 6.194 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#18 6.427 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#18 6.608 Installing collected packages: python-dotenv, packaging, markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, gunicorn, Flask
+#18 7.212 
+#18 7.216 Successfully installed Flask-3.1.3 blinker-1.9.0 click-8.5.1 gunicorn-23.0.0 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 packaging-26.4 python-dotenv-1.2.4 werkzeug-3.1.9
+#18 7.216 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#18 7.217 
+#18 7.217 [notice] A new release of pip is available: 26.2.2 -> 26.3
+#18 7.217 [notice] To update, run: pip install --upgrade pip
+#18 DONE 7.4s
+
+#19 [playbooks  4/10] RUN pip install --no-cache-dir -r requirements.txt gunicorn==23.0.0
+#19 2.186 Collecting gunicorn==23.0.0
+#19 2.786   Downloading gunicorn-23.0.0-py3-none-any.whl.metadata (4.4 kB)
+#19 2.856 Collecting Flask<4,>=3.1 (from -r requirements.txt (line 1))
+#19 2.990   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+#19 3.100 Collecting python-dotenv<2,>=1 (from -r requirements.txt (line 2))
+#19 3.196   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#19 3.308 Collecting packaging (from gunicorn==23.0.0)
+#19 3.502   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#19 3.606 Collecting blinker>=1.9.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#19 3.706   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#19 3.776 Collecting click>=8.1.3 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#19 3.911   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#19 3.985 Collecting itsdangerous>=2.2.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#19 4.123   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#19 4.226 Collecting jinja2>=3.1.2 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#19 4.423   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#19 4.580 Collecting markupsafe>=2.1.1 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#19 4.681   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#19 4.740 Collecting werkzeug>=3.1.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#19 4.835   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#19 4.941 Downloading gunicorn-23.0.0-py3-none-any.whl (85 kB)
+#19 5.168 Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+#19 5.361 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#19 5.467 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#19 5.564 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#19 5.778 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#19 5.895 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#19 6.094 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+#19 6.199 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#19 6.435 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#19 6.609 Installing collected packages: python-dotenv, packaging, markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, gunicorn, Flask
+#19 7.210 
+#19 7.213 Successfully installed Flask-3.1.3 blinker-1.9.0 click-8.5.1 gunicorn-23.0.0 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 packaging-26.4 python-dotenv-1.2.4 werkzeug-3.1.9
+#19 7.213 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#19 7.214 
+#19 7.214 [notice] A new release of pip is available: 26.2.2 -> 26.3
+#19 7.214 [notice] To update, run: pip install --upgrade pip
+#19 DONE 7.4s
+
+#17 [audit 4/7] RUN pip install --no-cache-dir -r requirements.txt gunicorn==23.0.0
+#17 DONE 7.4s
+
+#20 [notifications  5/10] COPY app/__init__.py app/
+#20 DONE 0.1s
+
+#21 [playbooks  5/10] COPY app/__init__.py app/
+#21 DONE 0.1s
+
+#22 [playbooks  6/10] COPY app/common/__init__.py app/common/errors.py app/common/service_runtime.py      app/common/notification_delivery.py app/common/majd_errors.py app/common/majd_health.py      app/common/majd_breaker.py app/common/majd_paging.py app/common/
+#22 ...
+
+#23 [audit 5/7] COPY app/ app/
+#23 DONE 0.1s
+
+#24 [audit 6/7] COPY docker/majd/init.sh /usr/local/bin/majd-init
+#24 DONE 0.1s
+
+#25 [notifications  6/10] COPY app/common/__init__.py app/common/errors.py app/common/service_runtime.py      app/common/notification_delivery.py app/common/majd_errors.py app/common/majd_health.py      app/common/majd_breaker.py app/common/majd_paging.py app/common/
+#25 DONE 0.1s
+
+#22 [playbooks  6/10] COPY app/common/__init__.py app/common/errors.py app/common/service_runtime.py      app/common/notification_delivery.py app/common/majd_errors.py app/common/majd_health.py      app/common/majd_breaker.py app/common/majd_paging.py app/common/
+#22 DONE 0.1s
+
+#26 [vulnerabilities  4/10] RUN pip install --no-cache-dir -r requirements.txt gunicorn==23.0.0
+#26 2.189 Collecting gunicorn==23.0.0
+#26 2.786   Downloading gunicorn-23.0.0-py3-none-any.whl.metadata (4.4 kB)
+#26 2.848 Collecting Flask<4,>=3.1 (from -r requirements.txt (line 1))
+#26 2.989   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+#26 3.104 Collecting python-dotenv<2,>=1 (from -r requirements.txt (line 2))
+#26 3.197   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#26 3.307 Collecting packaging (from gunicorn==23.0.0)
+#26 3.502   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#26 3.606 Collecting blinker>=1.9.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#26 3.707   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#26 3.777 Collecting click>=8.1.3 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#26 3.913   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#26 3.984 Collecting itsdangerous>=2.2.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#26 4.117   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#26 4.225 Collecting jinja2>=3.1.2 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#26 4.423   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#26 4.584 Collecting markupsafe>=2.1.1 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#26 4.681   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#26 4.740 Collecting werkzeug>=3.1.0 (from Flask<4,>=3.1->-r requirements.txt (line 1))
+#26 4.832   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#26 4.939 Downloading gunicorn-23.0.0-py3-none-any.whl (85 kB)
+#26 5.137 Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+#26 5.334 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#26 5.444 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#26 5.538 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#26 5.754 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#26 5.945 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#26 6.187 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+#26 6.285 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#26 6.605 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#26 6.825 Installing collected packages: python-dotenv, packaging, markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, gunicorn, Flask
+#26 7.505 
+#26 7.508 Successfully installed Flask-3.1.3 blinker-1.9.0 click-8.5.1 gunicorn-23.0.0 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 packaging-26.4 python-dotenv-1.2.4 werkzeug-3.1.9
+#26 7.508 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#26 7.509 
+#26 7.509 [notice] A new release of pip is available: 26.2.2 -> 26.3
+#26 7.509 [notice] To update, run: pip install --upgrade pip
+#26 DONE 7.7s
+
+#27 [notifications  7/10] COPY app/database/__init__.py app/database/connection.py app/database/
+#27 DONE 0.1s
+
+#28 [playbooks  7/10] COPY app/database/__init__.py app/database/connection.py app/database/
+#28 DONE 0.1s
+
+#29 [vulnerabilities  5/10] COPY app/__init__.py app/
+#29 DONE 0.1s
+
+#30 [notifications  8/10] COPY app/services/__init__.py app/services/
+#30 DONE 0.1s
+
+#31 [init 7/7] RUN sed -i 's/\r$//' /usr/local/bin/majd-init && chmod 755 /usr/local/bin/majd-init     && useradd --system --uid 10001 --no-create-home majd && mkdir /data && chown majd /data
+#31 ...
+
+#32 [playbooks  8/10] COPY app/services/__init__.py app/services/
+#32 DONE 0.1s
+
+#33 [notifications  9/10] COPY app/services/notifications/ app/services/notifications/
+#33 DONE 0.1s
+
+#34 [vulnerabilities  6/10] COPY app/common/__init__.py app/common/errors.py app/common/service_runtime.py      app/common/notification_delivery.py app/common/majd_errors.py app/common/majd_health.py      app/common/majd_breaker.py app/common/majd_paging.py app/common/
+#34 DONE 0.1s
+
+#35 [playbooks  9/10] COPY app/services/playbooks/ app/services/playbooks/
+#35 DONE 0.1s
+
+#36 [vulnerabilities  7/10] COPY app/database/__init__.py app/database/connection.py app/database/
+#36 DONE 0.1s
+
+#37 [vulnerabilities  8/10] COPY app/services/__init__.py app/services/
+#37 DONE 0.0s
+
+#38 [vulnerabilities  9/10] COPY app/services/vulnerabilities/ app/services/vulnerabilities/
+#38 DONE 0.0s
+
+#31 [init 7/7] RUN sed -i 's/\r$//' /usr/local/bin/majd-init && chmod 755 /usr/local/bin/majd-init     && useradd --system --uid 10001 --no-create-home majd && mkdir /data && chown majd /data
+#31 0.416 useradd warning: majd's uid 10001 is greater than SYS_UID_MAX 999
+#31 DONE 0.5s
+
+#39 [identity] exporting to image
+#39 exporting layers
+#39 ...
+
+#40 [notifications 10/10] RUN useradd --system --uid 10001 --no-create-home majd     && mkdir /data && chown majd /data
+#40 0.393 useradd warning: majd's uid 10001 is greater than SYS_UID_MAX 999
+#40 DONE 0.4s
+
+#41 [playbooks 10/10] RUN useradd --system --uid 10001 --no-create-home majd     && mkdir /data && chown majd /data
+#41 0.406 useradd warning: majd's uid 10001 is greater than SYS_UID_MAX 999
+#41 DONE 0.5s
+
+#42 [vulnerabilities 10/10] RUN useradd --system --uid 10001 --no-create-home majd     && mkdir /data && chown majd /data
+#42 0.308 useradd warning: majd's uid 10001 is greater than SYS_UID_MAX 999
+#42 DONE 0.4s
+
+#43 [vulnerabilities] exporting to image
+#43 exporting layers 0.9s done
+#43 exporting manifest sha256:892a95776be2e5d90bcd13092c418583c6194a8dad857f2b2920fd8a39bd1209 0.0s done
+#43 exporting config sha256:15ba6c41ed6bd0185c6e7d936e6b78faf3112a742c03791deaad8094b14a7189 0.0s done
+#43 exporting attestation manifest sha256:6e561d630a5e191aa2c66fc129623773f8b836cf0cce1ce65cf407d492d2020b 0.0s done
+#43 exporting manifest list sha256:a5091db9eb3ea7ff75024c95d24c02836f6b8004f86f22a5ee134ca6550ba921 0.0s done
+#43 naming to docker.io/majd/vulnerabilities-service:2.0 0.0s done
+#43 unpacking to docker.io/majd/vulnerabilities-service:2.0
+#43 ...
+
+#39 [identity] exporting to image
+#39 exporting layers 0.8s done
+#39 exporting manifest sha256:ed215aafb2d4ca3d6b722a6af2a853ab3a34c3138c382633822b766dc40002b4 0.1s done
+#39 exporting config sha256:faba24057f25e9047ff2e411b0cc686225e90dcce4b23c9696f40363ceaa78e9 0.1s done
+#39 exporting attestation manifest sha256:93d0d5f57b719450b1f9ac55a049efb1fceaf98aaeb44a1c9120614dbe2da60a 0.1s done
+#39 exporting manifest list sha256:368d471a63b9859c8d2b9cc4b13af19e9d779d0bc995be4aac8f752282e9e398 0.1s done
+#39 naming to docker.io/majd/dependency-runtime:2.0 0.0s done
+#39 unpacking to docker.io/majd/dependency-runtime:2.0 0.5s done
+#39 DONE 1.7s
+
+#44 [init] exporting to image
+#44 exporting layers 0.8s done
+#44 exporting manifest sha256:081f2d1c47db781362de4d8f93e9f56d736f5d9d02055c2c52061f35f595d3cc 0.1s done
+#44 exporting config sha256:a9a40d7769a92361906a075d0ff31254ac976c23fbb0217f749762b852a1c3a7 0.1s done
+#44 exporting attestation manifest sha256:82c6d6aa695d48217b9b4c4f43401fd5fe81f61084a3b71a7986f3f016899fe0 0.1s done
+#44 exporting manifest list sha256:70987d225e7ee3b9cc46042d24f2440dcdc1b99d0221202d076424897e44112b 0.1s done
+#44 naming to docker.io/majd/dependency-runtime:2.0 0.0s done
+#44 unpacking to docker.io/majd/dependency-runtime:2.0 0.5s done
+#44 DONE 1.7s
+
+#45 [audit] exporting to image
+#45 exporting layers 0.8s done
+#45 exporting manifest sha256:fb6bead0baea24944c7269e75f4fd429fa6d16e779a8631cf436cd74cbeb0378 0.1s done
+#45 exporting config sha256:f762103df3490268b2a9f0d48a50c512c703bc876dc0cd2e644b405eb0b2a5f1 0.1s done
+#45 exporting attestation manifest sha256:bb60ddfbec554f318c6e127223bf17684272c019d1c0c6fcccaf444cb91763d6 0.1s done
+#45 exporting manifest list sha256:b0d82ad00427a47668dad15ec69a32eac6bab7316a54dfe5be089ea6b874baad 0.1s done
+#45 naming to docker.io/majd/dependency-runtime:2.0 0.1s done
+#45 unpacking to docker.io/majd/dependency-runtime:2.0 0.5s done
+#45 DONE 1.8s
+
+#46 [assets] exporting to image
+#46 exporting layers 0.8s done
+#46 exporting manifest sha256:54557a4b28ba5ffaf7cd24c3566739acebacb7a5a4ab4ab64db60b10c72d1ee6 0.1s done
+#46 exporting config sha256:2fbb271932a96280cabe21ac0bf2273b88b86b61a9d216c107dee58d6fd1694e 0.1s done
+#46 exporting attestation manifest sha256:7c6f2f34adecc746a73f0d4ae42d25da671de298f6166ec16fcd35ab420e17e6 0.1s done
+#46 exporting manifest list sha256:da7ae851418f0df0f6d5608056e809af0cb5626fe589ba3d9b8a33305ab76a4a 0.1s done
+#46 naming to docker.io/majd/dependency-runtime:2.0 0.1s done
+#46 unpacking to docker.io/majd/dependency-runtime:2.0 0.5s done
+#46 DONE 1.8s
+
+#47 [playbooks] exporting to image
+#47 exporting layers 0.9s done
+#47 exporting manifest sha256:3856f67fa32db21da72040f84ffc87e9ae3b4cbfecf5c99546d782cedfd6a5c5 0.1s done
+#47 exporting config sha256:8cf81222814d8471ef37ba2db43e8cd00dc7c192affa787ce688301fa433b7b8 0.0s done
+#47 exporting attestation manifest sha256:37b466b39590304b40c42d4b293bde1725e7cde65c871579315c4e77d04cc3f6 0.1s done
+#47 exporting manifest list sha256:deeb9fc207dec0be35d35e79031912b11eeac00d12fdf37356083870dab3c2ee 0.0s done
+#47 naming to docker.io/majd/playbooks-service:2.0 0.0s done
+#47 unpacking to docker.io/majd/playbooks-service:2.0 0.6s done
+#47 DONE 1.7s
+
+#43 [vulnerabilities] exporting to image
+#43 unpacking to docker.io/majd/vulnerabilities-service:2.0 0.5s done
+#43 DONE 1.7s
+
+#48 [notifications] exporting to image
+#48 exporting layers 0.9s done
+#48 exporting manifest sha256:63d93735579cc8adc1f0ef118877018bb6ce95cceb3b19877df6269884594d2c 0.1s done
+#48 exporting config sha256:c20d1f72339ba729936e830662105a90731f5941590f06649c217ac22d0dbc96 0.1s done
+#48 exporting attestation manifest sha256:0d339a04f580e6b3a9aca93164d4c03546087765e4847c55d59fcbdfd541ec37 0.0s done
+#48 exporting manifest list sha256:21ad88d46e7858277bbedb88d94f6836fd9841bda5a80b95841107d74ba993f3 0.0s done
+#48 naming to docker.io/majd/notifications-service:2.0 0.0s done
+#48 unpacking to docker.io/majd/notifications-service:2.0 0.6s done
+#48 DONE 1.7s
+
+#49 [identity] resolving provenance for metadata file
+#49 DONE 0.1s
+
+#50 [assets] resolving provenance for metadata file
+#50 DONE 0.1s
+
+#51 [init] resolving provenance for metadata file
+#51 DONE 0.1s
+
+#52 [audit] resolving provenance for metadata file
+#52 DONE 0.1s
+
+#53 [notifications] resolving provenance for metadata file
+#53 DONE 0.1s
+
+#54 [playbooks] resolving provenance for metadata file
+#54 DONE 0.1s
+
+#55 [vulnerabilities] resolving provenance for metadata file
+#55 DONE 0.0s
+ Image majd/dependency-runtime:2.0 Built 
+ Image majd/notifications-service:2.0 Built 
+ Image majd/playbooks-service:2.0 Built 
+ Image majd/vulnerabilities-service:2.0 Built 
+ Image majd/dependency-runtime:2.0 Built 
+ Image majd/dependency-runtime:2.0 Built 
+ Image majd/dependency-runtime:2.0 Built 

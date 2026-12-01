@@ -1,0 +1,16 @@
+volume majd-data  driver=local  mountpoint=/var/lib/docker/volumes/majd-data/_data
+$ docker exec majd-vulnerabilities id
+uid=10001(majd) gid=999(majd) groups=999(majd)
+$ docker exec majd-vulnerabilities ls -la /data
+total 288
+drwxr-xr-x 3 majd root   4096 Nov 30 17:48 .
+drwxr-xr-x 1 root root   4096 Nov 30 17:44 ..
+-rw-r--r-- 1 majd majd  12288 Nov 30 17:47 assets-audit.db
+drwxr-xr-x 2 majd majd   4096 Nov 30 17:42 backups
+-rw-r--r-- 1 majd majd  12288 Nov 30 17:47 identity-audit.db
+-rw-r--r-- 1 majd majd  12288 Nov 30 17:47 identity-notifications.db
+-rw-r--r-- 1 majd majd  12288 Nov 30 17:47 majd-notifications-audit.db
+-rw-r--r-- 1 majd majd  12288 Nov 30 17:46 majd-playbooks-audit.db
+-rw-r--r-- 1 majd majd  12288 Nov 30 17:48 majd-vulnerabilities-audit.db
+-rw-r--r-- 1 majd majd  12288 Nov 30 17:43 majd-vulnerabilities-notifications.db
+-rw-r--r-- 1 majd majd 192512 Nov 30 17:48 security.db

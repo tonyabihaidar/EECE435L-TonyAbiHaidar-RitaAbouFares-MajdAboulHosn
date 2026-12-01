@@ -1,0 +1,7 @@
+NAME                   IMAGE                              STATUS                    PORTS
+majd-assets            majd/dependency-runtime:2.0        Up 14 seconds (healthy)   0.0.0.0:8007->5007/tcp, [::]:8007->5007/tcp
+majd-audit             majd/dependency-runtime:2.0        Up 13 seconds (healthy)   
+majd-identity          majd/dependency-runtime:2.0        Up 14 seconds (healthy)   0.0.0.0:8000->5000/tcp, [::]:8000->5000/tcp
+majd-notifications     majd/notifications-service:2.0     Up 8 seconds (healthy)    0.0.0.0:8005->5005/tcp, [::]:8005->5005/tcp
+majd-playbooks         majd/playbooks-service:2.0         Up 8 seconds (healthy)    0.0.0.0:8006->5006/tcp, [::]:8006->5006/tcp
+majd-vulnerabilities   majd/vulnerabilities-service:2.0   Up 8 seconds (healthy)    0.0.0.0:8004->5004/tcp, [::]:8004->5004/tcp

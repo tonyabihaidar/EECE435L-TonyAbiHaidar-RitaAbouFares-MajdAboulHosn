@@ -1,0 +1,11 @@
+# Build context is the repository root; send only what this image copies.
+*
+!requirements.txt
+!app/
+**/__pycache__/
+**/*.pyc
+app/services/*/build_src/
+app/services/*/dist/
+app/services/*/target/
+app/services/*/coverage_html/
+**/.coverage

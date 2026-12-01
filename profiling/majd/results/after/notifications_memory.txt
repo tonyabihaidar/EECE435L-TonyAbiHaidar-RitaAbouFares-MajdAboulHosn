@@ -1,0 +1,8 @@
+memory_profiler / tracemalloc - notifications - after
+process RSS before workload: 62.0 MiB
+process RSS during workload: min 56.8 MiB, peak 68.8 MiB (122 samples, 10 ms interval)
+tracemalloc peak per request (first 10): 9997 KiB average, 10052 KiB max
+
+=== Key operation measured on its own: NotificationService.page + page_response (100 of 20,000) ===
+memory_profiler: RSS 66.5 MiB before, peak 66.5 MiB during (+0.0 MiB)
+tracemalloc: peak Python allocations 75 KiB (1% of a whole request)

@@ -2,6 +2,8 @@
 from flask import Blueprint, jsonify, request
 from app.common.errors import ApiError
 from app.common.service_runtime import paginate, require_roles
+from app.services.playbooks.repository import PlaybookRepository
+from app.services.playbooks.recommendations import recommend
 from app.services.playbooks.service import PlaybookService
 
 bp = Blueprint('majd_playbooks',__name__,url_prefix='/MajdAboulHosn')
@@ -19,6 +21,13 @@ def list_playbooks():
     if set(request.args)-{'page','page_size'} or any(len(values)!=1 for _,values in request.args.lists()):
         raise ApiError(400,'Unknown or repeated query parameter')
     return jsonify(paginate(PlaybookService().list_all()))
+
+
+@bp.post('/playbooks/recommendations')
+@require_roles('Administrator','Security Analyst')
+def recommend_response():
+    """Sprint 2 enhancement: suggest playbooks and a response priority for an incident."""
+    return jsonify(recommend(PlaybookRepository(),request.get_json(silent=True)))
 
 
 @bp.get('/playbooks/<int:playbook_id>')

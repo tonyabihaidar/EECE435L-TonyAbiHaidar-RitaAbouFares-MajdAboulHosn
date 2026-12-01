@@ -13,6 +13,12 @@ class PlaybookRepository:
     def list_all(self):
         return self.db.execute('SELECT * FROM playbooks WHERE deleted_at IS NULL ORDER BY created_at DESC,id DESC').fetchall()
 
+    def list_with_action_counts(self):
+        """Active playbooks with the number of response actions each defines (Sprint 2 recommendations)."""
+        return self.db.execute('SELECT p.*, COUNT(a.id) AS action_count FROM playbooks p '
+            'LEFT JOIN response_actions a ON a.playbook_id=p.id WHERE p.deleted_at IS NULL '
+            'GROUP BY p.id ORDER BY p.id').fetchall()
+
     def create(self, record):
         fields = ('name','description','incident_category','severity','created_by','created_at')
         with self.db:
@@ -29,6 +35,15 @@ class PlaybookRepository:
 
     def history(self, action_id):
         return self.db.execute('SELECT * FROM response_action_history WHERE action_id=? ORDER BY id',(action_id,)).fetchall()
+
+    def histories(self, playbook_id):
+        """History of every action in a playbook in one query, grouped by action (Sprint 2 optimization)."""
+        grouped = {}
+        for row in self.db.execute('SELECT h.* FROM response_action_history h '
+                'JOIN response_actions a ON a.id=h.action_id WHERE a.playbook_id=? ORDER BY h.action_id,h.id',
+                (playbook_id,)):
+            grouped.setdefault(row['action_id'], []).append(dict(row))
+        return grouped
 
     def record_history(self, row, actor, stamp):
         self.db.execute('INSERT INTO response_action_history '
