@@ -1,4 +1,6 @@
 """Business rules and validation of UserService (unit level, temp database)."""
+import sqlite3
+
 import pytest
 
 from app.common.errors import ApiError
@@ -106,6 +108,30 @@ def test_login_by_username_and_by_email(service, add_user):
     by_mail = service.login({"identifier": "bob@example.com", "password": PASSWORD})
     assert by_name["token_type"] == "Bearer" and by_name["access_token"] != by_mail["access_token"]
     assert by_name["user"]["last_login_at"] is not None
+
+
+def test_login_writes_session_and_login_time_in_one_commit(service, add_user):
+    """Profiling optimization: one commit per login instead of two."""
+    add_user("bob")
+    statements = []
+    service.repo.db.set_trace_callback(statements.append)
+    try:
+        result = service.login({"identifier": "bob", "password": PASSWORD})
+    finally:
+        service.repo.db.set_trace_callback(None)
+    assert [s.strip().upper() for s in statements].count("COMMIT") == 1, statements
+    assert result["user"]["last_login_at"] is not None
+    assert service.repo.session_user(result["access_token"])["username"] == "bob"
+
+
+def test_failed_session_write_leaves_no_open_transaction(service, add_user):
+    user_id = add_user("carl")
+    service.repo.start_session(user_id, "same-token", "2999-01-01T00:00:00+00:00")
+    with pytest.raises(sqlite3.IntegrityError):  # duplicate token hash
+        service.repo.start_session(user_id, "same-token", "2999-01-01T00:00:00+00:00")
+    assert service.repo.db.in_transaction is False
+    count = service.repo.db.execute("SELECT COUNT(*) FROM sessions WHERE user_id=?", (user_id,)).fetchone()[0]
+    assert count == 1
 
 
 @pytest.mark.parametrize("data", [{}, {"identifier": "bob"}, {"identifier": " ", "password": "x"},

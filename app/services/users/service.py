@@ -160,8 +160,7 @@ class UserService:
         """Create an eight-hour bearer session for an authenticated user row."""
         token = secrets.token_urlsafe(32)
         expiration = (datetime.now(timezone.utc) + timedelta(hours=8)).isoformat()
-        self.repo.create_session(row["id"], token, expiration)
-        self.repo.record_login(row["id"])
+        self.repo.start_session(row["id"], token, expiration)
         return {"access_token": token, "token_type": "Bearer", "expires_at": expiration,
                 "user": self._public(self.repo.get_by_id(row["id"]))}
 
