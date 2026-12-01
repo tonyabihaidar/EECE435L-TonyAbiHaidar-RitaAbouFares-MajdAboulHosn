@@ -1,0 +1,66 @@
+cProfile of the notifications workload (80 requests) - rerun
+
+=== Top 25 by cumulative time ===
+         356074 function calls (353332 primitive calls) in 1.805 seconds
+
+   Ordered by: cumulative time
+   List reduced from 617 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      2/1    0.001    0.000    1.805    1.805 workloads.py:124(replay)
+       80    0.000    0.000    1.803    0.023 test.py:1163(get)
+       80    0.001    0.000    1.802    0.023 testing.py:204(open)
+       80    0.001    0.000    1.787    0.022 test.py:1062(open)
+       80    0.001    0.000    1.785    0.022 test.py:984(run_wsgi_app)
+       80    0.001    0.000    1.771    0.022 test.py:1230(run_wsgi_app)
+   160/80    0.001    0.000    1.769    0.022 app.py:1529(__call__)
+   160/80    0.001    0.000    1.768    0.022 app.py:1479(wsgi_app)
+   160/80    0.001    0.000    1.738    0.022 app.py:904(full_dispatch_request)
+   160/80    0.001    0.000    1.731    0.022 app.py:879(dispatch_request)
+       80    0.000    0.000    1.730    0.022 service_runtime.py:298(wrapper)
+       80    0.003    0.000    1.514    0.019 service.py:124(page)
+       80    0.002    0.000    1.442    0.018 repository.py:37(page)
+       80    0.002    0.000    0.929    0.012 request.py:539(build_opener)
+       40    0.001    0.000    0.906    0.023 routes.py:35(search_notifications)
+       80    0.000    0.000    0.879    0.011 request.py:1368(__init__)
+       80    0.001    0.000    0.878    0.011 client.py:845(_create_https_context)
+       80    0.002    0.000    0.877    0.011 ssl.py:696(create_default_context)
+       80    0.001    0.000    0.850    0.011 ssl.py:542(load_default_certs)
+      160    0.005    0.000    0.837    0.005 ssl.py:529(_load_windows_store_certs)
+       40    0.001    0.000    0.823    0.021 routes.py:27(user_notifications)
+      240    0.291    0.001    0.671    0.003 {method 'execute' of 'sqlite3.Connection' objects}
+      160    0.649    0.004    0.649    0.004 {built-in method _ssl.enum_certificates}
+       80    0.000    0.000    0.379    0.005 threading.py:1001(_bootstrap)
+       80    0.000    0.000    0.378    0.005 threading.py:1028(_bootstrap_inner)
+
+
+
+=== Top 20 by own (total) time ===
+         356074 function calls (353332 primitive calls) in 1.805 seconds
+
+   Ordered by: internal time
+   List reduced from 617 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      160    0.649    0.004    0.649    0.004 {built-in method _ssl.enum_certificates}
+      240    0.291    0.001    0.671    0.003 {method 'execute' of 'sqlite3.Connection' objects}
+     4720    0.183    0.000    0.183    0.000 {method 'load_verify_locations' of '_ssl._SSLContext' objects}
+       80    0.096    0.001    0.096    0.001 {method 'connect' of '_socket.socket' objects}
+   159/79    0.037    0.000    0.034    0.000 {built-in method select.select}
+     8000    0.035    0.000    0.035    0.000 models.py:21(to_dict)
+  317/248    0.024    0.000    0.022    0.000 {method 'recv_into' of '_socket.socket' objects}
+      240    0.022    0.000    0.022    0.000 {built-in method __new__ of type object at 0x00007FF9625FAE20}
+      160    0.021    0.000    0.088    0.001 {method 'read' of '_io.BufferedReader' objects}
+       80    0.019    0.000    0.021    0.000 {built-in method _sqlite3.connect}
+      160    0.018    0.000    0.018    0.000 encoder.py:207(iterencode)
+      800    0.018    0.000    0.036    0.000 request.py:408(add_handler)
+       80    0.018    0.000    0.018    0.000 {method 'fetchall' of 'sqlite3.Cursor' objects}
+     8000    0.016    0.000    0.029    0.000 models.py:17(from_row)
+     8000    0.014    0.000    0.014    0.000 <string>:2(__init__)
+       80    0.013    0.000    0.013    0.000 {method 'close' of 'sqlite3.Connection' objects}
+       80    0.012    0.000    0.012    0.000 {method 'set_default_verify_paths' of '_ssl._SSLContext' objects}
+      800    0.008    0.000    0.008    0.000 {built-in method builtins.dir}
+  240/229    0.006    0.000    0.005    0.000 {method 'sendall' of '_socket.socket' objects}
+     8000    0.005    0.000    0.069    0.000 service.py:75(public)
+
+

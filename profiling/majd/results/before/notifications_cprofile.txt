@@ -1,0 +1,66 @@
+cProfile of the notifications workload (80 requests) - before
+
+=== Top 25 by cumulative time ===
+         68324469 function calls (53021682 primitive calls) in 29.871 seconds
+
+   Ordered by: cumulative time
+   List reduced from 618 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      2/1    0.001    0.000   29.871   29.871 workloads.py:124(replay)
+       80    0.000    0.000   29.868    0.373 test.py:1163(get)
+       80    0.001    0.000   29.868    0.373 testing.py:204(open)
+       80    0.001    0.000   29.851    0.373 test.py:1062(open)
+       80    0.001    0.000   29.849    0.373 test.py:984(run_wsgi_app)
+       80    0.001    0.000   29.834    0.373 test.py:1230(run_wsgi_app)
+   160/80    0.001    0.000   29.831    0.373 app.py:1529(__call__)
+   160/80    0.001    0.000   29.831    0.373 app.py:1479(wsgi_app)
+   160/80    0.001    0.000   29.789    0.372 app.py:904(full_dispatch_request)
+   160/80    0.001    0.000   29.781    0.372 app.py:879(dispatch_request)
+       80    0.000    0.000   29.779    0.372 service_runtime.py:298(wrapper)
+  1700000    0.949    0.000   24.401    0.000 service.py:75(public)
+  1700000    0.422    0.000   17.061    0.000 models.py:21(to_dict)
+  1700000    0.750    0.000   16.639    0.000 dataclasses.py:1387(asdict)
+17000000/1700000    8.630    0.000   15.294    0.000 dataclasses.py:1411(_asdict_inner)
+       40    0.135    0.003   14.926    0.373 routes.py:26(user_notifications)
+       40    0.124    0.003   14.852    0.371 routes.py:33(search_notifications)
+       40    0.280    0.007   14.618    0.365 service.py:112(by_user)
+       40    0.295    0.007   14.537    0.363 service.py:121(search)
+  1700000    3.457    0.000    6.391    0.000 models.py:17(from_row)
+  1700000    3.155    0.000    5.092    0.000 dataclasses.py:1357(fields)
+       80    0.347    0.004    4.167    0.052 repository.py:29(list_all)
+  1700000    2.934    0.000    2.934    0.000 <string>:2(__init__)
+       80    2.785    0.035    2.785    0.035 {method 'fetchall' of 'sqlite3.Cursor' objects}
+17004240/17004160    1.595    0.000    1.596    0.000 {built-in method builtins.getattr}
+
+
+
+=== Top 20 by own (total) time ===
+         68324469 function calls (53021682 primitive calls) in 29.871 seconds
+
+   Ordered by: internal time
+   List reduced from 618 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+17000000/1700000    8.630    0.000   15.294    0.000 dataclasses.py:1411(_asdict_inner)
+  1700000    3.457    0.000    6.391    0.000 models.py:17(from_row)
+  1700000    3.155    0.000    5.092    0.000 dataclasses.py:1357(fields)
+  1700000    2.934    0.000    2.934    0.000 <string>:2(__init__)
+       80    2.785    0.035    2.785    0.035 {method 'fetchall' of 'sqlite3.Cursor' objects}
+17004240/17004160    1.595    0.000    1.596    0.000 {built-in method builtins.getattr}
+ 17000000    1.522    0.000    1.522    0.000 dataclasses.py:1372(<genexpr>)
+  1700000    0.949    0.000   24.401    0.000 service.py:75(public)
+  1700000    0.750    0.000   16.639    0.000 dataclasses.py:1387(asdict)
+      160    0.678    0.004    0.678    0.004 {built-in method _ssl.enum_certificates}
+  1700000    0.433    0.000    0.595    0.000 dataclasses.py:1375(_is_dataclass_instance)
+  1700000    0.422    0.000   17.061    0.000 models.py:21(to_dict)
+       80    0.347    0.004    4.167    0.052 repository.py:29(list_all)
+  3404880    0.310    0.000    0.311    0.000 {built-in method builtins.hasattr}
+       40    0.295    0.007   14.537    0.363 service.py:121(search)
+       40    0.280    0.007   14.618    0.365 service.py:112(by_user)
+  1700240    0.249    0.000    0.249    0.000 {function MultiDict.values at 0x0000020BE9FAA020}
+     4720    0.192    0.000    0.192    0.000 {method 'load_verify_locations' of '_ssl._SSLContext' objects}
+       40    0.135    0.003   14.926    0.373 routes.py:26(user_notifications)
+       40    0.124    0.003   14.852    0.371 routes.py:33(search_notifications)
+
+

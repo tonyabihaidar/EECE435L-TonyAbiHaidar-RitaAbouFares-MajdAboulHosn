@@ -2,11 +2,13 @@
 import json
 import re
 import sqlite3
+import time
 from uuid import UUID
 
 from flask import current_app, g
 
 from app.common.errors import ApiError
+from app.common.majd_breaker import breaker
 from app.common.service_runtime import audit_event, json_object, parse_timestamp, positive_id, request_json, text, utcnow
 from app.services.notifications.models import Notification
 from app.services.notifications.repository import NotificationRepository
@@ -31,12 +33,23 @@ def query_id(value):
     return positive_id(int(value),'user_id')
 
 
-def identity_get(suffix):
+def identity_get(suffix, fallback=None):
     secret = current_app.config.get('NOTIFICATION_IDENTITY_TOKEN','')
     if not secret:
         raise ApiError(503,'Notification identity credential is not configured')
-    return request_json('GET',current_app.config['NOTIFICATION_IDENTITY_URL'].rstrip('/')+suffix,
-        headers={'X-Service-Token':secret},service='identity')
+    # Sprint 2: behind the identity-lookup circuit breaker.
+    return breaker('identity-lookup').call(request_json,'GET',
+        current_app.config['NOTIFICATION_IDENTITY_URL'].rstrip('/')+suffix,
+        headers={'X-Service-Token':secret},service='identity',fallback=fallback)
+
+
+def cached_alert_recipients():
+    """Breaker fallback: the last validated responder list, if recent enough."""
+    entry = current_app.extensions.get('majd_alert_recipients')
+    max_age = float(current_app.config.get('RECIPIENT_CACHE_SECONDS', 600))
+    if entry and time.monotonic() - entry[0] <= max_age:
+        return entry[1]
+    return None
 
 
 def valid_user(value, user_id=None):
@@ -97,15 +110,27 @@ class NotificationService:
         return self.public(row)
 
     def by_user(self, user_id):
+        return [self.public(row) for row in self.repo.list_all(self.user_filters(user_id))]
+
+    def user_filters(self, user_id):
         user_id = positive_id(user_id,'user_id')
         owner = self.owner()
         if owner is not None and owner != user_id:
             self.denied()
         if owner is None:
             lookup_user(user_id)
-        return [self.public(row) for row in self.repo.list_all({'user_id':user_id})]
+        return {'user_id':user_id}
+
+    def page(self, clean, paging):
+        """Only the requested page from the database (Sprint 2 optimization)."""
+        page, size = paging()
+        rows, total = self.repo.page(clean, size, (page-1)*size)
+        return [self.public(row) for row in rows], total, page, size
 
     def search(self, filters):
+        return [self.public(row) for row in self.repo.list_all(self.search_filters(filters))]
+
+    def search_filters(self, filters):
         clean = {}
         for key,value in filters.items():
             clean[key] = query_id(value) if key=='user_id' else choice(value,key,
@@ -115,7 +140,7 @@ class NotificationService:
             if 'user_id' in clean and clean['user_id'] != owner:
                 self.denied()
             clean['user_id'] = owner
-        return [self.public(row) for row in self.repo.list_all(clean)]
+        return clean
 
     def mark_read(self, record_id, data):
         if data is not None:
@@ -165,13 +190,15 @@ class NotificationService:
                 raise ApiError(400,'Assignment recipient must be an active Security Analyst')
             recipients = [recipient]
         else:
-            result = identity_get('/alert-recipients')
+            result = identity_get('/alert-recipients', fallback=cached_alert_recipients)
             if not isinstance(result,dict) or not isinstance(result.get('items'),list):
                 raise ApiError(502,'Invalid alert recipient collection')
             recipients = [valid_user(row) for row in result['items']]
             if len({r['id'] for r in recipients}) != len(recipients) or any(
                 r['role'] not in ('Administrator','Security Analyst') or r['account_status']!='Active' for r in recipients):
                 raise ApiError(502,'Invalid alert recipient collection')
+            if not getattr(g,'majd_fallback',None):
+                current_app.extensions['majd_alert_recipients'] = (time.monotonic(), result)
         label = EVENT_TYPES[kind]
         created_at = utcnow()
         records = [dict(user_id=r['id'],title=label,message=f'{label}: {kind} for resource {resource_id}.',

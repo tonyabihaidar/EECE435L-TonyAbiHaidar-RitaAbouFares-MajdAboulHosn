@@ -1,0 +1,16 @@
+{
+  "service": "playbooks",
+  "label": "rerun",
+  "requests": 30,
+  "runs_seconds": [
+    0.7219,
+    0.6891,
+    0.7241,
+    0.6992,
+    0.6839
+  ],
+  "median_seconds": 0.6992,
+  "ms_per_request": 23.31,
+  "response_bytes": 5733900,
+  "python": "3.13.18"
+}

@@ -1,0 +1,62 @@
+line_profiler (80 requests) - after; times in ms
+Timer unit: 0.001 s
+
+Total time: 0.765473 s
+File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\service.py
+Function: VulnerabilityService.page at line 84
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    84                                               def page(self, filters, paging):
+    85                                                   """Validated filters, then only the requested page from the database (Sprint 2 optimization)."""
+    86        80          0.6      0.0      0.1          clean = self.clean_filters(filters)
+    87        80          3.6      0.0      0.5          page, size = paging()
+    88        80        429.7      5.4     56.1          rows, total = self.repo.page(clean, size, (page - 1) * size)
+    89        80        331.6      4.1     43.3          return [self.public(row) for row in rows], total, page, size
+
+Total time: 0.428993 s
+File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\repository.py
+Function: VulnerabilityRepository.page at line 32
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    32                                               def page(self, filters, limit, offset):
+    33                                                   """One page plus the total match count, both computed by SQLite (Sprint 2 optimization)."""
+    34        80          0.1      0.0      0.0          if set(filters) - self.FILTERS:
+    35                                                       raise ValueError('Unsupported filter')
+    36        80          0.5      0.0      0.1          where, args = where_clause(filters)
+    37        80         70.8      0.9     16.5          total = self.db.execute('SELECT COUNT(*) FROM vulnerabilities WHERE ' + where, args).fetchone()[0]
+    38       320        338.3      1.1     78.9          rows = self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
+    39       240         19.1      0.1      4.5                                 ' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?', (*args, limit, offset)).fetchall()
+    40        80          0.1      0.0      0.0          return rows, total
+
+Total time: 2.23682 s
+File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\service_runtime.py
+Function: require_roles.<locals>.decorate.<locals>.wrapper at line 298
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   298                                                   @wraps(fn)
+   299                                                   def wrapper(*args, **kwargs):
+   300        80          0.1      0.0      0.0              try:
+   301        80          1.1      0.0      0.0                  token = bearer_token()
+   302        80          0.4      0.0      0.0                  resolver = current_app.config.get("IDENTITY_RESOLVER")
+   303        80       1359.9     17.0     60.8                  identity = resolver(token) if resolver else request_json(
+   304                                                               "GET", current_app.config["IDENTITY_URL"], token=token, service="identity")
+   305        80          0.0      0.0      0.0                  if identity is None:
+   306                                                               raise ApiError(401, "Invalid or expired token")
+   307        80          0.2      0.0      0.0                  if not isinstance(identity, dict) or type(identity.get("id")) is not int or identity["id"] < 1 or not isinstance(identity.get("role"), str) or identity["role"] not in ROLES:
+   308                                                               raise ApiError(502, "Identity service returned an invalid identity")
+   309        80          0.1      0.0      0.0                  if identity.get("account_status", "Active") != "Active":
+   310                                                               raise ApiError(401, "Account is not active")
+   311        80          1.0      0.0      0.0                  g.current_user = identity
+   312        80          0.1      0.0      0.0                  if identity["role"] not in roles:
+   313                                                               raise ApiError(403, "Insufficient permissions")
+   314                                                       except ApiError as exc:
+   315                                                           if exc.status in {401, 403}:
+   316                                                               route = request.url_rule.rule if request.url_rule else "protected endpoint"
+   317                                                               audit_event("ACCESS_DENIED", f"Denied {request.method} {route}", severity="Warning")
+   318                                                               g.access_denied_audited = True
+   319                                                           raise
+   320        80        873.9     10.9     39.1              return fn(*args, **kwargs)
+

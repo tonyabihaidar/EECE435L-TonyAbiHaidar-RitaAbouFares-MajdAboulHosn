@@ -46,3 +46,13 @@ mprofile_*.dat
 
 # Database files and generated documentation already tracked by Git remain
 # tracked until the team explicitly reviews their removal from the index.
+
+# Sprint 2 service build outputs (PyBuilder staging, packages, coverage HTML).
+/app/services/*/build_src/
+/app/services/*/dist/
+/app/services/*/target/
+/app/services/*/coverage_html/
+
+# Local secrets for the Sprint 2 Docker stack.
+/docker/majd/majd.env
+/docker/majd/majd-admin.env

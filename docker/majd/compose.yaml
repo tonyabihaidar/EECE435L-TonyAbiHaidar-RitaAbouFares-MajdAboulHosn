@@ -1,0 +1,124 @@
+# Services 7, 8, 9 (Majd Aboul Hosn) with the dependencies they need.
+#
+# From the repository root:
+#   copy docker\majd\majd.env.example docker\majd\majd.env               (service tokens)
+#   copy docker\majd\majd-admin.env.example docker\majd\majd-admin.env   (first administrator)
+#   docker compose -f docker/majd/compose.yaml up -d --build
+#
+# Host port -> container port
+#   8004 -> 5004  Service 7 Vulnerabilities   /MajdAboulHosn/vulnerabilities
+#   8005 -> 5005  Service 8 Notifications     /MajdAboulHosn/notifications
+#   8006 -> 5006  Service 9 Playbooks         /MajdAboulHosn/playbooks
+#   8000 -> 5000  Identity (login)            /TonyAbiHaidar/users/login
+#   8007 -> 5007  Assets                      /TonyAbiHaidar/assets
+#   Audit (5002) is reachable only inside the network.
+name: majd-services
+
+x-shared-environment: &shared
+  # Where every service finds the others: Compose service names on majd-net.
+  IDENTITY_URL: http://identity:5000/RitaAbouFares/identity
+  AUDIT_URL: http://audit:5002/RitaAbouFares/internal/logs
+  USERS_API_URL: http://identity:5000/TonyAbiHaidar/users
+  ASSETS_API_URL: http://assets:5007/TonyAbiHaidar/assets
+  VULNERABILITIES_API_URL: http://vulnerabilities:5004/MajdAboulHosn/vulnerabilities
+  NOTIFICATION_IDENTITY_URL: http://identity:5000/MajdAboulHosn/internal
+  NOTIFICATION_EVENTS_URL: http://notifications:5005/MajdAboulHosn/internal/notification-events
+  # One shared SQLite database plus per-service outboxes, all on the persistent volume.
+  IDENTITY_DATABASE: /data/security.db
+  ASSETS_DATABASE: /data/security.db
+  AUDIT_DATABASE: /data/security.db
+  VULNERABILITIES_DATABASE: /data/security.db
+  NOTIFICATIONS_DATABASE: /data/security.db
+  PLAYBOOKS_DATABASE: /data/security.db
+  IDENTITY_AUDIT_OUTBOX: /data/identity-audit.db
+  ASSETS_AUDIT_OUTBOX: /data/assets-audit.db
+  AUDIT_AUDIT_OUTBOX: /data/audit-audit.db
+  VULNERABILITIES_AUDIT_OUTBOX: /data/majd-vulnerabilities-audit.db
+  NOTIFICATIONS_AUDIT_OUTBOX: /data/majd-notifications-audit.db
+  PLAYBOOKS_AUDIT_OUTBOX: /data/majd-playbooks-audit.db
+  IDENTITY_NOTIFICATION_OUTBOX: /data/identity-notifications.db
+  VULNERABILITIES_NOTIFICATION_OUTBOX: /data/majd-vulnerabilities-notifications.db
+
+x-dependency: &dependency
+  image: majd/dependency-runtime:2.0
+  build:
+    context: ../..
+    dockerfile: docker/majd/dependency.Dockerfile
+  env_file: majd.env
+  volumes: [majd-data:/data]
+  networks: [majd-net]
+  restart: unless-stopped
+  depends_on:
+    init: {condition: service_completed_successfully}
+
+x-majd-service: &majd-service
+  env_file: majd.env
+  volumes: [majd-data:/data]
+  networks: [majd-net]
+  restart: unless-stopped
+  depends_on:
+    init: {condition: service_completed_successfully}
+    identity: {condition: service_healthy}
+
+services:
+  init:
+    image: majd/dependency-runtime:2.0
+    build:
+      context: ../..
+      dockerfile: docker/majd/dependency.Dockerfile
+    command: ["majd-init"]
+    env_file: [majd.env, majd-admin.env]   # only the setup job sees the admin password
+    environment: *shared
+    volumes: [majd-data:/data]
+    networks: [majd-net]
+    restart: "no"
+
+  identity:
+    <<: *dependency
+    container_name: majd-identity
+    environment: {<<: *shared, APP_MODULE: "app:create_app()", PORT: "5000"}
+    ports: ["8000:5000"]
+
+  assets:
+    <<: *dependency
+    container_name: majd-assets
+    environment: {<<: *shared, APP_MODULE: "app.services.assets:create_app()", PORT: "5007"}
+    ports: ["8007:5007"]
+
+  audit:
+    <<: *dependency
+    container_name: majd-audit
+    environment: {<<: *shared, APP_MODULE: "app.services.audit_logs:create_app()", PORT: "5002"}
+
+  vulnerabilities:
+    <<: *majd-service
+    container_name: majd-vulnerabilities
+    image: majd/vulnerabilities-service:2.0
+    build: {context: ../.., dockerfile: app/services/vulnerabilities/Dockerfile}
+    environment: *shared
+    ports: ["8004:5004"]
+
+  notifications:
+    <<: *majd-service
+    container_name: majd-notifications
+    image: majd/notifications-service:2.0
+    build: {context: ../.., dockerfile: app/services/notifications/Dockerfile}
+    environment: *shared
+    ports: ["8005:5005"]
+
+  playbooks:
+    <<: *majd-service
+    container_name: majd-playbooks
+    image: majd/playbooks-service:2.0
+    build: {context: ../.., dockerfile: app/services/playbooks/Dockerfile}
+    environment: *shared
+    ports: ["8006:5006"]
+
+networks:
+  majd-net:
+    name: majd-net
+    driver: bridge
+
+volumes:
+  majd-data:
+    name: majd-data

@@ -1,0 +1,101 @@
+1. Before stopping: GET :8004/MajdAboulHosn/vulnerabilities/1 -> 200 {'id': 1, 'cve_id': 'CVE-2024-6387', 'severity': 'Critical', 'status': 'Open'}
+
+$ docker stop majd-vulnerabilities
+  majd-vulnerabilities
+$ docker ps -a --filter name=majd-vulnerabilities --format {{.Names}}  {{.Status}}
+  majd-vulnerabilities  Exited (0) Less than a second ago
+2. While stopped: GET :8004/MajdAboulHosn/vulnerabilities/1 -> None connection failed (RemoteDisconnected)
+
+   Service 9 recommendation while Service 7 is down -> 200, priority P2, sources {'assets': 'used', 'vulnerabilities': 'unavailable'}
+
+$ docker start majd-vulnerabilities
+  majd-vulnerabilities
+  majd-vulnerabilities is healthy after 7 s
+3. After docker start: GET :8004/MajdAboulHosn/vulnerabilities/1 -> 200 {'id': 1, 'cve_id': 'CVE-2024-6387', 'severity': 'Critical', 'status': 'Open'}
+
+$ docker compose -f docker/majd/compose.yaml down
+  Container majd-audit Stopping 
+   Container majd-notifications Stopping 
+   Container majd-playbooks Stopping 
+   Container majd-assets Stopping 
+   Container majd-vulnerabilities Stopping 
+   Container majd-audit Stopped 
+   Container majd-audit Removing 
+   Container majd-audit Removed 
+   Container majd-playbooks Stopped 
+   Container majd-playbooks Removing 
+   Container majd-playbooks Removed 
+   Container majd-vulnerabilities Stopped 
+   Container majd-vulnerabilities Removing 
+   Container majd-vulnerabilities Removed 
+   Container majd-assets Stopped 
+   Container majd-assets Removing 
+   Container majd-assets Removed 
+   Container majd-notifications Stopped 
+   Container majd-notifications Removing 
+   Container majd-notifications Removed 
+   Container majd-identity Stopping 
+   Container majd-identity Stopped 
+   Container majd-identity Removing 
+   Container majd-identity Removed 
+   Container majd-services-init-1 Stopping 
+   Container majd-services-init-1 Stopped 
+   Container majd-services-init-1 Removing 
+   Container majd-services-init-1 Removed 
+   Network majd-net Removing 
+   Network majd-net Removed
+$ docker compose -f docker/majd/compose.yaml up -d
+  Network majd-net Creating 
+   Network majd-net Creating 
+   Network majd-net Created 
+   Network majd-net Created 
+   Container majd-services-init-1 Creating 
+   Container majd-services-init-1 Created 
+   Container majd-identity Creating 
+   Container majd-audit Creating 
+   Container majd-assets Creating 
+   Container majd-audit Created 
+   Container majd-assets Created 
+   Container majd-identity Created 
+   Container majd-vulnerabilities Creating 
+   Container majd-notifications Creating 
+   Container majd-playbooks Creating 
+   Container majd-notifications Created 
+   Container majd-playbooks Created 
+   Container majd-vulnerabilities Created 
+   Container majd-services-init-1 Starting 
+   Container majd-services-init-1 Started 
+   Container majd-services-init-1 Waiting 
+   Container majd-services-init-1 Waiting 
+   Container majd-services-init-1 Waiting 
+   Container majd-services-init-1 Exited 
+   Container majd-audit Starting 
+   Container majd-services-init-1 Exited 
+   Container majd-identity Starting 
+   Container majd-services-init-1 Exited 
+   Container majd-assets Starting 
+   Container majd-audit Started 
+   Container majd-identity Started 
+   Container majd-identity Waiting 
+   Container majd-services-init-1 Waiting 
+   Container majd-services-init-1 Waiting 
+   Container majd-identity Waiting 
+   Container majd-services-init-1 Waiting 
+   Container majd-identity Waiting 
+   Container majd-assets Started 
+   Container majd-services-init-1 Exited 
+   Container majd-services-init-1 Exited 
+   Container majd-services-init-1 Exited 
+   Container majd-identity Healthy 
+   Container majd-playbooks Starting 
+   Container majd-identity Healthy 
+   Container majd-notifications Starting 
+   Container majd-identity Healthy 
+   Container majd-vulnerabilities Starting 
+   Container majd-playbooks Started 
+   Container majd-notifications Started 
+   Container majd-vulnerabilities Started
+  majd-identity is healthy after 0 s
+  majd-vulnerabilities is healthy after 7 s
+4. After docker compose down + up (same majd-data volume): GET :8004/MajdAboulHosn/vulnerabilities/1 -> 200 {'id': 1, 'cve_id': 'CVE-2024-6387', 'severity': 'Critical', 'status': 'Open'}
+

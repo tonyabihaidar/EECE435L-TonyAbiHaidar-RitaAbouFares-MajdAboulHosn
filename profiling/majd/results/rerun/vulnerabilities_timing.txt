@@ -1,0 +1,16 @@
+{
+  "service": "vulnerabilities",
+  "label": "rerun",
+  "requests": 80,
+  "runs_seconds": [
+    1.7937,
+    1.8264,
+    1.8151,
+    1.8175,
+    1.8721
+  ],
+  "median_seconds": 1.8175,
+  "ms_per_request": 22.72,
+  "response_bytes": 2145120,
+  "python": "3.13.18"
+}
