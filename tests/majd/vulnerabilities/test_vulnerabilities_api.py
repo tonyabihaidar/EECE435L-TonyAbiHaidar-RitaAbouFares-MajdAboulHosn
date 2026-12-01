@@ -29,9 +29,11 @@ def payload(**changes):
 @pytest.fixture
 def setup(tmp_path):
     events = []
+    # Keep the mocked dependency independent of local .env endpoints.
     app = create_app({'TESTING': True, 'DATABASE': str(tmp_path / 'shared.db'),
         'AUDIT_OUTBOX': str(tmp_path / 'audit-outbox.db'), 'AUDIT_ENABLED': True,
         'AUDIT_SENDER': events.append,
+        'SERVICE_URLS': {'assets': 'http://127.0.0.1:5007/TonyAbiHaidar/assets'},
         'IDENTITY_RESOLVER': lambda token: {'id': 1, 'role': ROLES[token]} if token in ROLES else None})
     with app.app_context():
         db = get_db()
