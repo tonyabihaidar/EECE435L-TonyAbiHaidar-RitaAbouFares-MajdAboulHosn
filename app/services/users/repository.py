@@ -128,6 +128,28 @@ class UserRepository:
                         (user_id, digest, expires_at))
         self.db.commit()
 
+    def start_session(self, user_id, token, expires_at):
+        """Store a new session and the login time in one transaction.
+
+        Sprint 2 optimization: :meth:`create_session` and :meth:`record_login`
+        each committed separately, paying two synchronous disk commits per
+        login. Here both statements share one commit, and a failure rolls
+        both back (a session is never stored without its login time).
+
+        :param user_id: User primary key associated with the session.
+        :type user_id: int
+        :param token: Plain bearer token to hash before storage.
+        :type token: str
+        :param expires_at: ISO-8601 session expiration timestamp.
+        :type expires_at: str
+        """
+        digest = hashlib.sha256(token.encode()).hexdigest()
+        with self.db:  # commits once on success, rolls back on error
+            self.db.execute("INSERT INTO sessions(user_id,token_hash,expires_at) VALUES(?,?,?)",
+                            (user_id, digest, expires_at))
+            self.db.execute("UPDATE users SET last_login_at=? WHERE id=?",
+                            (datetime.now(timezone.utc).isoformat(), user_id))
+
     def session_user(self, token):
         """Return the active user associated with a valid, unexpired token.
 

@@ -1,0 +1,63 @@
+Service: incidents    Label: after    Git commit: ef6dd59
+Date: 2026-12-01T08:22:06    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: incidents=500, notes_per_incident=4, lists=20, reads=300, creates=50, notes=100, status_changes=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Top 25 functions by CUMULATIVE time
+         2359485 function calls (2033515 primitive calls) in 3.718 seconds
+
+   Ordered by: cumulative time
+   List reduced from 376 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    3.746    3.746 profile_tony_services.py:293(run_workload)
+        1    0.006    0.006    3.746    3.746 profile_tony_services.py:217(workload_incidents)
+      520    0.003    0.000    3.735    0.007 profile_tony_services.py:174(call)
+      520    0.004    0.000    3.729    0.007 testing.py:204(open)
+      520    0.003    0.000    3.574    0.007 test.py:1062(open)
+      520    0.004    0.000    3.562    0.007 test.py:984(run_wsgi_app)
+      520    0.005    0.000    3.447    0.007 test.py:1230(run_wsgi_app)
+      520    0.003    0.000    3.424    0.007 app.py:1529(__call__)
+      520    0.003    0.000    3.421    0.007 app.py:1479(wsgi_app)
+      520    0.002    0.000    3.230    0.006 app.py:904(full_dispatch_request)
+      520    0.002    0.000    3.049    0.006 app.py:879(dispatch_request)
+      520    0.005    0.000    3.038    0.006 service_runtime.py:298(wrapper)
+      320    0.001    0.000    1.853    0.006 test.py:1163(get)
+      150    0.001    0.000    1.418    0.009 test.py:1168(post)
+       20    0.010    0.000    1.134    0.057 routes.py:20(list_incidents)
+       20    0.011    0.001    1.019    0.051 service.py:175(list_all)
+    10400    0.049    0.000    0.924    0.000 service.py:120(_detail)
+      100    0.001    0.000    0.831    0.008 routes.py:70(add_investigation_note)
+      200    0.820    0.004    0.820    0.004 {method 'commit' of 'sqlite3.Connection' objects}
+      100    0.002    0.000    0.660    0.007 service.py:247(add_note)
+    51700    0.036    0.000    0.607    0.000 dataclasses.py:1338(asdict)
+      100    0.001    0.000    0.595    0.006 repository.py:90(add_note)
+     1810    0.563    0.000    0.563    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+372600/51700    0.275    0.000    0.540    0.000 dataclasses.py:1362(_asdict_inner)
+       50    0.000    0.000    0.460    0.009 test.py:1173(put)
+
+
+
+Top 15 functions by INTERNAL (self) time
+         2359485 function calls (2033515 primitive calls) in 3.718 seconds
+
+   Ordered by: internal time
+   List reduced from 376 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      200    0.820    0.004    0.820    0.004 {method 'commit' of 'sqlite3.Connection' objects}
+     1810    0.563    0.000    0.563    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+      520    0.359    0.001    0.372    0.001 {built-in method _sqlite3.connect}
+372600/51700    0.275    0.000    0.540    0.000 dataclasses.py:1362(_asdict_inner)
+    51700    0.137    0.000    0.212    0.000 dataclasses.py:1308(fields)
+       20    0.123    0.006    0.151    0.008 repository.py:110(notes_by_incident)
+      720    0.102    0.000    0.102    0.000 encoder.py:205(iterencode)
+    41300    0.077    0.000    0.126    0.000 models.py:85(from_row)
+      970    0.069    0.000    0.069    0.000 decoder.py:351(raw_decode)
+   388950    0.065    0.000    0.072    0.000 {built-in method builtins.getattr}
+      520    0.055    0.000    0.055    0.000 {method 'close' of 'sqlite3.Connection' objects}
+   372600    0.054    0.000    0.054    0.000 dataclasses.py:1323(<genexpr>)
+    10400    0.049    0.000    0.924    0.000 service.py:120(_detail)
+    41300    0.049    0.000    0.049    0.000 <string>:2(__init__)
+    10400    0.037    0.000    0.065    0.000 models.py:44(from_row)
+
+

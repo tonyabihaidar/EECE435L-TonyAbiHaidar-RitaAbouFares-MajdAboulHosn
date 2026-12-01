@@ -1,0 +1,12 @@
+Service: incidents    Label: after    Git commit: ef6dd59
+Date: 2026-12-01T08:21:50    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: incidents=500, notes_per_incident=4, lists=20, reads=300, creates=50, notes=100, status_changes=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Whole workload: mean 2681.6 ms, stdev 71.1 ms, min 2588.3 ms over 5 runs
+
+operation                         count   mean ms  median ms   p95 ms   total ms
+GET /incidents                      100    31.110     32.594   37.367     3111.0
+GET /incidents/<id>                1500     1.592      1.597    2.201     2388.4
+POST /incidents                     250     8.212      7.906   10.752     2052.9
+POST /incidents/<id>/notes          500     7.631      7.259    9.453     3815.4
+PUT /incidents/<id>/status          250     7.738      7.334    9.919     1934.6

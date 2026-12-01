@@ -1,0 +1,24 @@
+Service: incidents    Label: after    Git commit: ef6dd59
+Date: 2026-12-01T08:22:15    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: incidents=500, notes_per_incident=4, lists=20, reads=300, creates=50, notes=100, status_changes=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+memory_profiler: process RSS before workload 54.7 MiB, peak during workload 55.8 MiB (+1.2 MiB)
+
+tracemalloc: IncidentService.list_all (500 incidents, 2000 notes): peak 1705.2 KiB allocated during one call (still held after return: 231.8 KiB)
+
+memory_profiler line-by-line for IncidentService.list_all (500 incidents, 2000 notes):
+Filename: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\incidents\service.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   175    54.72 MiB    54.72 MiB           1       def list_all(self):
+   176                                                 """Return all incidents with their investigation notes.
+   177                                         
+   178                                                 :returns: Detailed incident mappings.
+   179                                                 :rtype: list[dict]
+   180                                                 """
+   181                                                 # Two queries in total instead of one notes query per incident (N+1).
+   182    54.73 MiB     0.01 MiB           1           notes = self.repo.notes_by_incident()
+   183    54.73 MiB     0.00 MiB         551           return [self._detail(row, notes.get(row["id"], [])) for row in self.repo.list_all()]
+
+

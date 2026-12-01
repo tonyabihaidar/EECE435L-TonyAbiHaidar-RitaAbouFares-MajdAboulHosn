@@ -1,0 +1,79 @@
+Service: incidents    Label: before    Git commit: 5246f40
+Date: 2026-12-01T08:03:36    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: incidents=500, notes_per_incident=4, lists=20, reads=300, creates=50, notes=100, status_changes=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Timer unit: 1e-07 s
+
+Total time: 1.82359 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\incidents\service.py
+Function: IncidentService.list_all at line 172
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   172                                               def list_all(self):
+   173                                                   """Return all incidents with their investigation notes.
+   174                                           
+   175                                                   :returns: Detailed incident mappings.
+   176                                                   :rtype: list[dict]
+   177                                                   """
+   178        20   18235851.0 911792.6    100.0          return [self._detail(row) for row in self.repo.list_all()]
+
+Total time: 1.87412 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\incidents\service.py
+Function: IncidentService._detail at line 120
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   120                                               def _detail(self, row):
+   121                                                   """Serialize an incident together with its investigation notes.
+   122                                           
+   123                                                   :param row: Incident database row.
+   124                                                   :type row: sqlite3.Row
+   125                                                   :returns: Incident fields and serialized investigation notes.
+   126                                                   :rtype: dict
+   127                                                   """
+   128     10400    3429576.0    329.8     18.3          result = Incident.from_row(row).to_dict()
+   129     62000    7636774.0    123.2     40.7          result["investigation_notes"] = [InvestigationNote.from_row(n).to_dict()
+   130     62000    7647275.0    123.3     40.8                                           for n in self.repo.notes(row["id"])]
+   131     10400      27615.0      2.7      0.1          return result
+
+Total time: 0.167768 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\incidents\service.py
+Function: IncidentService.get at line 180
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   180                                               def get(self, incident_id, actor):
+   181                                                   """Return one incident after applying visibility rules.
+   182                                           
+   183                                                   :param incident_id: Incident primary key.
+   184                                                   :type incident_id: int
+   185                                                   :param actor: Authenticated requesting user.
+   186                                                   :type actor: sqlite3.Row
+   187                                                   :returns: Detailed incident mapping.
+   188                                                   :rtype: dict
+   189                                                   :raises ApiError: If the incident is missing or inaccessible.
+   190                                                   """
+   191       300     927015.0   3090.1     55.3          row = self._existing(incident_id)
+   192       300      13334.0     44.4      0.8          self._visible(row, actor)
+   193       300     737330.0   2457.8     43.9          return self._detail(row)
+
+Total time: 0.733711 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\incidents\repository.py
+Function: IncidentRepository.notes at line 110
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   110                                               def notes(self, incident_id):
+   111                                                   """Return notes for an incident ordered by primary key.
+   112                                           
+   113                                                   :param incident_id: Incident primary key.
+   114                                                   :type incident_id: int
+   115                                                   :returns: Investigation note rows.
+   116                                                   :rtype: list[sqlite3.Row]
+   117                                                   """
+   118     31200    6519205.0    208.9     88.9          return self.db.execute(
+   119     10400      28980.0      2.8      0.4              "SELECT * FROM investigation_notes WHERE incident_id=? ORDER BY id",
+   120     10400      27832.0      2.7      0.4              (incident_id,),
+   121     10400     761097.0     73.2     10.4          ).fetchall()
+

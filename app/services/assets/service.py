@@ -13,6 +13,8 @@ STATUSES = {"Active", "Inactive", "Under Maintenance"}
 # The spec gives examples, not an exhaustive authoritative list.
 TYPES = {"Server", "Workstation", "Database", "Application", "Network Device", "Cloud Resource"}
 SEARCH_FIELDS = {"name", "asset_type", "ip_address", "department", "criticality"}
+# Public fields, in model order; only these columns are ever exposed.
+ASSET_FIELDS = tuple(Asset.__dataclass_fields__)
 
 
 class AssetService:
@@ -79,7 +81,10 @@ class AssetService:
         :returns: Public asset fields.
         :rtype: dict
         """
-        return Asset.from_row(row).to_dict()
+        # Sprint 2 optimization: read the model's fields straight from the row
+        # instead of building a frozen dataclass and copying it into a second
+        # dict (two allocations per row). Same keys, values and order.
+        return {field: row[field] for field in ASSET_FIELDS}
 
     @staticmethod
     def require_object(data):
