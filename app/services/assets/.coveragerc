@@ -1,0 +1,6 @@
+[run]
+# The build script is tooling, not service code.
+omit =
+    */build.py
+    */tests/*
+    */src/main/python/*
