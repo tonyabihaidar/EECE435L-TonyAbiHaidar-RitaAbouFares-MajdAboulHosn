@@ -1,0 +1,12 @@
+Service: assets    Label: before-ab1    Git commit: 5246f40
+Date: 2026-12-01T08:31:36    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: assets=2000, lists=30, reads=300, name_searches=100, filter_searches=100, updates=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Whole workload: mean 2038.2 ms, stdev 236.9 ms, min 1577.8 ms over 5 runs
+
+operation                         count   mean ms  median ms   p95 ms   total ms
+GET /assets                         150    21.948     23.182   27.194     3292.2
+GET /assets/<id>                   1500     1.403      1.381    2.153     2103.8
+GET /assets/search?name             500     3.228      3.308    4.304     1613.8
+GET /assets/search?criticality      500     3.278      2.134    8.081     1638.9
+PUT /assets/<id>                    250     5.788      5.937    9.887     1447.1

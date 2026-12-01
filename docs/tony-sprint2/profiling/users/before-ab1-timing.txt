@@ -1,0 +1,11 @@
+Service: users    Label: before-ab1    Git commit: 5246f40
+Date: 2026-12-01T08:30:49    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: users=500, logins=20, lists=30, profile_reads=300, updates=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Whole workload: mean 4017.9 ms, stdev 83.2 ms, min 3905.4 ms over 5 runs
+
+operation                         count   mean ms  median ms   p95 ms   total ms
+POST /login                         100   142.756    143.219  150.675    14275.6
+GET /users                          150     8.237      8.045   10.450     1235.6
+GET /users/<username>              1500     1.782      1.684    2.479     2672.7
+PUT /users/<id>                     250     7.312      7.722   10.803     1828.0

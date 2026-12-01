@@ -1,0 +1,12 @@
+Service: incidents    Label: after-rerun    Git commit: ef6dd59
+Date: 2026-12-01T08:30:12    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: incidents=500, notes_per_incident=4, lists=20, reads=300, creates=50, notes=100, status_changes=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Whole workload: mean 3055.6 ms, stdev 95.4 ms, min 2901.4 ms over 5 runs
+
+operation                         count   mean ms  median ms   p95 ms   total ms
+GET /incidents                      100    34.733     34.091   39.086     3473.3
+GET /incidents/<id>                1500     1.883      1.753    2.659     2824.6
+POST /incidents                     250     9.829      9.329   13.052     2457.3
+POST /incidents/<id>/notes          500     8.622      8.359   11.340     4311.2
+PUT /incidents/<id>/status          250     8.357      8.124   11.074     2089.3
