@@ -3,14 +3,14 @@
   "label": "rerun",
   "requests": 80,
   "runs_seconds": [
-    1.7937,
-    1.8264,
-    1.8151,
-    1.8175,
-    1.8721
+    1.8092,
+    1.8473,
+    1.7956,
+    1.8214,
+    1.845
   ],
-  "median_seconds": 1.8175,
-  "ms_per_request": 22.72,
+  "median_seconds": 1.8214,
+  "ms_per_request": 22.77,
   "response_bytes": 2145120,
   "python": "3.13.18"
 }

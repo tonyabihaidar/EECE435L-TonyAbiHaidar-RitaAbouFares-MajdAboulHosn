@@ -1,7 +1,7 @@
 line_profiler (80 requests) - rerun; times in ms
 Timer unit: 0.001 s
 
-Total time: 0.75506 s
+Total time: 0.771991 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\service.py
 Function: VulnerabilityService.page at line 84
 
@@ -10,11 +10,11 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     84                                               def page(self, filters, paging):
     85                                                   """Validated filters, then only the requested page from the database (Sprint 2 optimization)."""
     86        80          0.6      0.0      0.1          clean = self.clean_filters(filters)
-    87        80          3.5      0.0      0.5          page, size = paging()
-    88        80        418.4      5.2     55.4          rows, total = self.repo.page(clean, size, (page - 1) * size)
-    89        80        332.5      4.2     44.0          return [self.public(row) for row in rows], total, page, size
+    87        80          3.4      0.0      0.4          page, size = paging()
+    88        80        445.0      5.6     57.6          rows, total = self.repo.page(clean, size, (page - 1) * size)
+    89        80        323.0      4.0     41.8          return [self.public(row) for row in rows], total, page, size
 
-Total time: 0.417672 s
+Total time: 0.444281 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\vulnerabilities\repository.py
 Function: VulnerabilityRepository.page at line 32
 
@@ -25,12 +25,12 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
     34        80          0.1      0.0      0.0          if set(filters) - self.FILTERS:
     35                                                       raise ValueError('Unsupported filter')
     36        80          0.5      0.0      0.1          where, args = where_clause(filters)
-    37        80         69.5      0.9     16.6          total = self.db.execute('SELECT COUNT(*) FROM vulnerabilities WHERE ' + where, args).fetchone()[0]
-    38       320        327.8      1.0     78.5          rows = self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
-    39       240         19.6      0.1      4.7                                 ' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?', (*args, limit, offset)).fetchall()
+    37        80         85.6      1.1     19.3          total = self.db.execute('SELECT COUNT(*) FROM vulnerabilities WHERE ' + where, args).fetchone()[0]
+    38       320        337.6      1.1     76.0          rows = self.db.execute('SELECT * FROM vulnerabilities WHERE ' + where +
+    39       240         20.4      0.1      4.6                                 ' ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?', (*args, limit, offset)).fetchall()
     40        80          0.1      0.0      0.0          return rows, total
 
-Total time: 2.32684 s
+Total time: 2.20036 s
 File: C:\Users\aboul\OneDrive - American University of Beirut\Desktop\Univeristy\Fall 2026\EECE 435L\Sprint 2\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\common\service_runtime.py
 Function: require_roles.<locals>.decorate.<locals>.wrapper at line 298
 
@@ -40,8 +40,8 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    299                                                   def wrapper(*args, **kwargs):
    300        80          0.1      0.0      0.0              try:
    301        80          1.1      0.0      0.0                  token = bearer_token()
-   302        80          0.5      0.0      0.0                  resolver = current_app.config.get("IDENTITY_RESOLVER")
-   303        80       1459.6     18.2     62.7                  identity = resolver(token) if resolver else request_json(
+   302        80          0.4      0.0      0.0                  resolver = current_app.config.get("IDENTITY_RESOLVER")
+   303        80       1331.3     16.6     60.5                  identity = resolver(token) if resolver else request_json(
    304                                                               "GET", current_app.config["IDENTITY_URL"], token=token, service="identity")
    305        80          0.0      0.0      0.0                  if identity is None:
    306                                                               raise ApiError(401, "Invalid or expired token")
@@ -49,7 +49,7 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    308                                                               raise ApiError(502, "Identity service returned an invalid identity")
    309        80          0.1      0.0      0.0                  if identity.get("account_status", "Active") != "Active":
    310                                                               raise ApiError(401, "Account is not active")
-   311        80          0.9      0.0      0.0                  g.current_user = identity
+   311        80          0.8      0.0      0.0                  g.current_user = identity
    312        80          0.1      0.0      0.0                  if identity["role"] not in roles:
    313                                                               raise ApiError(403, "Insufficient permissions")
    314                                                       except ApiError as exc:
@@ -58,5 +58,5 @@ Line #      Hits         Time  Per Hit   % Time  Line Contents
    317                                                               audit_event("ACCESS_DENIED", f"Denied {request.method} {route}", severity="Warning")
    318                                                               g.access_denied_audited = True
    319                                                           raise
-   320        80        864.3     10.8     37.1              return fn(*args, **kwargs)
+   320        80        866.2     10.8     39.4              return fn(*args, **kwargs)
 
