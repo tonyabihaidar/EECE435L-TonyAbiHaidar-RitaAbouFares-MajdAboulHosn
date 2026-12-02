@@ -1,0 +1,11 @@
+# Explicit, disposable demonstration overrides. Omit this file in deployment.
+services:
+  threats:
+    command: [python, /opt/tools/demo_service.py, threats]
+    volumes: [./scripts:/opt/tools:ro]
+  audit:
+    command: [python, /opt/tools/demo_service.py, audit]
+    volumes: [./scripts:/opt/tools:ro]
+  reports:
+    command: [python, /opt/tools/demo_service.py, reports]
+    volumes: [./scripts:/opt/tools:ro]

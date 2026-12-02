@@ -1,0 +1,17 @@
+# Build context is the repository root; send only what the image copies,
+# and never local secrets, databases, tests or build output.
+*
+!requirements.txt
+!app/
+**/__pycache__/
+**/*.pyc
+app/services/*/tests/
+app/services/*/target/
+app/services/*/src/
+app/services/*/htmlcov/
+app/services/*/build.py
+app/services/*/Makefile
+app/services/*/pytest.ini
+app/services/*/.coveragerc
+app/services/*/Dockerfile*
+**/.coverage

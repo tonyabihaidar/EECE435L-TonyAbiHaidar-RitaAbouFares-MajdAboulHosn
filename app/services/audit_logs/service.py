@@ -4,7 +4,7 @@ import re
 from uuid import UUID, uuid4
 
 from app.common.errors import ApiError
-from app.common.service_runtime import ServiceClient, json_object, parse_timestamp, positive_id, text, utcnow
+from app.common.service_runtime import ServiceClient, json_object, paginate, pagination_values, parse_timestamp, positive_id, text, utcnow
 from app.services.audit_logs.models import AuditLog
 from app.services.audit_logs.repository import AuditLogRepository
 
@@ -44,7 +44,8 @@ class AuditLogService:
 
     @staticmethod
     def as_dict(row):
-        return AuditLog.from_row(row).to_dict()
+        # All public fields are immutable scalars; dataclass deep-copy is unnecessary.
+        return {field: row[field] for field in AuditLog.__dataclass_fields__}
 
     def _record(self, data, internal):
         allowed = INTERNAL_FIELDS if internal else PUBLIC_FIELDS
@@ -89,19 +90,25 @@ class AuditLogService:
             raise ApiError(404, "Log not found")
         return self.as_dict(row)
 
-    def all(self, params):
+    def page(self, filters=None):
+        page, size = pagination_values()
+        records = self.repo.list_all(filters, limit=size, offset=(page - 1) * size)
+        return paginate([self.as_dict(row) for row in records], total=self.repo.count(filters))
+
+    def all(self, params, paged=False):
         if set(params) - PAGE_FIELDS:
             raise ApiError(400, "Unsupported log list parameter")
-        return [self.as_dict(row) for row in self.repo.list_all()]
+        return self.page() if paged else [self.as_dict(row) for row in self.repo.list_all()]
 
-    def by_user(self, user_id, params):
+    def by_user(self, user_id, params, paged=False):
         if set(params) - PAGE_FIELDS:
             raise ApiError(400, "Unsupported user-log parameter")
         # This filters history; absent and deleted users legitimately return [].
         actor = identifier(user_id, "user_id")
-        return [self.as_dict(row) for row in self.repo.list_all({"user_id": actor})]
+        return (self.page({"user_id": actor}) if paged else
+                [self.as_dict(row) for row in self.repo.list_all({"user_id": actor})])
 
-    def search(self, params):
+    def search(self, params, paged=False):
         if set(params) - (SEARCH_FIELDS | PAGE_FIELDS):
             raise ApiError(400, "Unsupported log search parameter")
         filters = {}
@@ -138,7 +145,7 @@ class AuditLogService:
                 filters["from"] = timestamp_text(start)
             if end is not None:
                 filters["to"] = timestamp_text(end)
-        return [self.as_dict(row) for row in self.repo.list_all(filters)]
+        return self.page(filters) if paged else [self.as_dict(row) for row in self.repo.list_all(filters)]
 
     def delete(self, log_id):
         self.get(log_id)

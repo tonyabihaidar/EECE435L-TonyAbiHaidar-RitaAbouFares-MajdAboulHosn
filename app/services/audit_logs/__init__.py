@@ -35,6 +35,8 @@ def init_db():
             DROP INDEX IF EXISTS idx_logs_user;
             DROP INDEX IF EXISTS idx_logs_timestamp;
             DROP INDEX IF EXISTS idx_logs_action;
+            DROP INDEX IF EXISTS idx_logs_user_time;
+            DROP INDEX IF EXISTS idx_logs_action_time;
             COMMIT;
         """)
         db.executescript(_read("schema_linked.sql"))

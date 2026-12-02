@@ -1,0 +1,22 @@
+Service: assets    Label: before    Git commit: 5246f40
+Date: 2026-12-01T08:03:04    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: assets=2000, lists=30, reads=300, name_searches=100, filter_searches=100, updates=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+memory_profiler: process RSS before workload 54.2 MiB, peak during workload 55.4 MiB (+1.2 MiB)
+
+tracemalloc: AssetService.all (2000 assets): peak 1293.4 KiB allocated during one call (still held after return: 1.3 KiB)
+
+memory_profiler line-by-line for AssetService.all (2000 assets):
+Filename: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\assets\service.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   213    54.97 MiB    54.97 MiB           1       def all(self):
+   214                                                 """Return all assets as public dictionaries.
+   215                                         
+   216                                                 :returns: Public asset mappings.
+   217                                                 :rtype: list[dict]
+   218                                                 """
+   219    54.97 MiB -2002.32 MiB        2003           return self._cached(("all",), lambda: [self.as_dict(row) for row in self.repo.list_all()])
+
+

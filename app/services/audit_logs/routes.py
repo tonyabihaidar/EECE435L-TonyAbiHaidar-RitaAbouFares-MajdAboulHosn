@@ -2,7 +2,7 @@
 from flask import Blueprint, jsonify, request
 
 from app.common.errors import ApiError
-from app.common.service_runtime import paginate, require_roles, require_service_token
+from app.common.service_runtime import require_roles, require_service_token
 from app.services.audit_logs.service import AuditLogService
 
 bp = Blueprint("rita_audit_logs", __name__, url_prefix="/RitaAbouFares")
@@ -24,19 +24,19 @@ def create_log():
 @bp.get("/logs")
 @require_roles("Administrator", "Auditor")
 def list_logs():
-    return jsonify(paginate(AuditLogService().all(parameters())))
+    return jsonify(AuditLogService().all(parameters(), paged=True))
 
 
 @bp.get("/logs/search")
 @require_roles("Administrator", "Auditor", "Security Analyst")
 def search_logs():
-    return jsonify(paginate(AuditLogService().search(parameters())))
+    return jsonify(AuditLogService().search(parameters(), paged=True))
 
 
 @bp.get("/logs/user/<int:user_id>")
 @require_roles("Administrator", "Auditor")
 def logs_by_user(user_id):
-    return jsonify(paginate(AuditLogService().by_user(user_id, parameters())))
+    return jsonify(AuditLogService().by_user(user_id, parameters(), paged=True))
 
 
 @bp.get("/logs/<int:log_id>")

@@ -40,6 +40,8 @@ def create_app(test_config=None):
 
     from app.services.users.routes import bp
     app.register_blueprint(bp)
+    from app.services.users.rate_limit import install_rate_limits
+    install_rate_limits(app)
 
     from app.common.identity_integration import install_identity_integration
     install_identity_integration(app)
@@ -49,6 +51,9 @@ def create_app(test_config=None):
     install_notification_delivery(app)
     install_audit_cli(app)
     install_errors(app)
+    from app.common.auth import require_roles as identity_roles
+    from app.common.tony_errors import install_tony_errors
+    install_tony_errors(app, "/TonyAbiHaidar/users", identity_roles)
 
     @app.cli.command("init-db")
     def init_db_command():

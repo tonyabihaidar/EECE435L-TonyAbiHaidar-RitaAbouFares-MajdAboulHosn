@@ -1,0 +1,108 @@
+Service: assets    Label: before    Git commit: 5246f40
+Date: 2026-12-01T08:03:00    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: assets=2000, lists=30, reads=300, name_searches=100, filter_searches=100, updates=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Timer unit: 1e-07 s
+
+Total time: 0.968205 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\assets\service.py
+Function: AssetService.all at line 213
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   213                                               def all(self):
+   214                                                   """Return all assets as public dictionaries.
+   215                                           
+   216                                                   :returns: Public asset mappings.
+   217                                                   :rtype: list[dict]
+   218                                                   """
+   219        30    9682048.0 322734.9    100.0          return self._cached(("all",), lambda: [self.as_dict(row) for row in self.repo.list_all()])
+
+Total time: 0.922183 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\assets\service.py
+Function: AssetService.as_dict at line 73
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    73                                               @staticmethod
+    74                                               def as_dict(row):
+    75                                                   """Convert an asset database row to a public dictionary.
+    76                                           
+    77                                                   :param row: Asset database row.
+    78                                                   :type row: sqlite3.Row
+    79                                                   :returns: Public asset fields.
+    80                                                   :rtype: dict
+    81                                                   """
+    82     82850    9221827.0    111.3    100.0          return Asset.from_row(row).to_dict()
+
+Total time: 0.565007 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\assets\service.py
+Function: AssetService.search at line 267
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   267                                               def search(self, params):
+   268                                                   """Validate search parameters and return matching assets.
+   269                                           
+   270                                                   :param params: Query-string search parameters.
+   271                                                   :type params: dict
+   272                                                   :returns: Matching public asset mappings.
+   273                                                   :rtype: list[dict]
+   274                                                   :raises ApiError: If a search parameter or value is invalid.
+   275                                                   """
+   276       200       9309.0     46.5      0.2          if set(params) - SEARCH_FIELDS:
+   277                                                       raise ApiError(400, "Unsupported asset search parameter")
+   278       200       1140.0      5.7      0.0          filters = {}
+   279       500       3403.0      6.8      0.1          for key, value in params.items():
+   280       300       1698.0      5.7      0.0              if key == "criticality":
+   281       100       6776.0     67.8      0.1                  filters[key] = self.choice(value, key, CRITICALITY)
+   282       200        888.0      4.4      0.0              elif key == "asset_type":
+   283                                                           filters[key] = self.choice(value, key, TYPES)
+   284       200        826.0      4.1      0.0              elif key == "ip_address":
+   285                                                           filters[key] = self.validate_ip(value)
+   286                                                       else:
+   287       200       5433.0     27.2      0.1                  filters[key] = self.text(value, key)
+   288       200       7267.0     36.3      0.1          key = ("search",) + tuple(sorted(filters.items()))
+   289       200    5613328.0  28066.6     99.3          return self._cached(key, lambda: [self.as_dict(row) for row in self.repo.search(filters)])
+
+Total time: 0.286334 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\assets\repository.py
+Function: AssetRepository.search at line 87
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    87                                               def search(self, filters):
+    88                                                   """Return assets matching validated equality and name filters.
+    89                                           
+    90                                                   :param filters: Whitelisted search fields and values.
+    91                                                   :type filters: dict
+    92                                                   :returns: Matching asset database rows.
+    93                                                   :rtype: list[sqlite3.Row]
+    94                                                   """
+    95                                                   # Validated against a whitelist in AssetService before reaching this point.
+    96       200       1418.0      7.1      0.0          conditions = []
+    97       200        787.0      3.9      0.0          values = []
+    98       500       2821.0      5.6      0.1          for key, value in filters.items():
+    99       300       1377.0      4.6      0.0              if key == "name":
+   100       100        752.0      7.5      0.0                  conditions.append("LOWER(name) LIKE ?")
+   101       100       1278.0     12.8      0.0                  values.append(f"%{value.lower()}%")
+   102                                                       else:
+   103       200       1442.0      7.2      0.1                  conditions.append(f"{key} = ?")
+   104       200        716.0      3.6      0.0                  values.append(value)
+   105       200       1579.0      7.9      0.1          where = " AND ".join(conditions) if conditions else "1=1"
+   106       200    2851169.0  14255.8     99.6          return self.db.execute(f"SELECT * FROM assets WHERE {where} ORDER BY id", values).fetchall()
+
+Total time: 0.218135 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\assets\repository.py
+Function: AssetRepository.list_all at line 34
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    34                                               def list_all(self):
+    35                                                   """Return all assets ordered by primary key.
+    36                                           
+    37                                                   :returns: Asset database rows.
+    38                                                   :rtype: list[sqlite3.Row]
+    39                                                   """
+    40        30    2181353.0  72711.8    100.0          return self.db.execute("SELECT * FROM assets ORDER BY id").fetchall()
+

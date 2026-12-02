@@ -117,17 +117,20 @@ class IncidentService:
             return
         raise ApiError(403, "You do not have access to this incident")
 
-    def _detail(self, row):
+    def _detail(self, row, notes=None):
         """Serialize an incident together with its investigation notes.
 
         :param row: Incident database row.
         :type row: sqlite3.Row
+        :param notes: Pre-fetched note rows; queried for this incident when omitted.
+        :type notes: list[sqlite3.Row] or None
         :returns: Incident fields and serialized investigation notes.
         :rtype: dict
         """
         result = Incident.from_row(row).to_dict()
-        result["investigation_notes"] = [InvestigationNote.from_row(n).to_dict()
-                                         for n in self.repo.notes(row["id"])]
+        if notes is None:
+            notes = self.repo.notes(row["id"])
+        result["investigation_notes"] = [InvestigationNote.from_row(n).to_dict() for n in notes]
         return result
 
     def create(self, data, actor):
@@ -175,7 +178,9 @@ class IncidentService:
         :returns: Detailed incident mappings.
         :rtype: list[dict]
         """
-        return [self._detail(row) for row in self.repo.list_all()]
+        # Two queries in total instead of one notes query per incident (N+1).
+        notes = self.repo.notes_by_incident()
+        return [self._detail(row, notes.get(row["id"], [])) for row in self.repo.list_all()]
 
     def get(self, incident_id, actor):
         """Return one incident after applying visibility rules.

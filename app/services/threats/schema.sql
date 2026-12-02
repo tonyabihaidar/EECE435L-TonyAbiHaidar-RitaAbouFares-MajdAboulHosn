@@ -12,3 +12,6 @@ CREATE TABLE IF NOT EXISTS threats (
 );
 CREATE INDEX IF NOT EXISTS idx_threats_date_added ON threats(date_added, id);
 CREATE INDEX IF NOT EXISTS idx_threats_severity ON threats(severity);
+-- Filter equality followed by the API's stable newest-first ordering.
+CREATE INDEX IF NOT EXISTS idx_threats_severity_date ON threats(severity, date_added DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_threats_type_date ON threats(threat_type, date_added DESC, id DESC);

@@ -1,0 +1,807 @@
+{
+  "info": {
+    "name": "Sprint 2 - Tony Abi Haidar - HTTP status codes",
+    "description": "Requirement 5 evidence for Users (5000), Assets (5007) and Incidents (5008). Fill adminUser, adminPassword and demoPassword (12+ characters) as collection variables before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0 - Setup (run first)",
+      "item": [
+        {
+          "name": "Login administrator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminUser}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"adminToken\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register regular user (201, or 409 if it already exists)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Demo Regular\",\n  \"username\": \"demo.regular\",\n  \"email\": \"demo.regular@example.com\",\n  \"password\": \"{{demoPassword}}\",\n  \"department\": \"Finance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login regular user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"demo.regular\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"regularToken\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin registers security analyst (201, or 409 if it already exists)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Demo Analyst\",\n  \"username\": \"demo.analyst\",\n  \"email\": \"demo.analyst@example.com\",\n  \"password\": \"{{demoPassword}}\",\n  \"department\": \"SOC\",\n  \"role\": \"Security Analyst\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login security analyst",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"demo.analyst\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"analystToken\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 - Users & Identity",
+      "item": [
+        {
+          "name": "400 - register with missing fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - list users without a token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{identity}}/TonyAbiHaidar/users"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - regular user lists all users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{regularToken}}"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - get a username that does not exist",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/no.such.user"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "500 - unexpected error (fault injection enabled)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/diagnostics/fault"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 500\", () => pm.response.to.have.status(500));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"No internal details leaked\", () => {",
+                  "  const t = pm.response.text();",
+                  "  pm.expect(t).to.not.include(\"Traceback\");",
+                  "  pm.expect(t).to.not.include(\"security.db\");",
+                  "  pm.expect(t).to.not.include(\"RuntimeError\");",
+                  "  pm.expect(pm.response.json().message).to.eql(\"Internal server error\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "503 - login while the users database is unavailable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminUser}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - Assets",
+      "item": [
+        {
+          "name": "400 - create asset with an invalid IP address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo server\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"999.1.1.1\",\n  \"department\": \"IT\",\n  \"owner_id\": 1,\n  \"criticality\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - list assets without a token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{assets}}/TonyAbiHaidar/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - security analyst creates an asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo server\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"10.0.0.5\",\n  \"department\": \"IT\",\n  \"owner_id\": 1,\n  \"criticality\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - get an asset that does not exist",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "500 - unexpected error (fault injection enabled)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/diagnostics/fault"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 500\", () => pm.response.to.have.status(500));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"No internal details leaked\", () => {",
+                  "  const t = pm.response.text();",
+                  "  pm.expect(t).to.not.include(\"Traceback\");",
+                  "  pm.expect(t).to.not.include(\"security.db\");",
+                  "  pm.expect(t).to.not.include(\"RuntimeError\");",
+                  "  pm.expect(pm.response.json().message).to.eql(\"Internal server error\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "503 - list assets while the identity service is stopped",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - Incidents",
+      "item": [
+        {
+          "name": "400 - create incident with an invalid severity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{regularToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{incidents}}/TonyAbiHaidar/incidents",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Phishing\",\n  \"description\": \"Suspicious email\",\n  \"category\": \"Phishing\",\n  \"severity\": \"Extreme\",\n  \"asset_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 - list incidents with an invalid token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{notARealToken}}"
+              }
+            ],
+            "url": "{{incidents}}/TonyAbiHaidar/incidents"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 - security analyst lists all incidents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              }
+            ],
+            "url": "{{incidents}}/TonyAbiHaidar/incidents"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - get an incident that does not exist",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{incidents}}/TonyAbiHaidar/incidents/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "500 - unexpected error (fault injection enabled)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{incidents}}/TonyAbiHaidar/incidents/diagnostics/fault"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 500\", () => pm.response.to.have.status(500));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"No internal details leaked\", () => {",
+                  "  const t = pm.response.text();",
+                  "  pm.expect(t).to.not.include(\"Traceback\");",
+                  "  pm.expect(t).to.not.include(\"security.db\");",
+                  "  pm.expect(t).to.not.include(\"RuntimeError\");",
+                  "  pm.expect(pm.response.json().message).to.eql(\"Internal server error\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "503 - list incidents while the identity service is stopped",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{incidents}}/TonyAbiHaidar/incidents"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status is 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"Consistent JSON error body\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql(\"error\");",
+                  "  pm.expect(b.message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "identity",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "assets",
+      "value": "http://127.0.0.1:5007"
+    },
+    {
+      "key": "incidents",
+      "value": "http://127.0.0.1:5008"
+    },
+    {
+      "key": "adminUser",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "demoPassword",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "regularToken",
+      "value": ""
+    },
+    {
+      "key": "analystToken",
+      "value": ""
+    }
+  ]
+}

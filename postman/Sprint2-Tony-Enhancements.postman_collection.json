@@ -1,0 +1,1081 @@
+{
+  "info": {
+    "name": "Sprint 2 - Tony Abi Haidar - Enhancements",
+    "description": "Caching (Assets), Rate limiting (login/register), MFA (Users). Fill adminUser, adminPassword and demoPassword first. Run the folders in order and wait 60 s between them: every login, including the administrator's, counts toward the 5-per-60-s login limit.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 - Caching on Assets reads",
+      "item": [
+        {
+          "name": "C01 Login administrator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminUser}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();\nif (b.access_token) { pm.collectionVariables.set(\"adminToken\", b.access_token); pm.collectionVariables.set(\"adminId\", b.user.id); }\nif (b.mfa_token) { pm.collectionVariables.set(\"mfaToken\", b.mfa_token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C02 Create a demo asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"cache-demo-server\",\n  \"asset_type\": \"Server\",\n  \"ip_address\": \"10.20.30.40\",\n  \"department\": \"IT\",\n  \"owner_id\": {{adminId}},\n  \"criticality\": \"Medium\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"assetId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C03 Clear the cache (start from empty)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/cache/clear"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C04 List assets - first read (MISS)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"X-Cache is MISS\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"));\nconsole.log(\"Server-Timing\", pm.response.headers.get(\"Server-Timing\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C05 List assets - repeated read (HIT)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"X-Cache is HIT\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"));\nconsole.log(\"Server-Timing\", pm.response.headers.get(\"Server-Timing\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C06 Get the asset - first read (MISS)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/{{assetId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"X-Cache is MISS\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"));\nconsole.log(\"Server-Timing\", pm.response.headers.get(\"Server-Timing\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C07 Get the asset - repeated read (HIT)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/{{assetId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"X-Cache is HIT\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"));\nconsole.log(\"Server-Timing\", pm.response.headers.get(\"Server-Timing\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C08 Update the asset (invalidates the cache)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/{{assetId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"criticality\": \"Critical\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C09 Get the asset after update (MISS, fresh data)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/{{assetId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"X-Cache is MISS\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"));\nconsole.log(\"Server-Timing\", pm.response.headers.get(\"Server-Timing\"));",
+                  "pm.test(\"Updated value served\", () => pm.expect(pm.response.json().criticality).to.eql(\"Critical\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C10 Search by criticality (MISS)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/search?criticality=Critical"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"X-Cache is MISS\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"));\nconsole.log(\"Server-Timing\", pm.response.headers.get(\"Server-Timing\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C11 Same search again (HIT)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/search?criticality=Critical"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"X-Cache is HIT\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"));\nconsole.log(\"Server-Timing\", pm.response.headers.get(\"Server-Timing\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C12 Delete the asset (invalidates the cache)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/{{assetId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C13 List assets after delete (MISS, asset gone)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"X-Cache is MISS\", () => pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"));\nconsole.log(\"Server-Timing\", pm.response.headers.get(\"Server-Timing\"));",
+                  "pm.test(\"Deleted asset not listed\", () => pm.expect(pm.response.json().map(a => a.id)).to.not.include(Number(pm.collectionVariables.get(\"assetId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C14 Cache statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{assets}}/TonyAbiHaidar/assets/cache/stats"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Hits recorded\", () => pm.expect(pm.response.json().hits).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2a - Rate limiting: login",
+      "item": [
+        {
+          "name": "R1 Login with a wrong password (run 7 iterations)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login",
+            "description": "Run this folder in the Collection Runner with 7 iterations: 5 x 401 then 429.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"rate.limit.demo\",\n  \"password\": \"definitely-wrong\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "console.log(\"HTTP\", code, \"Remaining\", pm.response.headers.get(\"X-RateLimit-Remaining\"), \"Retry-After\", pm.response.headers.get(\"Retry-After\"));",
+                  "pm.test(\"Allowed (401) or rejected (429)\", () => pm.expect([401, 429]).to.include(code));",
+                  "if (code === 429) { pm.test(\"429 has Retry-After\", () => pm.expect(Number(pm.response.headers.get(\"Retry-After\"))).to.be.above(0)); }",
+                  "pm.test(\"JSON error body\", () => { const b = pm.response.json(); pm.expect(b.status).to.eql(\"error\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2b - Rate limiting: register",
+      "item": [
+        {
+          "name": "R2 Register a new account (run 4 iterations)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/register",
+            "description": "Run this folder in the Collection Runner with 4 iterations: 3 x 201 then 429.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Rate Demo\",\n  \"username\": \"rl{{$timestamp}}{{$randomInt}}\",\n  \"email\": \"rl{{$timestamp}}{{$randomInt}}@example.test\",\n  \"password\": \"{{demoPassword}}\",\n  \"department\": \"IT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const code = pm.response.code;",
+                  "console.log(\"HTTP\", code, \"Remaining\", pm.response.headers.get(\"X-RateLimit-Remaining\"), \"Retry-After\", pm.response.headers.get(\"Retry-After\"));",
+                  "pm.test(\"Allowed (201) or rejected (429)\", () => pm.expect([201, 429]).to.include(code));",
+                  "if (code === 429) { pm.test(\"429 has Retry-After\", () => pm.expect(Number(pm.response.headers.get(\"Retry-After\"))).to.be.above(0)); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - Multi-factor authentication",
+      "item": [
+        {
+          "name": "M01 Login administrator (password only, MFA not enabled yet)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminUser}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();\nif (b.access_token) { pm.collectionVariables.set(\"adminToken\", b.access_token); pm.collectionVariables.set(\"adminId\", b.user.id); }\nif (b.mfa_token) { pm.collectionVariables.set(\"mfaToken\", b.mfa_token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M02 MFA status - disabled",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/mfa/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Not enabled\", () => pm.expect(pm.response.json().enabled).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M03 Register a user that will be deleted later",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"MFA Victim\",\n  \"username\": \"mfa.victim{{$randomInt}}\",\n  \"email\": \"mfa.victim{{$randomInt}}@example.test\",\n  \"password\": \"{{demoPassword}}\",\n  \"department\": \"HR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"victimId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M04 Delete without MFA enrolled (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/{{victimId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"JSON error body\", () => { const b = pm.response.json(); pm.expect(b.status).to.eql(\"error\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M05 Enroll (returns secret + otpauth URI)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/mfa/enroll"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"mfaSecret\", pm.response.json().secret);",
+                  "console.log(\"Run: python scripts\\\\totp_code.py \" + pm.response.json().secret);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M06 Verify with a wrong code (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/mfa/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON error body\", () => { const b = pm.response.json(); pm.expect(b.status).to.eql(\"error\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M07 Verify with the authenticator code (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/mfa/verify",
+            "description": "Set mfaCode to the output of: python scripts\\totp_code.py {{mfaSecret}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{mfaCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M08 MFA status - enabled",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/mfa/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Enabled\", () => pm.expect(pm.response.json().enabled).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M09 Login step 1 - password returns an MFA challenge",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminUser}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"MFA required, no token yet\", () => { const b = pm.response.json(); pm.expect(b.mfa_required).to.eql(true); pm.expect(b).to.not.have.property(\"access_token\"); });",
+                  "const b = pm.response.json();\nif (b.access_token) { pm.collectionVariables.set(\"adminToken\", b.access_token); pm.collectionVariables.set(\"adminId\", b.user.id); }\nif (b.mfa_token) { pm.collectionVariables.set(\"mfaToken\", b.mfa_token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M10 Login step 2 - wrong code (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login/mfa",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfa_token\": \"{{mfaToken}}\",\n  \"code\": \"000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON error body\", () => { const b = pm.response.json(); pm.expect(b.status).to.eql(\"error\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M11 Login step 2 - authenticator code (200, session issued)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login/mfa",
+            "description": "Use a NEW code (next 30 s window) - the one used in M07 is already spent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfa_token\": \"{{mfaToken}}\",\n  \"code\": \"{{mfaCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();\nif (b.access_token) { pm.collectionVariables.set(\"adminToken\", b.access_token); pm.collectionVariables.set(\"adminId\", b.user.id); }\nif (b.mfa_token) { pm.collectionVariables.set(\"mfaToken\", b.mfa_token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M12 Login step 1 again",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminUser}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();\nif (b.access_token) { pm.collectionVariables.set(\"adminToken\", b.access_token); pm.collectionVariables.set(\"adminId\", b.user.id); }\nif (b.mfa_token) { pm.collectionVariables.set(\"mfaToken\", b.mfa_token); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M13 Login step 2 - replay the code from M11 (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/login/mfa",
+            "description": "Do NOT change mfaCode: the same code must be rejected as already used.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mfa_token\": \"{{mfaToken}}\",\n  \"code\": \"{{mfaCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON error body\", () => { const b = pm.response.json(); pm.expect(b.status).to.eql(\"error\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M14 Delete user without X-MFA-Code (401)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/{{victimId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON error body\", () => { const b = pm.response.json(); pm.expect(b.status).to.eql(\"error\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M15 Delete user with a wrong X-MFA-Code (401)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-MFA-Code",
+                "value": "000000"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/{{victimId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"JSON error body\", () => { const b = pm.response.json(); pm.expect(b.status).to.eql(\"error\"); pm.expect(b.message).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M16 Delete user with a fresh X-MFA-Code (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "X-MFA-Code",
+                "value": "{{mfaCode}}"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/{{victimId}}",
+            "description": "Use a NEW code from the helper."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "M17 Disable MFA with a fresh code (clean-up)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{identity}}/TonyAbiHaidar/users/mfa/disable",
+            "description": "Optional: turns MFA off so the other collections can log in with a password again.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{mfaCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "identity",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "assets",
+      "value": "http://127.0.0.1:5007"
+    },
+    {
+      "key": "adminUser",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "demoPassword",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "adminId",
+      "value": ""
+    },
+    {
+      "key": "assetId",
+      "value": ""
+    },
+    {
+      "key": "victimId",
+      "value": ""
+    },
+    {
+      "key": "mfaSecret",
+      "value": ""
+    },
+    {
+      "key": "mfaToken",
+      "value": ""
+    },
+    {
+      "key": "mfaCode",
+      "value": ""
+    }
+  ]
+}

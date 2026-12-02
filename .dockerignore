@@ -1,0 +1,21 @@
+.git
+.venv
+.local
+.pytest_cache
+.coverage*
+**/__pycache__
+**/target
+**/.pybuilder
+instance
+backups
+reports
+evidence
+postman
+.env
+.env.*
+!/.env.example
+# Local environment, PyBuilder staging and Docker secrets (Tony)
+venv
+app/services/*/src
+app/services/*/htmlcov
+docker/*.env

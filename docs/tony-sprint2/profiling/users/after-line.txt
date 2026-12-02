@@ -1,0 +1,154 @@
+Service: users    Label: after    Git commit: ef6dd59
+Date: 2026-12-01T08:21:24    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: users=500, logins=20, lists=30, profile_reads=300, updates=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Timer unit: 1e-07 s
+
+Total time: 2.62027 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\users\service.py
+Function: UserService.login at line 114
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   114                                               def login(self, data):
+   115                                                   """Authenticate a user and create an eight-hour bearer session.
+   116                                           
+   117                                                   :param data: Login payload containing ``identifier`` and ``password``.
+   118                                                   :type data: dict
+   119                                                   :returns: Bearer token, expiration, and public user profile; or, when
+   120                                                       the account has MFA enabled, an ``mfa_token`` challenge instead.
+   121                                                   :rtype: dict
+   122                                                   :raises ApiError: If credentials or account status are invalid.
+   123                                                   """
+   124        20        215.0     10.8      0.0          if not isinstance(data, dict):
+   125                                                       raise ApiError(400, "JSON object required")
+   126        20        182.0      9.1      0.0          identifier = data.get("identifier")
+   127        20         88.0      4.4      0.0          password = data.get("password")
+   128        20        152.0      7.6      0.0          if not isinstance(identifier, str) or not isinstance(password, str) or not identifier.strip() or not password:
+   129                                                       raise ApiError(400, "identifier and password are required")
+   130        40        252.0      6.3      0.0          row = (self.repo.get_by_email(identifier.strip()) if "@" in identifier else
+   131        20      94913.0   4745.6      0.4                 self.repo.get_by_username(identifier.strip()))
+   132        20   24369851.0 1.22e+06     93.0          if row is None or not check_password_hash(row["password_hash"], password):
+   133                                                       raise ApiError(401, "Invalid credentials")
+   134        20        952.0     47.6      0.0          if row["account_status"] != "Active":
+   135                                                       raise ApiError(403, "Account is not active")
+   136        20        231.0     11.6      0.0          mfa = self.mfa
+   137        20      74833.0   3741.7      0.3          if mfa.is_enabled(row["id"]):
+   138                                                       # Sprint 2 MFA: the password alone no longer yields a session.
+   139                                                       mfa_token, expires = mfa.start_login_challenge(row["id"])
+   140                                                       return {"mfa_required": True, "mfa_token": mfa_token, "expires_at": expires,
+   141                                                               "message": "Submit a 6-digit authenticator code to POST /login/mfa"}
+   142        20    1661068.0  83053.4      6.3          return self._issue_session(row)
+
+Total time: 0.165989 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\users\service.py
+Function: UserService._issue_session at line 159
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   159                                               def _issue_session(self, row):
+   160                                                   """Create an eight-hour bearer session for an authenticated user row."""
+   161        20       7486.0    374.3      0.5          token = secrets.token_urlsafe(32)
+   162        20       6070.0    303.5      0.4          expiration = (datetime.now(timezone.utc) + timedelta(hours=8)).isoformat()
+   163        20    1598283.0  79914.1     96.3          self.repo.start_session(row["id"], token, expiration)
+   164        40        527.0     13.2      0.0          return {"access_token": token, "token_type": "Bearer", "expires_at": expiration,
+   165        20      47522.0   2376.1      2.9                  "user": self._public(self.repo.get_by_id(row["id"]))}
+
+Total time: 0.187712 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\users\service.py
+Function: UserService.list_users at line 167
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   167                                               def list_users(self):
+   168                                                   """Return all users in public representation.
+   169                                           
+   170                                                   :returns: Public profiles for all users.
+   171                                                   :rtype: list[dict]
+   172                                                   """
+   173        30    1877119.0  62570.6    100.0          return [self._public(row) for row in self.repo.list_all()]
+
+Total time: 0.215436 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\users\service.py
+Function: UserService.update_user at line 193
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   193                                               def update_user(self, user_id, changes, actor):
+   194                                                   """Update permitted profile fields for an authorized user.
+   195                                           
+   196                                                   Any user may change their own ``full_name``, ``email`` and ``department``.
+   197                                                   Administrators may additionally assign or change ``role`` (including
+   198                                                   removing a privileged role by setting ``Regular User``) and
+   199                                                   ``account_status`` for other accounts.
+   200                                           
+   201                                                   :param user_id: User primary key to update.
+   202                                                   :type user_id: int
+   203                                                   :param changes: New values for permitted profile fields.
+   204                                                   :type changes: dict
+   205                                                   :param actor: Authenticated requesting user.
+   206                                                   :type actor: sqlite3.Row
+   207                                                   :returns: Updated public user profile.
+   208                                                   :rtype: dict
+   209                                                   :raises ApiError: If validation, authorization, or uniqueness checks
+   210                                                       fail.
+   211                                                   """
+   212        50      69160.0   1383.2      3.2          row = self.repo.get_by_id(user_id)
+   213        50        308.0      6.2      0.0          if row is None:
+   214                                                       raise ApiError(404, "User not found")
+   215        50        650.0     13.0      0.0          if actor["role"] != "Administrator" and actor["id"] != user_id:
+   216                                                       raise ApiError(403, "Cannot update another user's profile")
+   217        50        484.0      9.7      0.0          if not isinstance(changes, dict) or not changes:
+   218                                                       raise ApiError(400, "Non-empty JSON object required")
+   219        50       1686.0     33.7      0.1          privileged = {"role", "account_status"} & set(changes)
+   220        50        318.0      6.4      0.0          if privileged and actor["role"] != "Administrator":
+   221                                                       raise ApiError(403, "Only administrators can change role or account status")
+   222        50       1507.0     30.1      0.1          if set(changes) - {"full_name", "email", "department", "role", "account_status"}:
+   223                                                       raise ApiError(400, "Only full_name, email, department, role and account_status can be updated")
+   224        50       3107.0     62.1      0.1          clean = {key: self._text(changes, key) for key in changes}
+   225        50        268.0      5.4      0.0          if "role" in clean and clean["role"] not in ROLES:
+   226                                                       raise ApiError(400, "Invalid role; expected one of: " + ", ".join(sorted(ROLES)))
+   227        50        199.0      4.0      0.0          if "account_status" in clean and clean["account_status"] not in STATUSES:
+   228                                                       raise ApiError(400, "Invalid account status; expected one of: " + ", ".join(sorted(STATUSES)))
+   229        50        379.0      7.6      0.0          if user_id == actor["id"] and (clean.get("role", row["role"]) != row["role"]
+   230                                                                                  or clean.get("account_status", row["account_status"]) != row["account_status"]):
+   231                                                       # Prevents an administrator from locking every administrator out of the system.
+   232                                                       raise ApiError(400, "Administrators cannot change their own role or account status")
+   233        50        187.0      3.7      0.0          if "email" in clean:
+   234                                                       clean["email"] = clean["email"].lower()
+   235                                                       if not EMAIL.fullmatch(clean["email"]):
+   236                                                           raise ApiError(400, "Invalid email format")
+   237        50        195.0      3.9      0.0          try:
+   238        50    2058213.0  41164.3     95.5              result = self.repo.update(user_id, clean)
+   239                                                   except sqlite3.IntegrityError:
+   240                                                       raise ApiError(409, "Email already exists") from None
+   241        50      17697.0    353.9      0.8          return self._public(result)
+
+Total time: 0.159589 s
+File: C:\Users\abiha\EECE435L-TonyAbiHaidar-RitaAbouFares-MajdAboulHosn\app\services\users\repository.py
+Function: UserRepository.start_session at line 131
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   131                                               def start_session(self, user_id, token, expires_at):
+   132                                                   """Store a new session and the login time in one transaction.
+   133                                           
+   134                                                   Sprint 2 optimization: :meth:`create_session` and :meth:`record_login`
+   135                                                   each committed separately, paying two synchronous disk commits per
+   136                                                   login. Here both statements share one commit, and a failure rolls
+   137                                                   both back (a session is never stored without its login time).
+   138                                           
+   139                                                   :param user_id: User primary key associated with the session.
+   140                                                   :type user_id: int
+   141                                                   :param token: Plain bearer token to hash before storage.
+   142                                                   :type token: str
+   143                                                   :param expires_at: ISO-8601 session expiration timestamp.
+   144                                                   :type expires_at: str
+   145                                                   """
+   146        20       3527.0    176.3      0.2          digest = hashlib.sha256(token.encode()).hexdigest()
+   147        40     869410.0  21735.2     54.5          with self.db:  # commits once on success, rolls back on error
+   148        40     705540.0  17638.5     44.2              self.db.execute("INSERT INTO sessions(user_id,token_hash,expires_at) VALUES(?,?,?)",
+   149        20        112.0      5.6      0.0                              (user_id, digest, expires_at))
+   150        40      13990.0    349.8      0.9              self.db.execute("UPDATE users SET last_login_at=? WHERE id=?",
+   151        20       3307.0    165.3      0.2                              (datetime.now(timezone.utc).isoformat(), user_id))
+

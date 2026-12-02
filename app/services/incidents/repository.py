@@ -107,6 +107,20 @@ class IncidentRepository:
         return self.db.execute("SELECT * FROM investigation_notes WHERE id=?",
                                (cur.lastrowid,)).fetchone()
 
+    def notes_by_incident(self):
+        """Return every investigation note grouped by incident, in one query.
+
+        Sprint 2 optimization: listing N incidents previously issued N
+        separate note queries (the N+1 pattern).
+
+        :returns: Mapping of incident id to its note rows ordered by id.
+        :rtype: dict[int, list[sqlite3.Row]]
+        """
+        grouped = {}
+        for note in self.db.execute("SELECT * FROM investigation_notes ORDER BY incident_id, id"):
+            grouped.setdefault(note["incident_id"], []).append(note)
+        return grouped
+
     def notes(self, incident_id):
         """Return notes for an incident ordered by primary key.
 

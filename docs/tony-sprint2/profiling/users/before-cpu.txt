@@ -1,0 +1,63 @@
+Service: users    Label: before    Git commit: 5246f40
+Date: 2026-12-01T08:02:29    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: users=500, logins=20, lists=30, profile_reads=300, updates=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Top 25 functions by CUMULATIVE time
+         649524 function calls (645819 primitive calls) in 4.412 seconds
+
+   Ordered by: cumulative time
+   List reduced from 385 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    4.412    4.412 profile_tony_services.py:293(run_workload)
+        1    0.004    0.004    4.412    4.412 profile_tony_services.py:183(workload_users)
+      400    0.003    0.000    4.404    0.011 profile_tony_services.py:174(call)
+      400    0.004    0.000    4.399    0.011 testing.py:204(open)
+      400    0.003    0.000    4.275    0.011 test.py:1062(open)
+      400    0.004    0.000    4.265    0.011 test.py:984(run_wsgi_app)
+      400    0.004    0.000    4.167    0.010 test.py:1230(run_wsgi_app)
+      400    0.002    0.000    4.149    0.010 app.py:1529(__call__)
+      400    0.003    0.000    4.146    0.010 app.py:1479(wsgi_app)
+      400    0.002    0.000    3.985    0.010 app.py:904(full_dispatch_request)
+      400    0.002    0.000    3.693    0.009 app.py:879(dispatch_request)
+       20    0.000    0.000    2.800    0.140 test.py:1168(post)
+       20    0.000    0.000    2.769    0.138 routes.py:24(login)
+       20    0.000    0.000    2.730    0.137 service.py:114(login)
+       20    0.000    0.000    2.503    0.125 security.py:127(check_password_hash)
+       20    0.000    0.000    2.503    0.125 security.py:36(_hash_internal)
+       20    2.502    0.125    2.502    0.125 {built-in method _hashlib.scrypt}
+      330    0.001    0.000    1.174    0.004 test.py:1163(get)
+      380    0.003    0.000    0.916    0.002 auth.py:51(wrapper)
+      430    0.005    0.000    0.500    0.001 auth.py:12(optional_identity)
+     1460    0.434    0.000    0.434    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+       50    0.000    0.000    0.427    0.009 test.py:1173(put)
+       90    0.284    0.003    0.284    0.003 {method 'commit' of 'sqlite3.Connection' objects}
+      880    0.001    0.000    0.275    0.000 repository.py:14(__init__)
+      880    0.006    0.000    0.274    0.000 connection.py:10(get_db)
+
+
+
+Top 15 functions by INTERNAL (self) time
+         649524 function calls (645819 primitive calls) in 4.412 seconds
+
+   Ordered by: internal time
+   List reduced from 385 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       20    2.502    0.125    2.502    0.125 {built-in method _hashlib.scrypt}
+     1460    0.434    0.000    0.434    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+       90    0.284    0.003    0.284    0.003 {method 'commit' of 'sqlite3.Connection' objects}
+      400    0.241    0.001    0.252    0.001 {built-in method _sqlite3.connect}
+      890    0.053    0.000    0.053    0.000 decoder.py:351(raw_decode)
+       30    0.047    0.002    0.047    0.002 {method 'fetchall' of 'sqlite3.Cursor' objects}
+    15370    0.044    0.000    0.078    0.000 models.py:39(from_row)
+      470    0.043    0.000    0.043    0.000 encoder.py:205(iterencode)
+      400    0.040    0.000    0.040    0.000 {method 'close' of 'sqlite3.Connection' objects}
+    15370    0.033    0.000    0.033    0.000 <string>:2(__init__)
+    74348    0.018    0.000    0.022    0.000 {built-in method builtins.isinstance}
+    15370    0.014    0.000    0.110    0.000 service.py:35(_public)
+    12960    0.012    0.000    0.034    0.000 local.py:310(__get__)
+      940    0.011    0.000    0.011    0.000 {method 'fetchone' of 'sqlite3.Cursor' objects}
+    14910    0.011    0.000    0.020    0.000 {built-in method builtins.getattr}
+
+

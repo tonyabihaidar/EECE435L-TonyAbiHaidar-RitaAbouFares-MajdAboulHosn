@@ -1,0 +1,63 @@
+Service: assets    Label: after    Git commit: ef6dd59
+Date: 2026-12-01T08:21:43    Python 3.13.9 on Windows 11 (AMD64, 12 CPUs)
+Workload: assets=2000, lists=30, reads=300, name_searches=100, filter_searches=100, updates=50; RNG seed 435; fresh copy of the seeded DB per run; timing repeats=5
+----------------------------------------------------------------------------------------------------
+Top 25 functions by CUMULATIVE time
+         831969 function calls (826716 primitive calls) in 2.094 seconds
+
+   Ordered by: cumulative time
+   List reduced from 368 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    2.094    2.094 profile_tony_services.py:293(run_workload)
+        1    0.009    0.009    2.094    2.094 profile_tony_services.py:200(workload_assets)
+      580    0.003    0.000    2.082    0.004 profile_tony_services.py:174(call)
+      580    0.004    0.000    2.077    0.004 testing.py:204(open)
+      580    0.003    0.000    1.930    0.003 test.py:1062(open)
+      580    0.004    0.000    1.917    0.003 test.py:984(run_wsgi_app)
+      580    0.005    0.000    1.794    0.003 test.py:1230(run_wsgi_app)
+      530    0.001    0.000    1.785    0.003 test.py:1163(get)
+      580    0.002    0.000    1.768    0.003 app.py:1529(__call__)
+      580    0.003    0.000    1.765    0.003 app.py:1479(wsgi_app)
+      580    0.002    0.000    1.575    0.003 app.py:904(full_dispatch_request)
+      580    0.002    0.000    1.482    0.003 app.py:879(dispatch_request)
+      580    0.005    0.000    1.473    0.003 service_runtime.py:298(wrapper)
+      530    0.003    0.000    0.724    0.001 service.py:48(_cached)
+       30    0.013    0.000    0.500    0.017 routes.py:21(list_assets)
+      200    0.004    0.000    0.458    0.002 routes.py:33(search_assets)
+     1260    0.358    0.000    0.358    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+      200    0.002    0.000    0.296    0.001 service.py:272(search)
+       30    0.000    0.000    0.295    0.010 service.py:218(all)
+       30    0.022    0.001    0.294    0.010 service.py:224(<lambda>)
+       50    0.000    0.000    0.293    0.006 test.py:1173(put)
+      200    0.008    0.000    0.291    0.001 service.py:294(<lambda>)
+      300    0.002    0.000    0.276    0.001 routes.py:83(get_asset)
+      580    0.002    0.000    0.269    0.000 __init__.py:138(jsonify)
+      580    0.009    0.000    0.266    0.000 provider.py:189(response)
+
+
+
+Top 15 functions by INTERNAL (self) time
+         831969 function calls (826716 primitive calls) in 2.094 seconds
+
+   Ordered by: internal time
+   List reduced from 368 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     1260    0.358    0.000    0.358    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+      230    0.255    0.001    0.255    0.001 {method 'fetchall' of 'sqlite3.Cursor' objects}
+      630    0.225    0.000    0.225    0.000 encoder.py:205(iterencode)
+      580    0.222    0.000    0.234    0.000 {built-in method _sqlite3.connect}
+    82850    0.133    0.000    0.133    0.000 service.py:75(as_dict)
+       50    0.101    0.002    0.101    0.002 {method 'commit' of 'sqlite3.Connection' objects}
+      580    0.046    0.000    0.046    0.000 {method 'close' of 'sqlite3.Connection' objects}
+       30    0.022    0.001    0.294    0.010 service.py:224(<lambda>)
+   104943    0.021    0.000    0.027    0.000 {built-in method builtins.isinstance}
+       30    0.013    0.000    0.500    0.017 routes.py:21(list_assets)
+    12680    0.012    0.000    0.030    0.000 local.py:310(__get__)
+      580    0.012    0.000    0.048    0.000 test.py:671(get_environ)
+    19970    0.011    0.000    0.019    0.000 {built-in method builtins.getattr}
+     7540    0.010    0.000    0.015    0.000 parse.py:205(_hostinfo)
+       30    0.010    0.000    0.175    0.006 repository.py:34(list_all)
+
+
