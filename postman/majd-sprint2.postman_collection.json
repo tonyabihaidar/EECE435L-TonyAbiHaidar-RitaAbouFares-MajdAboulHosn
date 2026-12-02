@@ -107,7 +107,7 @@
       "name": "Service 7 - Vulnerabilities - status codes",
       "item": [
         {
-          "name": "200/201 Create vulnerability (valid)",
+          "name": "S7 200/201 Create vulnerability (valid)",
           "request": {
             "method": "POST",
             "header": [
@@ -153,7 +153,7 @@
           ]
         },
         {
-          "name": "400 CVSS score outside 0-10",
+          "name": "S7 400 CVSS score outside 0-10",
           "request": {
             "method": "POST",
             "header": [
@@ -201,7 +201,7 @@
           ]
         },
         {
-          "name": "401 No Authorization header",
+          "name": "S7 401 No Authorization header",
           "request": {
             "method": "GET",
             "header": [],
@@ -228,7 +228,7 @@
           ]
         },
         {
-          "name": "403 Regular User may not list vulnerabilities",
+          "name": "S7 403 Regular User may not list vulnerabilities",
           "request": {
             "method": "GET",
             "header": [],
@@ -262,7 +262,7 @@
           ]
         },
         {
-          "name": "404 Vulnerability that does not exist",
+          "name": "S7 404 Vulnerability that does not exist",
           "request": {
             "method": "GET",
             "header": [],
@@ -296,7 +296,7 @@
           ]
         },
         {
-          "name": "405 PATCH is not supported",
+          "name": "S7 405 PATCH is not supported",
           "request": {
             "method": "PATCH",
             "header": [],
@@ -330,7 +330,7 @@
           ]
         },
         {
-          "name": "500 Unexpected error (fault injection, Administrator only)",
+          "name": "S7 500 Unexpected error (fault injection, Administrator only)",
           "request": {
             "method": "GET",
             "header": [],
@@ -370,7 +370,7 @@
       "name": "Service 8 - Notifications - status codes",
       "item": [
         {
-          "name": "200/201 Create notification (valid)",
+          "name": "S8 200/201 Create notification (valid)",
           "request": {
             "method": "POST",
             "header": [
@@ -416,7 +416,7 @@
           ]
         },
         {
-          "name": "400 Unknown notification type",
+          "name": "S8 400 Unknown notification type",
           "request": {
             "method": "POST",
             "header": [
@@ -464,7 +464,7 @@
           ]
         },
         {
-          "name": "401 Unknown bearer token",
+          "name": "S8 401 Unknown bearer token",
           "request": {
             "method": "GET",
             "header": [
@@ -496,7 +496,7 @@
           ]
         },
         {
-          "name": "403 Analyst may not delete notifications",
+          "name": "S8 403 Analyst may not delete notifications",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -530,7 +530,7 @@
           ]
         },
         {
-          "name": "404 Notification that does not exist",
+          "name": "S8 404 Notification that does not exist",
           "request": {
             "method": "GET",
             "header": [],
@@ -564,7 +564,7 @@
           ]
         },
         {
-          "name": "500 Unexpected error (fault injection, Administrator only)",
+          "name": "S8 500 Unexpected error (fault injection, Administrator only)",
           "request": {
             "method": "GET",
             "header": [],
@@ -603,7 +603,7 @@
       "name": "Service 9 - Playbooks - status codes",
       "item": [
         {
-          "name": "200/201 Create playbook (valid)",
+          "name": "S9 200/201 Create playbook (valid)",
           "request": {
             "method": "POST",
             "header": [
@@ -649,7 +649,7 @@
           ]
         },
         {
-          "name": "400 Missing required fields",
+          "name": "S9 400 Missing required fields",
           "request": {
             "method": "POST",
             "header": [
@@ -697,7 +697,7 @@
           ]
         },
         {
-          "name": "401 Wrong scheme (Basic)",
+          "name": "S9 401 Wrong scheme (Basic)",
           "request": {
             "method": "GET",
             "header": [
@@ -729,7 +729,7 @@
           ]
         },
         {
-          "name": "403 Auditor may not create playbooks",
+          "name": "S9 403 Auditor may not create playbooks",
           "request": {
             "method": "POST",
             "header": [
@@ -777,7 +777,7 @@
           ]
         },
         {
-          "name": "404 Response action that does not exist",
+          "name": "S9 404 Response action that does not exist",
           "request": {
             "method": "PUT",
             "header": [
@@ -825,7 +825,7 @@
           ]
         },
         {
-          "name": "500 Unexpected error (fault injection, Administrator only)",
+          "name": "S9 500 Unexpected error (fault injection, Administrator only)",
           "request": {
             "method": "GET",
             "header": [],
@@ -865,7 +865,7 @@
       "description": "Run only while the Identity container is stopped (docker stop majd-identity); start it again afterwards.",
       "item": [
         {
-          "name": "Service 7 - Vulnerabilities - 503 Identity unavailable",
+          "name": "S7 503 Identity unavailable",
           "request": {
             "method": "GET",
             "header": [],
@@ -899,7 +899,7 @@
           ]
         },
         {
-          "name": "Service 8 - Notifications - 503 Identity unavailable",
+          "name": "S8 503 Identity unavailable",
           "request": {
             "method": "GET",
             "header": [],
@@ -933,7 +933,7 @@
           ]
         },
         {
-          "name": "Service 9 - Playbooks - 503 Identity unavailable",
+          "name": "S9 503 Identity unavailable",
           "request": {
             "method": "GET",
             "header": [],

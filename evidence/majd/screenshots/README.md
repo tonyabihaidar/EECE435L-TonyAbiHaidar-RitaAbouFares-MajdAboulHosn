@@ -14,10 +14,10 @@ The Sprint 2 report places each image next to its explanation.
 | `e2_breaker_4_live.png` | Services 7, 8, 9 – Enhancement: Circuit Breaker – live |
 | `e3_recommend_1_tests.png` | Services 7, 8, 9 – Enhancement: Security Response Recommendation – tests |
 | `e3_recommend_2_live.png` | Services 7, 8, 9 – Enhancement: Security Response Recommendation – live |
-| `pm_0_setup.png` | Services 7, 8, 9 – Req 5 HTTP status codes (Postman) – setup |
+| `nm_0_setup.png` | Services 7, 8, 9 – nm – setup |
+| `nm_9_summary.png` | Services 7, 8, 9 – nm – summary |
 | `pm_9_enhancements_health.png` | Services 7, 8, 9 – Req 5 HTTP status codes (Postman) – enhancements health |
 | `pm_9_enhancements_recommend.png` | Services 7, 8, 9 – Req 5 HTTP status codes (Postman) – enhancements recommend |
-| `pm_9_summary.png` | Services 7, 8, 9 – Req 5 HTTP status codes (Postman) – summary |
 | `pm_notifications_201.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_201 |
 | `pm_notifications_400.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_400 |
 | `pm_notifications_401.png` | Service 8 Notifications – Req 5 HTTP status codes (Postman) – pm_notifications_401 |
